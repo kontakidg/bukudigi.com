@@ -151,13 +151,4 @@
     </div>
 </section>
 @endmarketplace
-
-{{-- 5. Lokasi & kontak toko --}}
-<section class="mx-auto max-w-7xl px-4 py-12">
-    <div class="mb-4 flex items-center justify-between">
-        <h2 class="text-xl font-bold">📍 Lokasi &amp; Kontak</h2>
-        <a href="{{ route('kontak') }}" class="text-sm font-semibold text-brand-600 hover:underline">Halaman kontak →</a>
-    </div>
-    <x-store-contact />
-</section>
 @endsection
