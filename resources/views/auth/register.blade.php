@@ -4,6 +4,12 @@
 
     <form method="POST" action="{{ route('register') }}" class="mt-6 space-y-4">
         @csrf
+        <input type="hidden" name="form_ts" value="{{ \Illuminate\Support\Facades\Crypt::encryptString((string) now()->timestamp) }}">
+        {{-- Honeypot anti-bot: disembunyikan dari manusia --}}
+        <div class="absolute -left-[9999px]" style="position:absolute;left:-9999px" aria-hidden="true">
+            <label for="website">Website</label>
+            <input id="website" type="text" name="website" tabindex="-1" autocomplete="off">
+        </div>
         @if(request('redirect'))
             <input type="hidden" name="redirect" value="{{ request('redirect') }}">
         @endif

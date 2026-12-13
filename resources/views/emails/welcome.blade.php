@@ -1,5 +1,5 @@
 <x-mail::message>
-# Selamat datang di bukudigi.com, {{ $user->name }}! 📚
+# Selamat datang di bukudigi.com! 📚
 
 Akun kamu sudah aktif. Sekarang kamu bisa:
 
