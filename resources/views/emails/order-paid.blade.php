@@ -74,5 +74,5 @@ Jika file rusak, halaman kosong, atau ada kendala teknis lainnya, balas email in
 Selamat membaca! 📖
 
 **Tim bukudigi.com**
-*[bukudigi.com]({{ url('/') }}) — Marketplace Ebook Indonesia*
+*[bukudigi.com]({{ url('/') }}) — Toko Ebook PDF & EPUB*
 </x-mail::message>

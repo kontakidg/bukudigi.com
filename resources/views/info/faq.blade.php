@@ -3,7 +3,7 @@
 @section('content')
 @include('info._layout', [
     'title' => 'Pertanyaan yang Sering Diajukan (FAQ)',
-    'lead' => 'Jawaban cepat untuk pertanyaan paling umum dari pembeli dan penulis bukudigi.com.',
+    'lead' => 'Jawaban cepat untuk pertanyaan paling umum seputar belanja ebook di bukudigi.com.',
 ])
 
 <section class="mx-auto max-w-3xl px-4 py-12" x-data="{ open: null }">
@@ -11,9 +11,9 @@
     <h2 class="text-2xl font-bold">Untuk Pembeli</h2>
     <div class="mt-4 space-y-3">
         @foreach([
-            ['Apa itu bukudigi.com?', 'Marketplace ebook PDF & EPUB dari penulis Indonesia. Beli sekali, watermark personal, baca online di reader atau download permanen ke perangkat kamu (sampai limit 10× re-download dalam 30 hari).'],
+            ['Apa itu bukudigi.com?', 'Toko buku digital yang menjual ebook PDF & EPUB pilihan. Beli sekali, watermark personal, baca online di reader atau download permanen ke perangkat kamu (sampai limit 10× re-download dalam 30 hari).'],
             ['Format apa saja yang tersedia?', 'Setiap buku tersedia dalam format PDF. Banyak buku juga punya versi EPUB — bisa dibaca online di reader bukudigi.com (HP/laptop) atau di-download untuk app lain (Apple Books, Calibre, Kindle, dll). Buku yang punya EPUB ditandai badge "📖 EPUB" di katalog.'],
-            ['Apa bedanya dengan Google Play Books / Gramedia Digital?', 'Terbuka untuk penulis indie tanpa kontrak penerbit, watermark personal (bukan DRM yang ribet), komisi adil untuk penulis lokal, dan tidak perlu akun luar negeri khusus — cukup kartu debit Visa/Mastercard yang sudah dimiliki kebanyakan orang.'],
+            ['Apa bedanya dengan Google Play Books / Gramedia Digital?', 'Watermark personal (bukan DRM yang ribet), file bisa di-download dan disimpan permanen di perangkat kamu, dan tidak perlu akun luar negeri khusus — cukup kartu debit Visa/Mastercard yang sudah dimiliki kebanyakan orang.'],
             ['Cara bayarnya gimana?', 'Klik Beli Sekarang → kamu akan diarahkan ke halaman checkout dengan tombol <strong>PayPal</strong>. Pembayaran dilakukan via PayPal menggunakan <strong>kartu debit Visa/Mastercard</strong> (Bank Jago, Jenius, BNI, Mandiri, dll) atau <strong>kartu kredit</strong> (Visa/Mastercard/Amex). Harga tampil dalam Rupiah, dikonversi ke USD otomatis saat checkout. Setelah bayar sukses, langsung redirect ke Perpustakaan Saya.<br><br><span class="text-slate-500 text-xs">⏳ Metode pembayaran lokal (QRIS, Transfer Bank, GoPay, OVO, dll) sedang dalam proses aktivasi dan akan segera tersedia.</span>'],
             ['Saya gak punya kartu debit/kredit Visa atau Mastercard, bisa beli?', 'Saat ini pembayaran hanya via <strong>PayPal</strong> dengan kartu <strong>Visa atau Mastercard</strong> (debit/kredit). Jika kamu belum punya kartu tersebut, beberapa opsi cepat:<br><ul class="mt-1 space-y-0.5"><li>• Buka rekening <strong>Bank Jago</strong> atau <strong>Jenius</strong> (proses online, kartu Visa debit aktif dalam beberapa hari)</li><li>• Gunakan kartu debit BNI/Mandiri/BCA/BRI tipe Visa atau Mastercard (bukan GPN)</li></ul><br><span class="text-slate-500 text-xs">⏳ QRIS, Transfer Bank, dan e-wallet (GoPay/OVO/Dana) akan segera tersedia.</span>'],
             ['Bayar via PayPal kena kurs apa?', 'Harga buku ditetapkan dalam Rupiah. Saat checkout PayPal, sistem otomatis konversi ke USD pakai kurs real-time (diperbarui tiap 6 jam dari open.er-api.com). Kurs & perhitungannya ditampilkan transparan di halaman checkout sebelum kamu konfirmasi bayar. Selisih kecil antara kurs tampilan dan kurs settlement PayPal/bank kamu adalah hal wajar dalam transaksi forex.'],
@@ -40,6 +40,7 @@
         @endforeach
     </div>
 
+    @marketplace
     <h2 class="mt-12 text-2xl font-bold">Untuk Penulis</h2>
     <div class="mt-4 space-y-3">
         @foreach([
@@ -70,15 +71,19 @@
         @endforeach
     </div>
 
+    @endmarketplace
+
     <h2 class="mt-12 text-2xl font-bold">Hak Cipta &amp; Legal</h2>
     <div class="mt-4 space-y-3">
-        @foreach([
+        @foreach(array_merge([
             ['Karya saya dibajak / dijual orang lain di bukudigi.com tanpa izin. Apa yang saya lakukan?', 'Kirim laporan lengkap ke <a href="mailto:abuse@bukudigi.com" class="text-brand-600 underline">abuse@bukudigi.com</a>. Sertakan: URL buku terlapor, bukti kepemilikan karya, identitas kamu. Kami review dalam 3 hari kerja dan menonaktifkan buku terlapor selama investigasi. Detail prosedur di <a href="' . route('info.syarat') . '#dmca" class="text-brand-600 underline">§Syarat & Ketentuan</a>.'],
+        ], \App\Support\Marketplace::enabled() ? [
             ['Apakah saya bisa pakai cover buku saya yang sudah pernah terbit di penerbit lain?', 'Tergantung kontrak kamu dengan penerbit. Banyak kontrak tradisional memberi hak eksklusif cover ke penerbit. Cek kontrak, atau pakai cover baru yang kamu kustom desain.'],
             ['Apakah AI-generated content (ChatGPT/Claude) boleh?', 'Boleh, tapi <strong>wajib disclosure</strong> di form upload (checkbox "Saya menggunakan AI"). Pembeli berhak tahu. Konten AI murni tanpa editing manusia tidak punya hak cipta menurut hukum Indonesia, tapi tetap boleh dijual sebagai produk digital.'],
             ['Bagaimana cara saya melindungi konten saya?', 'Watermark personal otomatis di file pembeli. Untuk klaim lebih kuat: daftarkan karya kamu ke <a href="https://hakcipta.dgip.go.id" target="_blank" class="text-brand-600 underline">DJKI</a> (biaya ~Rp 200rb/karya, hasilnya sertifikat HKI legal).'],
+        ] : [], [
             ['Data pribadi saya disimpan di mana?', 'Database utama di server Indonesia (Jakarta). File di Cloudflare R2 dengan replikasi global. Detail lengkap di <a href="' . route('info.privasi') . '#5-penyimpanan" class="text-brand-600 underline">§Kebijakan Privasi</a>.'],
-        ] as $i => $qa)
+        ]) as $i => $qa)
             <div class="card overflow-hidden">
                 <button @click="open === 'l{{$i}}' ? open = null : open = 'l{{$i}}'"
                         class="flex w-full items-center justify-between gap-3 px-5 py-4 text-left">
@@ -94,8 +99,11 @@
 
     <div class="mt-12 rounded-xl bg-gradient-to-br from-brand-50 to-white p-6 text-center">
         <h2 class="text-xl font-bold">Pertanyaan kamu tidak ada di sini?</h2>
-        <p class="mt-2 text-sm text-slate-700">Hubungi kami via email — biasanya kami balas dalam 1-2 hari kerja.</p>
-        <a href="mailto:support@bukudigi.com" class="btn-primary mt-4 inline-block">📧 support@bukudigi.com</a>
+        <p class="mt-2 text-sm text-slate-700">Hubungi kami via WhatsApp atau email — biasanya kami balas dalam 1-2 hari kerja.</p>
+        <p class="mt-3 text-sm text-slate-700">
+            WhatsApp: <a href="{{ \App\Support\Store::whatsappUrl() }}" target="_blank" rel="noopener" class="font-semibold text-brand-600">{{ config('store.whatsapp_display') }}</a>
+            · Email: <a href="mailto:support@bukudigi.com" class="font-semibold text-brand-600">support@bukudigi.com</a>
+        </p>
     </div>
 </section>
 

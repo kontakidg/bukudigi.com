@@ -44,7 +44,7 @@ class AnthropicService
         $count = max(1, min(20, $count));
 
         $system = "Kamu adalah editor konten blog berbahasa Indonesia untuk bukudigi.com, "
-            . "marketplace ebook penulis Indonesia. Tugasmu membuat judul artikel blog yang "
+            . "toko ebook PDF & EPUB online. Tugasmu membuat judul artikel blog yang "
             . "menarik, SEO-friendly, dan relevan. Selalu balas HANYA dengan JSON valid, "
             . "tanpa penjelasan, tanpa markdown fence.";
 
@@ -97,7 +97,7 @@ class AnthropicService
         // Pakai format DELIMITER (bukan JSON) — HTML panjang di JSON sering rusak
         // karena newline/quote tak ter-escape. Penanda = nol escaping, tahan banting.
         $system = "Kamu adalah penulis blog profesional berbahasa Indonesia untuk bukudigi.com, "
-            . "marketplace ebook penulis Indonesia. Kamu menulis artikel informatif, terstruktur, "
+            . "toko ebook PDF & EPUB online. Kamu menulis artikel informatif, terstruktur, "
             . "enak dibaca, dan SEO-friendly. Gunakan HTML sederhana "
             . "(<p>, <h2>, <h3>, <ul>, <li>, <strong>, <em>). JANGAN sertakan <html>, <head>, "
             . "<body>, atau <h1> (judul sudah terpisah). JANGAN bungkus dengan markdown fence.\n\n"
@@ -113,7 +113,7 @@ class AnthropicService
             . "Topik umum: \"{$topic}\".\n"
             . "Target panjang: sekitar {$words} kata.\n\n"
             . "Struktur: paragraf pembuka menarik, beberapa subjudul <h2>/<h3>, isi padat & praktis, "
-            . "paragraf penutup. Sertakan ajakan halus untuk membaca/menjual ebook di bukudigi.com "
+            . "paragraf penutup. Sertakan ajakan halus untuk membaca/membeli ebook di bukudigi.com "
             . "bila relevan (jangan memaksa).\n\n"
             . "Ingat: balas PERSIS dengan penanda ===META===, ===EXCERPT===, ===CONTENT=== seperti instruksi.";
 

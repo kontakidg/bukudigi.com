@@ -31,6 +31,7 @@ class SiteSettings extends Page implements HasForms
             'hero_tagline_2' => Setting::get('hero_tagline_2'),
             'hero_subtagline' => Setting::get('hero_subtagline'),
             'site_tagline_meta' => Setting::get('site_tagline_meta'),
+            'marketplace_enabled' => (bool) Setting::get('marketplace_enabled'),
             'author_verification_level' => Setting::get('author_verification_level', '1'),
             'maintenance_enabled' => (bool) Setting::get('maintenance_enabled'),
             'maintenance_title' => Setting::get('maintenance_title', 'Lagi rapi-rapi rak buku 📚'),
@@ -68,6 +69,14 @@ class SiteSettings extends Page implements HasForms
                         ->rows(2)
                         ->maxLength(160)
                         ->helperText('Max 160 karakter (rekomendasi Google).'),
+                ]),
+
+            Forms\Components\Section::make('Mode Marketplace (Penulis & Affiliate)')
+                ->description('OFF = bukudigi.com tampil sebagai toko buku perorangan. Menu, CTA, halaman /jual, /affiliate, info komisi & pendaftaran penulis/affiliate baru disembunyikan.')
+                ->schema([
+                    Forms\Components\Toggle::make('marketplace_enabled')
+                        ->label('Aktifkan mode marketplace')
+                        ->helperText('Penulis & affiliate yang sudah terdaftar tetap bisa akses dashboard mereka walau mode ini OFF.'),
                 ]),
 
             Forms\Components\Section::make('Verifikasi Penulis')
@@ -132,6 +141,7 @@ class SiteSettings extends Page implements HasForms
             'hero_tagline_2' => 'homepage',
             'hero_subtagline' => 'homepage',
             'site_tagline_meta' => 'seo',
+            'marketplace_enabled' => 'marketplace',
             'author_verification_level' => 'author',
             'maintenance_enabled' => 'maintenance',
             'maintenance_title' => 'maintenance',

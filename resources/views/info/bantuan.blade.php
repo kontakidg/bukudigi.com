@@ -3,7 +3,7 @@
 @section('content')
 @include('info._layout', [
     'title' => 'Pusat Bantuan',
-    'lead' => 'Jawaban cepat untuk pembeli dan penulis. Kalau yang kamu cari belum ada, hubungi kami.',
+    'lead' => (\App\Support\Marketplace::enabled() ? 'Jawaban cepat untuk pembeli dan penulis.' : 'Jawaban cepat seputar pembelian ebook.') . ' Kalau yang kamu cari belum ada, hubungi kami.',
 ])
 
 <section class="mx-auto max-w-4xl px-4 py-12">
@@ -12,8 +12,9 @@
         <a href="{{ route('info.faq') }}" class="card p-5">
             <span class="text-3xl">❓</span>
             <h3 class="mt-2 font-bold">FAQ</h3>
-            <p class="mt-1 text-sm text-slate-600">Pertanyaan paling umum dari pembeli &amp; penulis.</p>
+            <p class="mt-1 text-sm text-slate-600">Pertanyaan paling umum seputar pembelian ebook.</p>
         </a>
+        @marketplace
         <a href="{{ route('info.komisi') }}" class="card p-5">
             <span class="text-3xl">💰</span>
             <h3 class="mt-2 font-bold">Komisi &amp; Royalti</h3>
@@ -24,6 +25,18 @@
             <h3 class="mt-2 font-bold">Panduan Upload</h3>
             <p class="mt-1 text-sm text-slate-600">Cara upload buku step-by-step, spec teknis, tips.</p>
         </a>
+        @else
+        <div class="card p-5">
+            <span class="text-3xl">💬</span>
+            <h3 class="mt-2 font-bold">WhatsApp</h3>
+            <p class="mt-1 text-sm text-slate-600">{{ config('store.whatsapp_display') }} — tanya soal buku &amp; pesanan.</p>
+        </div>
+        <a href="{{ route('kontak') }}" class="card p-5">
+            <span class="text-3xl">📍</span>
+            <h3 class="mt-2 font-bold">Kontak &amp; Lokasi</h3>
+            <p class="mt-1 text-sm text-slate-600">{{ \App\Support\Store::addressLine() }}</p>
+        </a>
+        @endmarketplace
     </div>
 
     {{-- Untuk Pembeli --}}
@@ -77,7 +90,8 @@
         </div>
     </div>
 
-    {{-- Untuk Penulis --}}
+    {{-- Untuk Penulis (hanya saat mode marketplace ON) --}}
+    @marketplace
     <div class="mt-12">
         <h2 class="text-2xl font-bold">Untuk Penulis</h2>
         <div class="mt-4 space-y-4">
@@ -119,6 +133,7 @@
             </div>
         </div>
     </div>
+    @endmarketplace
 
     {{-- Laporan Pelanggaran --}}
     <div class="mt-12">
@@ -145,8 +160,10 @@
         <h2 class="text-xl font-bold">Tidak menemukan jawaban?</h2>
         <p class="mt-2 text-sm text-slate-700">Hubungi kami via:</p>
         <ul class="mt-3 space-y-2 text-sm">
+            <li>💬 WhatsApp: <a href="{{ \App\Support\Store::whatsappUrl() }}" target="_blank" rel="noopener" class="text-brand-600 font-semibold">{{ config('store.whatsapp_display') }}</a></li>
+            <li>📍 Alamat: {{ \App\Support\Store::addressLine() }}</li>
             <li>📧 Email umum: <a href="mailto:hello@bukudigi.com" class="text-brand-600 font-semibold">hello@bukudigi.com</a></li>
-            <li>📧 Support pembeli/penulis: <a href="mailto:support@bukudigi.com" class="text-brand-600 font-semibold">support@bukudigi.com</a></li>
+            <li>📧 Support pesanan: <a href="mailto:support@bukudigi.com" class="text-brand-600 font-semibold">support@bukudigi.com</a></li>
             <li>📧 Hak cipta &amp; legal: <a href="mailto:abuse@bukudigi.com" class="text-brand-600 font-semibold">abuse@bukudigi.com</a></li>
             <li>📧 Privasi data: <a href="mailto:privacy@bukudigi.com" class="text-brand-600 font-semibold">privacy@bukudigi.com</a></li>
         </ul>

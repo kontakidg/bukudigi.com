@@ -150,7 +150,7 @@
 </main>
 
 <footer class="border-t border-slate-200/60 bg-white/50 px-6 py-4 text-center text-xs text-slate-500 backdrop-blur">
-    © {{ date('Y') }} bukudigi.com · Marketplace ebook PDF & EPUB Indonesia
+    © {{ date('Y') }} bukudigi.com · Toko ebook PDF & EPUB online
 </footer>
 
 </body>

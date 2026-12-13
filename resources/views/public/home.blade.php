@@ -1,22 +1,28 @@
 @extends('layouts.app')
 
 @php
-    $pageTitle = 'bukudigi.com — Marketplace Ebook PDF & EPUB dari Penulis Indonesia';
-    $pageDescription = 'Beli ' . number_format($stats['total_books']) . '+ ebook PDF & EPUB lokal Indonesia. Baca online di reader bukudigi atau download. Bayar QRIS, watermark personal. Komisi adil untuk penulis. Mulai dari Rp 15.000.';
+    $pageTitle = 'bukudigi.com — Toko Ebook PDF & EPUB Online';
+    $pageDescription = 'Toko buku digital bukudigi.com: ' . number_format($stats['total_books']) . '+ ebook PDF & EPUB pilihan. Baca online atau download, watermark personal, mulai dari Rp 15.000. Bandung, Jawa Barat.';
     $jsonLd = [
         '@context' => 'https://schema.org',
-        '@type' => 'WebSite',
-        'name' => 'bukudigi.com',
-        'url' => route('home'),
-        'description' => 'Marketplace ebook PDF & EPUB dari penulis Indonesia',
-        'inLanguage' => 'id',
-        'potentialAction' => [
-            '@type' => 'SearchAction',
-            'target' => [
-                '@type' => 'EntryPoint',
-                'urlTemplate' => route('cari') . '?q={search_term_string}',
+        '@graph' => [
+            [
+                '@type' => 'WebSite',
+                'name' => 'bukudigi.com',
+                'url' => route('home'),
+                'description' => 'Toko ebook PDF & EPUB online',
+                'inLanguage' => 'id',
+                'publisher' => ['@id' => route('home') . '#store'],
+                'potentialAction' => [
+                    '@type' => 'SearchAction',
+                    'target' => [
+                        '@type' => 'EntryPoint',
+                        'urlTemplate' => route('cari') . '?q={search_term_string}',
+                    ],
+                    'query-input' => 'required name=search_term_string',
+                ],
             ],
-            'query-input' => 'required name=search_term_string',
+            \App\Support\Store::jsonLd(),
         ],
     ];
 @endphp
@@ -33,14 +39,14 @@
 
     <div class="relative mx-auto max-w-7xl px-4 text-center">
         <span class="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white backdrop-blur">
-            📚 {{ number_format($stats['total_books']) }} ebook · {{ number_format($stats['total_authors']) }} penulis · {{ number_format($stats['total_orders']) }} pembaca
+            📚 {{ number_format($stats['total_books']) }} ebook @marketplace· {{ number_format($stats['total_authors']) }} penulis @endmarketplace· {{ number_format($stats['total_orders']) }} pembaca
         </span>
         <h1 class="mt-4 mb-3 text-3xl font-bold leading-tight drop-shadow-md md:text-5xl">
             {{ \App\Models\Setting::get('hero_tagline_1', 'Ebook PDF dari Penulis Indonesia') }}<br class="hidden md:inline">
             <span class="text-brand-200">{{ \App\Models\Setting::get('hero_tagline_2', 'Bayar QRIS, Baca Sekarang') }}</span>
         </h1>
         <p class="mx-auto mb-8 max-w-2xl text-base text-brand-100 drop-shadow md:text-lg">
-            {{ \App\Models\Setting::get('hero_subtagline', 'Marketplace ebook untuk komunitas pembaca & penulis lokal. Watermark personal di setiap halaman, dukungan langsung ke penulis.') }}
+            {{ \App\Models\Setting::get('hero_subtagline', 'Toko buku digital dengan koleksi ebook pilihan. Watermark personal di setiap halaman, langsung bisa dibaca setelah bayar.') }}
         </p>
 
         <form action="{{ route('cari') }}" method="get" class="mx-auto max-w-2xl">
@@ -101,7 +107,7 @@
         <div class="rounded-xl border-2 border-dashed border-slate-300 bg-white p-12 text-center">
             <p class="text-2xl">📚</p>
             <p class="mt-2 font-semibold">Belum ada buku live.</p>
-            <p class="mt-1 text-sm text-slate-500">Tunggu penulis pertama upload buku, atau <a href="{{ route('jual') }}" class="text-brand-600 hover:underline">jadilah penulis pertama!</a></p>
+            <p class="mt-1 text-sm text-slate-500">Koleksi buku sedang kami siapkan. Cek lagi sebentar lagi ya!</p>
         </div>
     @else
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -127,7 +133,8 @@
 </section>
 @endif
 
-{{-- 4. CTA Penulis --}}
+{{-- 4. CTA Penulis (hanya saat mode marketplace ON) --}}
+@marketplace
 <section class="mx-auto max-w-7xl px-4 py-12">
     <div class="rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 p-8 text-white shadow-xl md:p-12">
         <div class="grid items-center gap-6 md:grid-cols-3">
@@ -142,5 +149,15 @@
             </div>
         </div>
     </div>
+</section>
+@endmarketplace
+
+{{-- 5. Lokasi & kontak toko --}}
+<section class="mx-auto max-w-7xl px-4 py-12">
+    <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-xl font-bold">📍 Lokasi &amp; Kontak</h2>
+        <a href="{{ route('kontak') }}" class="text-sm font-semibold text-brand-600 hover:underline">Halaman kontak →</a>
+    </div>
+    <x-store-contact />
 </section>
 @endsection

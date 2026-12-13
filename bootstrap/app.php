@@ -16,6 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'api/midtrans/notify',
         ]);
 
+        $middleware->alias([
+            'marketplace' => \App\Http\Middleware\MarketplaceOnly::class,
+        ]);
+
         // Soft maintenance mode (toggleable via admin Site Settings)
         $middleware->web(append: [
             \App\Http\Middleware\MaintenanceMode::class,

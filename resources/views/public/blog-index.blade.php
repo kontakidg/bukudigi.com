@@ -2,7 +2,7 @@
 
 @php
     $pageTitle = ($category ? $category . ' — ' : '') . 'Blog bukudigi.com';
-    $pageDescription = 'Artikel, tips menulis, dan kabar terbaru dari bukudigi.com — marketplace ebook penulis Indonesia.';
+    $pageDescription = 'Artikel, tips menulis, dan kabar terbaru dari bukudigi.com — toko ebook PDF & EPUB online.';
     $canonical = route('blog.index');
 @endphp
 

@@ -1,6 +1,6 @@
 @php
-    $metaTitle = $title ?? 'bukudigi.com — Marketplace Ebook PDF & EPUB Indonesia';
-    $metaDesc  = $description ?? 'Beli ebook PDF & EPUB lokal dari penulis Indonesia. Baca online atau download. Bayar QRIS, watermark personal. Komisi adil untuk penulis.';
+    $metaTitle = $title ?? 'bukudigi.com — Toko Ebook PDF & EPUB Online';
+    $metaDesc  = $description ?? \App\Models\Setting::get('site_tagline_meta', 'Toko buku digital: ebook PDF & EPUB pilihan. Baca online atau download, watermark personal, instan setelah bayar.');
     $metaImg   = $image ?? asset('og-default.png');
     $metaType  = $ogType ?? 'website';
     $canonical = $canonical ?? url()->current();

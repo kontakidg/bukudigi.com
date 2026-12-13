@@ -35,10 +35,10 @@ Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{article:slug}', [BlogController::class, 'show'])->name('blog.show');
 
 // === Author landing (public) ===
-Route::get('/jual', [AuthorController::class, 'landing'])->name('jual');
+Route::get('/jual', [AuthorController::class, 'landing'])->middleware('marketplace')->name('jual');
 
 // === Affiliate landing (public) ===
-Route::get('/affiliate', [AffiliateController::class, 'landing'])->name('affiliate.landing');
+Route::get('/affiliate', [AffiliateController::class, 'landing'])->middleware('marketplace')->name('affiliate.landing');
 
 // === Affiliate short redirect (public): /r/{code} atau /r/{code}/{book} ===
 Route::get('/r/{code}/{book?}', [AffiliateController::class, 'shortRedirect'])
@@ -51,9 +51,10 @@ Route::view('/info/tentang', 'info.tentang')->name('info.tentang');
 Route::view('/info/bantuan', 'info.bantuan')->name('info.bantuan');
 Route::view('/info/syarat', 'info.syarat')->name('info.syarat');
 Route::view('/info/privasi', 'info.privasi')->name('info.privasi');
-Route::view('/info/komisi', 'info.komisi')->name('info.komisi');
-Route::view('/info/panduan-penulis', 'info.panduan-penulis')->name('info.panduan-penulis');
+Route::view('/info/komisi', 'info.komisi')->middleware('marketplace')->name('info.komisi');
+Route::view('/info/panduan-penulis', 'info.panduan-penulis')->middleware('marketplace')->name('info.panduan-penulis');
 Route::view('/info/faq', 'info.faq')->name('info.faq');
+Route::view('/kontak', 'info.kontak')->name('kontak');
 
 // === Social auth ===
 Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('auth.google');
@@ -74,8 +75,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/wa/verify', [WhatsAppOtpController::class, 'verify'])->name('wa.verify.confirm');
 
     // Author onboarding + dashboard
-    Route::get('/author/register', [AuthorController::class, 'showRegister'])->name('author.register.show');
-    Route::post('/author/register', [AuthorController::class, 'register'])->name('author.register');
+    // Pendaftaran baru ditutup saat mode marketplace OFF (penulis lama tetap lolos)
+    Route::get('/author/register', [AuthorController::class, 'showRegister'])->middleware('marketplace')->name('author.register.show');
+    Route::post('/author/register', [AuthorController::class, 'register'])->middleware('marketplace')->name('author.register');
     Route::get('/author/dashboard', [AuthorController::class, 'dashboard'])->name('author.dashboard');
     Route::get('/author/bank', [AuthorController::class, 'showBank'])->name('author.bank.edit');
     Route::patch('/author/bank', [AuthorController::class, 'updateBank'])->name('author.bank.update');
@@ -94,8 +96,8 @@ Route::middleware('auth')->group(function () {
     });
 
     // Affiliate onboarding + dashboard
-    Route::get('/affiliate/register', [AffiliateController::class, 'showRegister'])->name('affiliate.register.show');
-    Route::post('/affiliate/register', [AffiliateController::class, 'register'])->name('affiliate.register');
+    Route::get('/affiliate/register', [AffiliateController::class, 'showRegister'])->middleware('marketplace')->name('affiliate.register.show');
+    Route::post('/affiliate/register', [AffiliateController::class, 'register'])->middleware('marketplace')->name('affiliate.register');
     Route::get('/affiliate/dashboard', [AffiliateController::class, 'dashboard'])->name('affiliate.dashboard');
     Route::post('/affiliate/codes', [AffiliateController::class, 'storeCode'])->name('affiliate.codes.store');
     Route::delete('/affiliate/codes/{code}', [AffiliateController::class, 'destroyCode'])->name('affiliate.codes.destroy');

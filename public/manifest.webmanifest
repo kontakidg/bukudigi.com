@@ -1,7 +1,7 @@
 {
     "name": "bukudigi.com",
     "short_name": "bukudigi",
-    "description": "Marketplace ebook PDF dari penulis Indonesia",
+    "description": "Toko ebook PDF & EPUB online",
     "start_url": "/",
     "display": "standalone",
     "background_color": "#f8fafc",

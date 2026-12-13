@@ -18,8 +18,12 @@
         <nav class="hidden items-center gap-5 text-sm font-medium md:flex">
             <a href="{{ route('books.index') }}" class="hover:text-brand-600">Semua Buku</a>
             <a href="{{ route('kategori.index') }}" class="hover:text-brand-600">Kategori</a>
-            <a href="{{ route('jual') }}" class="hover:text-brand-600">Jadi Penulis</a>
-            <a href="{{ route('affiliate.landing') }}" class="hover:text-brand-600">Affiliate</a>
+            <a href="{{ route('blog.index') }}" class="hover:text-brand-600">Blog</a>
+            <a href="{{ route('kontak') }}" class="hover:text-brand-600">Kontak</a>
+            @marketplace
+                <a href="{{ route('jual') }}" class="hover:text-brand-600">Jadi Penulis</a>
+                <a href="{{ route('affiliate.landing') }}" class="hover:text-brand-600">Affiliate</a>
+            @endmarketplace
         </nav>
 
         <div class="hidden items-center gap-2 md:flex">
@@ -63,7 +67,9 @@
                             @if(auth()->user()->affiliate)
                                 <a href="{{ route('affiliate.dashboard') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">🔗 Dashboard Affiliate</a>
                             @else
-                                <a href="{{ route('affiliate.landing') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">🔗 Program Affiliate</a>
+                                @marketplace
+                                    <a href="{{ route('affiliate.landing') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">🔗 Program Affiliate</a>
+                                @endmarketplace
                             @endif
                             <a href="{{ route('profile.edit') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">⚙ Profil &amp; Password</a>
                         </div>
@@ -100,8 +106,12 @@
         <nav class="grid grid-cols-2 gap-2 text-sm font-medium">
             <a href="{{ route('books.index') }}" class="rounded p-2 hover:bg-slate-100">📖 Semua Buku</a>
             <a href="{{ route('kategori.index') }}" class="rounded p-2 hover:bg-slate-100">🗂️ Kategori</a>
-            <a href="{{ route('jual') }}" class="rounded p-2 hover:bg-slate-100">✍️ Jadi Penulis</a>
-            <a href="{{ route('affiliate.landing') }}" class="rounded p-2 hover:bg-slate-100">🔗 Affiliate</a>
+            <a href="{{ route('blog.index') }}" class="rounded p-2 hover:bg-slate-100">📰 Blog</a>
+            <a href="{{ route('kontak') }}" class="rounded p-2 hover:bg-slate-100">📍 Kontak</a>
+            @marketplace
+                <a href="{{ route('jual') }}" class="rounded p-2 hover:bg-slate-100">✍️ Jadi Penulis</a>
+                <a href="{{ route('affiliate.landing') }}" class="rounded p-2 hover:bg-slate-100">🔗 Affiliate</a>
+            @endmarketplace
             <a href="{{ route('info.bantuan') }}" class="rounded p-2 hover:bg-slate-100">❓ Bantuan</a>
         </nav>
 

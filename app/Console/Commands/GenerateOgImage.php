@@ -92,9 +92,9 @@ class GenerateOgImage extends Command
         $taglineColor = imagecolorallocate($im, 255, 255, 255);
         $subColor = imagecolorallocatealpha($im, 255, 255, 255, 50);
 
-        $tagline = 'Marketplace Ebook PDF';
-        $sub = 'dari Penulis Indonesia';
-        $details = 'Bayar QRIS  ·  Komisi adil 80%  ·  Watermark personal';
+        $tagline = 'Toko Ebook PDF & EPUB';
+        $sub = 'Baca Online atau Download';
+        $details = 'Instan setelah bayar  ·  Watermark personal  ·  Bandung';
 
         if ($fontPath) {
             // Tagline 1

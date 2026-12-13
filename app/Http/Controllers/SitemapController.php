@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Article;
 use App\Models\Book;
 use App\Models\Category;
+use App\Support\Marketplace;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
@@ -19,8 +20,11 @@ class SitemapController extends Controller
         $urls[] = ['loc' => route('books.index'),     'priority' => '0.9', 'changefreq' => 'daily'];
         $urls[] = ['loc' => route('kategori.index'),  'priority' => '0.8', 'changefreq' => 'weekly'];
         $urls[] = ['loc' => route('blog.index'),      'priority' => '0.7', 'changefreq' => 'daily'];
-        $urls[] = ['loc' => route('jual'),            'priority' => '0.7', 'changefreq' => 'monthly'];
-        $urls[] = ['loc' => route('affiliate.landing'), 'priority' => '0.6', 'changefreq' => 'monthly'];
+        $urls[] = ['loc' => route('kontak'),          'priority' => '0.6', 'changefreq' => 'monthly'];
+        if (Marketplace::enabled()) {
+            $urls[] = ['loc' => route('jual'),            'priority' => '0.7', 'changefreq' => 'monthly'];
+            $urls[] = ['loc' => route('affiliate.landing'), 'priority' => '0.6', 'changefreq' => 'monthly'];
+        }
 
         // Categories
         foreach (Category::where('is_active', true)->whereNull('parent_id')->get() as $cat) {
@@ -75,10 +79,11 @@ class SitemapController extends Controller
         }
 
         // Info pages
-        foreach ([
-            'info.tentang', 'info.bantuan', 'info.syarat',
-            'info.privasi', 'info.komisi', 'info.panduan-penulis', 'info.faq',
-        ] as $name) {
+        $infoPages = ['info.tentang', 'info.bantuan', 'info.syarat', 'info.privasi', 'info.faq'];
+        if (Marketplace::enabled()) {
+            array_push($infoPages, 'info.komisi', 'info.panduan-penulis');
+        }
+        foreach ($infoPages as $name) {
             $urls[] = ['loc' => route($name), 'priority' => '0.4', 'changefreq' => 'monthly'];
         }
 

@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Support\Marketplace;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,5 +25,9 @@ class AppServiceProvider extends ServiceProvider
         // Promo Early Access aktif kalau payment gateway = stub (belum ada gateway live).
         // PAYMENT_GATEWAY=paypal atau midtrans → promo OFF, harga normal.
         View::share('isPromoMode', config('services.payment_gateway', 'stub') === 'stub');
+
+        // @marketplace ... @endmarketplace — konten penulis/affiliate, tampil hanya
+        // kalau mode marketplace ON di Site Settings (default OFF = toko buku perorangan).
+        Blade::if('marketplace', fn () => Marketplace::enabled());
     }
 }
