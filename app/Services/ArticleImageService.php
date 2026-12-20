@@ -98,58 +98,48 @@ class ArticleImageService
     }
 
     /**
-     * Watermark "© <tahun> Bukudigi.com" pojok kanan bawah:
-     * pill gelap semi-transparan + teks putih.
+     * Watermark "© <tahun> Bukudigi.com" pojok kanan bawah: teks saja, tanpa latar.
+     * Warna teks mengikuti terang/gelap area di belakangnya supaya tetap terbaca.
      */
     private function drawWatermark($canvas): void
     {
         $text = '© '.date('Y').' Bukudigi.com';
         $font = $this->fontPath();
-        $pad  = 14;
-        $margin = 20;
+        $margin = 24;
         $fontSize = 18;
 
         if ($font) {
             $box = imagettfbbox($fontSize, 0, $font, $text);
             $textW = abs($box[2] - $box[0]);
             $textH = abs($box[7] - $box[1]);
-
-            $boxW = $textW + $pad * 2;
-            $boxH = $textH + $pad * 2;
-            $x1 = self::W - $boxW - $margin;
-            $y1 = self::H - $boxH - $margin;
-            $x2 = self::W - $margin;
-            $y2 = self::H - $margin;
-
-            // Pill gelap semi-transparan
-            $bg = imagecolorallocatealpha($canvas, 0, 0, 0, 70);
-            $this->roundedRect($canvas, $x1, $y1, $x2, $y2, 10, $bg);
-
-            // Teks putih
-            $white = imagecolorallocate($canvas, 255, 255, 255);
-            $tx = $x1 + $pad;
-            $ty = $y2 - $pad; // baseline
-            imagettftext($canvas, $fontSize, 0, $tx, $ty, $white, $font, $text);
         } else {
             // Fallback built-in font (tanpa TTF)
-            $white = imagecolorallocate($canvas, 255, 255, 255);
-            $shadow = imagecolorallocate($canvas, 0, 0, 0);
-            $tw = imagefontwidth(5) * strlen($text);
-            $x = self::W - $tw - $margin;
-            $y = self::H - imagefontheight(5) - $margin;
-            imagestring($canvas, 5, $x + 1, $y + 1, $text, $shadow);
-            imagestring($canvas, 5, $x, $y, $text, $white);
+            $textW = imagefontwidth(5) * strlen($text);
+            $textH = imagefontheight(5);
+        }
+
+        $x = self::W - $textW - $margin;
+        $y = self::H - $margin; // baseline
+
+        $rgb = $this->isLightArea($canvas, $x, $y - $textH, $textW, $textH) ? 40 : 255;
+        $color = imagecolorallocate($canvas, $rgb, $rgb, $rgb);
+
+        if ($font) {
+            imagettftext($canvas, $fontSize, 0, $x, $y, $color, $font, $text);
+        } else {
+            imagestring($canvas, 5, $x, $y - $textH, $text, $color);
         }
     }
 
-    private function roundedRect($canvas, int $x1, int $y1, int $x2, int $y2, int $r, int $color): void
+    private function isLightArea($canvas, int $x, int $y, int $w, int $h): bool
     {
-        imagefilledrectangle($canvas, $x1 + $r, $y1, $x2 - $r, $y2, $color);
-        imagefilledrectangle($canvas, $x1, $y1 + $r, $x2, $y2 - $r, $color);
-        imagefilledellipse($canvas, $x1 + $r, $y1 + $r, $r * 2, $r * 2, $color);
-        imagefilledellipse($canvas, $x2 - $r, $y1 + $r, $r * 2, $r * 2, $color);
-        imagefilledellipse($canvas, $x1 + $r, $y2 - $r, $r * 2, $r * 2, $color);
-        imagefilledellipse($canvas, $x2 - $r, $y2 - $r, $r * 2, $r * 2, $color);
+        // Perkecil area ke 1 pixel = warna rata-rata
+        $px = imagecreatetruecolor(1, 1);
+        imagecopyresampled($px, $canvas, 0, 0, $x, $y, 1, 1, $w, $h);
+        $c = imagecolorat($px, 0, 0);
+        imagedestroy($px);
+
+        return (0.299 * (($c >> 16) & 255) + 0.587 * (($c >> 8) & 255) + 0.114 * ($c & 255)) > 165;
     }
 
     /**
