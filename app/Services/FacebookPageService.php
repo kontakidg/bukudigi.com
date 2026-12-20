@@ -132,8 +132,7 @@ class FacebookPageService
         $excerpt = trim(preg_replace('/\s+/', ' ', $excerpt));
         $excerpt = mb_strlen($excerpt) > 220 ? mb_substr($excerpt, 0, 217) . '…' : $excerpt;
 
-        $message = "📝 Artikel baru di blog bukudigi.com!\n\n"
-            . "✦ {$article->title}\n\n"
+        $message = "✦ {$article->title}\n\n"
             . ($excerpt ? "{$excerpt}\n\n" : '')
             . "Baca selengkapnya 👇\n{$url}\n\n"
             . "#blog #bukudigi"
