@@ -8,6 +8,8 @@ use Illuminate\Support\Str;
 /**
  * Orkestrasi gambar artikel: generate via KIE (Nano Banana) → resize 16:9 →
  * watermark "© <tahun> Bukudigi.com" pojok kanan bawah (GD) → simpan ke public disk.
+ * Gambar asli dari KIE (tanpa crop & watermark) disimpan terpisah di
+ * storage/app/private/article-originals/ (tidak bisa diakses publik).
  */
 class ArticleImageService
 {
@@ -40,6 +42,13 @@ class ArticleImageService
             return null;
         }
 
+        // Nama file sama untuk gambar asli & cover, supaya gampang dipasangkan
+        $name = Str::random(8).'-'.$slug;
+
+        // Simpan gambar asli persis seperti dari KIE
+        $ext = image_type_to_extension(getimagesizefromstring($binary)[2] ?? IMAGETYPE_JPEG, false);
+        Storage::disk('local')->put('article-originals/'.$name.'.'.$ext, $binary);
+
         // Resize/crop ke 1200x675 (cover)
         $canvas = $this->coverResize($src, self::W, self::H);
         imagedestroy($src);
@@ -48,7 +57,7 @@ class ArticleImageService
         $this->drawWatermark($canvas);
 
         // Simpan ke public disk
-        $rel = 'article-covers/'.Str::random(8).'-'.$slug.'.jpg';
+        $rel = 'article-covers/'.$name.'.jpg';
         $abs = Storage::disk('public')->path($rel);
         @mkdir(dirname($abs), 0775, true);
 
