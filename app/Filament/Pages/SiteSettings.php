@@ -71,6 +71,13 @@ class SiteSettings extends Page implements HasForms
                         ->helperText('Max 160 karakter (rekomendasi Google).'),
                 ]),
 
+            Forms\Components\Section::make('API Key (AI Article Generator)')
+                ->description('Disimpan terenkripsi di database dan menggantikan nilai di .env. Kosongkan field kalau tidak ingin mengubah key yang sekarang.')
+                ->schema([
+                    $this->secretInput('anthropic_api_key', 'Anthropic API key', 'services.anthropic.api_key'),
+                    $this->secretInput('kie_api_key', 'KIE API key', 'services.kie.api_key'),
+                ]),
+
             Forms\Components\Section::make('Mode Marketplace (Penulis & Affiliate)')
                 ->description('OFF = bukudigi.com tampil sebagai toko buku perorangan. Menu, CTA, halaman /jual, /affiliate, info komisi & pendaftaran penulis/affiliate baru disembunyikan.')
                 ->schema([
@@ -132,6 +139,40 @@ class SiteSettings extends Page implements HasForms
         ]);
     }
 
+    /** Field write-only: key tersimpan tidak pernah dikirim balik ke browser. */
+    private function secretInput(string $key, string $label, string $envConfig): Forms\Components\TextInput
+    {
+        return Forms\Components\TextInput::make($key)
+            ->label($label)
+            ->password()
+            ->revealable()
+            ->autocomplete('new-password')
+            ->maxLength(500)
+            ->placeholder('Isi untuk mengganti key')
+            ->helperText(function () use ($key, $envConfig): string {
+                if ($saved = Setting::getSecret($key)) {
+                    return 'Aktif: key dari Site Settings, berakhiran ' . substr($saved, -4);
+                }
+
+                if ($env = config($envConfig)) {
+                    return 'Aktif: key dari .env, berakhiran ' . substr($env, -4);
+                }
+
+                return 'Belum ada key.';
+            })
+            ->hintAction(
+                Forms\Components\Actions\Action::make("clear_{$key}")
+                    ->label('Hapus key tersimpan')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->visible(fn (): bool => Setting::getSecret($key) !== null)
+                    ->action(function () use ($key): void {
+                        Setting::setSecret($key, null);
+                        Notification::make()->title('Key dihapus, kembali ke .env')->success()->send();
+                    })
+            );
+    }
+
     public function save(): void
     {
         $data = $this->form->getState();
@@ -149,6 +190,14 @@ class SiteSettings extends Page implements HasForms
             'maintenance_estimated_end' => 'maintenance',
             'maintenance_show_contact' => 'maintenance',
         ];
+
+        foreach (['anthropic_api_key', 'kie_api_key'] as $key) {
+            if (filled($secret = trim((string) ($data[$key] ?? '')))) {
+                Setting::setSecret($key, $secret);
+            }
+            unset($data[$key]);
+            $this->data[$key] = null;
+        }
 
         foreach ($data as $key => $value) {
             Setting::set($key, $value, $groupMap[$key] ?? 'general');

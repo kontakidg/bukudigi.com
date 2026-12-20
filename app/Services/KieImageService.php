@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Setting;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -19,7 +20,13 @@ class KieImageService
 {
     public function isActive(): bool
     {
-        return ! empty(config('services.kie.api_key'));
+        return ! empty($this->apiKey());
+    }
+
+    /** Key dari Site Settings diutamakan; fallback ke .env. */
+    private function apiKey(): ?string
+    {
+        return Setting::getSecret('kie_api_key') ?: config('services.kie.api_key');
     }
 
     private function base(): string
@@ -36,7 +43,7 @@ class KieImageService
             return null;
         }
 
-        $token = config('services.kie.api_key');
+        $token = $this->apiKey();
         $model = config('services.kie.image_model', 'google/nano-banana');
 
         // 1. Create task

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Setting;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -25,7 +26,13 @@ class AnthropicService
 
     public function isActive(): bool
     {
-        return ! empty(config('services.anthropic.api_key'));
+        return ! empty($this->apiKey());
+    }
+
+    /** Key dari Site Settings diutamakan; fallback ke .env. */
+    private function apiKey(): ?string
+    {
+        return Setting::getSecret('anthropic_api_key') ?: config('services.anthropic.api_key');
     }
 
     private function model(): string
@@ -185,7 +192,7 @@ class AnthropicService
 
         $response = Http::timeout(120)
             ->withHeaders([
-                'x-api-key'         => config('services.anthropic.api_key'),
+                'x-api-key'         => $this->apiKey(),
                 'anthropic-version' => self::VERSION,
                 'content-type'      => 'application/json',
             ])

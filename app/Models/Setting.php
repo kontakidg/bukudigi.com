@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 
 class Setting extends Model
 {
@@ -27,6 +29,28 @@ class Setting extends Model
             ['value' => $value, 'group' => $group]
         );
         Cache::forget("setting:{$key}");
+    }
+
+    /** Simpan credential (API key) terenkripsi pakai APP_KEY. null = hapus. */
+    public static function setSecret(string $key, ?string $value): void
+    {
+        static::set($key, filled($value) ? Crypt::encryptString($value) : null, 'credential');
+    }
+
+    /** Ambil credential. null kalau belum diisi atau APP_KEY sudah berubah. */
+    public static function getSecret(string $key): ?string
+    {
+        $value = static::get($key);
+
+        if ($value === null) {
+            return null;
+        }
+
+        try {
+            return Crypt::decryptString($value);
+        } catch (DecryptException) {
+            return null;
+        }
     }
 
     protected static function booted(): void

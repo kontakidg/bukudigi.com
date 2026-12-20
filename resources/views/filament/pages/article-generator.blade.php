@@ -8,7 +8,7 @@
                 @if(! $anthropicActive)<li><strong>ANTHROPIC_API_KEY</strong> belum diisi — teks artikel tidak bisa di-generate.</li>@endif
                 @if(! $kieActive)<li><strong>KIE_API_KEY</strong> belum diisi — gambar tidak akan dibuat (artikel tetap jalan tanpa cover).</li>@endif
             </ul>
-            Isi di <code>.env</code> lalu jalankan <code>php artisan optimize:clear</code>.
+            Isi di menu <strong>Sistem → Site Settings</strong> bagian API Key.
         </div>
     @endif
 

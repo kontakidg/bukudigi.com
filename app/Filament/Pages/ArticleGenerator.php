@@ -97,7 +97,7 @@ class ArticleGenerator extends Page implements HasForms
     {
         $ai = app(AnthropicService::class);
         if (! $ai->isActive()) {
-            Notification::make()->title('Anthropic API key belum diisi di .env')->danger()->send();
+            Notification::make()->title('Anthropic API key belum diisi di Site Settings')->danger()->send();
             return;
         }
 
