@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Article;
 use App\Models\Book;
+use App\Models\Setting;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -21,10 +22,16 @@ class FacebookPageService
 {
     protected string $graphUrl = 'https://graph.facebook.com/v19.0';
 
+    /** Token dari Site Settings diutamakan; fallback ke .env. */
+    private function token(): ?string
+    {
+        return Setting::getSecret('facebook_page_access_token') ?: config('services.facebook.page_access_token');
+    }
+
     public function isActive(): bool
     {
         return ! empty(config('services.facebook.page_id'))
-            && ! empty(config('services.facebook.page_access_token'))
+            && ! empty($this->token())
             && ! empty(config('services.facebook.app_secret'));
     }
 
@@ -36,7 +43,7 @@ class FacebookPageService
     {
         return hash_hmac(
             'sha256',
-            config('services.facebook.page_access_token'),
+            $this->token(),
             config('services.facebook.app_secret')
         );
     }
@@ -75,7 +82,7 @@ class FacebookPageService
 
         // Post dengan foto cover (kalau ada) pakai endpoint /photos
         // Kalau tidak ada cover, pakai /feed dengan link
-        $token  = config('services.facebook.page_access_token');
+        $token  = $this->token();
         $proof  = $this->appsecretProof();
         $pageId = config('services.facebook.page_id');
 
@@ -133,7 +140,7 @@ class FacebookPageService
             . ($article->category ? " #" . $this->toHashtag($article->category) : '')
             . " #literasi #ebookindonesia";
 
-        $token  = config('services.facebook.page_access_token');
+        $token  = $this->token();
         $proof  = $this->appsecretProof();
         $pageId = config('services.facebook.page_id');
 

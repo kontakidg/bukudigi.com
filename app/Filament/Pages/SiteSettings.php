@@ -78,6 +78,12 @@ class SiteSettings extends Page implements HasForms
                     $this->secretInput('kie_api_key', 'KIE API key', 'services.kie.api_key'),
                 ]),
 
+            Forms\Components\Section::make('Auto-post Facebook')
+                ->description('Page Access Token untuk posting artikel & buku ke Facebook Page. Disimpan terenkripsi dan menggantikan nilai di .env. Ganti kalau token kedaluwarsa atau password Facebook berubah.')
+                ->schema([
+                    $this->secretInput('facebook_page_access_token', 'Facebook Page Access Token', 'services.facebook.page_access_token'),
+                ]),
+
             Forms\Components\Section::make('Mode Marketplace (Penulis & Affiliate)')
                 ->description('OFF = bukudigi.com tampil sebagai toko buku perorangan. Menu, CTA, halaman /jual, /affiliate, info komisi & pendaftaran penulis/affiliate baru disembunyikan.')
                 ->schema([
@@ -191,7 +197,7 @@ class SiteSettings extends Page implements HasForms
             'maintenance_show_contact' => 'maintenance',
         ];
 
-        foreach (['anthropic_api_key', 'kie_api_key'] as $key) {
+        foreach (['anthropic_api_key', 'kie_api_key', 'facebook_page_access_token'] as $key) {
             if (filled($secret = trim((string) ($data[$key] ?? '')))) {
                 Setting::setSecret($key, $secret);
             }

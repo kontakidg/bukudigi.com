@@ -68,7 +68,10 @@ class GenerateArticleJob implements ShouldQueue
             $article->update(['ai_status' => 'done', 'ai_generated' => true]);
 
             $publishAt = $article->published_at;
-            if (! $publishAt || $publishAt->isPast()) {
+            if (! $publishAt) {
+                // Mode draft (toggle di Generator) — tidak diterbitkan otomatis
+                $article->update(['status' => 'draft']);
+            } elseif ($publishAt->isPast()) {
                 // Terbit sekarang + auto-post FB
                 $article->update(['status' => 'published']);
                 PostArticleToFacebookJob::dispatch($article->id);

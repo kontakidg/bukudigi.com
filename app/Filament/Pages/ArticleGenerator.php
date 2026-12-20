@@ -49,6 +49,7 @@ class ArticleGenerator extends Page implements HasForms
             'start_at'       => now()->format('Y-m-d H:i:s'),
             'length'         => 'sedang',
             'image_style'    => 'ilustrasi',
+            'as_draft'       => false,
         ]);
     }
 
@@ -68,12 +69,14 @@ class ArticleGenerator extends Page implements HasForms
                     ->helperText('Maksimal 20 per batch.'),
                 Forms\Components\TextInput::make('interval_hours')
                     ->label('Jeda Publish (jam)')
-                    ->numeric()->required()->minValue(1)->maxValue(720)->default(5)
-                    ->helperText('Jarak waktu terbit antar artikel.'),
+                    ->numeric()->required()->minValue(0)->maxValue(720)->default(5)
+                    ->helperText('Jarak waktu terbit antar artikel. 0 = semua langsung terbit.')
+                    ->hidden(fn (Forms\Get $get): bool => (bool) $get('as_draft')),
                 Forms\Components\DateTimePicker::make('start_at')
                     ->label('Mulai Dari')
                     ->required()->seconds(false)->default(now())
-                    ->helperText('Artikel ke-1 terbit pada waktu ini (default: sekarang).'),
+                    ->helperText('Artikel ke-1 terbit pada waktu ini (default: sekarang).')
+                    ->hidden(fn (Forms\Get $get): bool => (bool) $get('as_draft')),
                 Forms\Components\Select::make('length')
                     ->label('Panjang Artikel')
                     ->options([
@@ -88,6 +91,12 @@ class ArticleGenerator extends Page implements HasForms
                         'foto'      => 'Foto realistis',
                         'minimalis' => 'Minimalis / flat',
                     ])->default('ilustrasi')->required(),
+                Forms\Components\Toggle::make('as_draft')
+                    ->label('Simpan sebagai draft')
+                    ->helperText('OFF = artikel otomatis terbit + dipost ke Facebook. ON = hanya jadi draft, terbitkan sendiri nanti.')
+                    ->default(false)
+                    ->live()
+                    ->columnSpanFull(),
             ])->columns(2),
         ]);
     }
@@ -136,14 +145,17 @@ class ArticleGenerator extends Page implements HasForms
             default   => 800,
         };
 
-        $start    = Carbon::parse($state['start_at']);
-        $interval = max(1, (int) $state['interval_hours']);
+        // Field jadwal disembunyikan saat mode draft, jadi tidak ikut di $state.
+        $asDraft  = (bool) ($state['as_draft'] ?? false);
+        $start    = Carbon::parse($state['start_at'] ?? now());
+        $interval = max(0, (int) ($state['interval_hours'] ?? 5));
         $style    = $state['image_style'];
         $topic    = $state['topic'];
 
         $n = 0;
         foreach ($titles as $i => $title) {
-            $publishAt = $start->copy()->addHours($i * $interval);
+            // published_at kosong = draft; GenerateArticleJob tidak akan menerbitkannya.
+            $publishAt = $asDraft ? null : $start->copy()->addHours($i * $interval);
 
             $article = Article::create([
                 'title'        => $title,
@@ -162,7 +174,9 @@ class ArticleGenerator extends Page implements HasForms
 
         Notification::make()
             ->title("{$n} artikel diantrekan untuk di-generate")
-            ->body('Pantau progres di menu Artikel (kolom AI). Artikel terbit otomatis sesuai jadwal.')
+            ->body('Pantau progres di menu Artikel (kolom AI). ' . ($asDraft
+                ? 'Artikel disimpan sebagai draft.'
+                : 'Artikel terbit otomatis sesuai jadwal.'))
             ->success()->persistent()->send();
 
         // Reset
@@ -174,6 +188,7 @@ class ArticleGenerator extends Page implements HasForms
             'start_at'       => now()->format('Y-m-d H:i:s'),
             'length'         => $state['length'],
             'image_style'    => $style,
+            'as_draft'       => false,
         ]);
     }
 }

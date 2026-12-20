@@ -48,7 +48,7 @@
             <div class="mt-6 flex items-center gap-3">
                 <x-filament::button color="success" icon="heroicon-o-rocket-launch" wire:click="generate"
                                     wire:loading.attr="disabled" wire:target="generate">
-                    <span wire:loading.remove wire:target="generate">Generate &amp; Jadwalkan</span>
+                    <span wire:loading.remove wire:target="generate">{{ ($data['as_draft'] ?? false) ? 'Generate sebagai Draft' : 'Generate & Terbitkan' }}</span>
                     <span wire:loading wire:target="generate">Mengantrekan…</span>
                 </x-filament::button>
                 <x-filament::button color="gray" icon="heroicon-o-arrow-left" wire:click="backToInput">
@@ -60,7 +60,7 @@
         <x-filament::section class="mt-4" collapsible collapsed>
             <x-slot name="heading">Bagaimana alurnya?</x-slot>
             <ol class="list-decimal pl-5 text-sm text-gray-600 dark:text-gray-300 space-y-1">
-                <li>Setiap judul dibuat jadi 1 artikel berstatus <em>draft</em> + diantrekan ke job AI.</li>
+                <li>Setiap judul dibuat jadi 1 artikel + diantrekan ke job AI. Kalau <strong>Simpan sebagai draft</strong> ON, artikel berhenti di status <em>draft</em> (tidak terbit, tidak dipost).</li>
                 <li>Job menulis isi artikel (Claude) + membuat gambar (Nano Banana) ber-watermark <code>© {{ date('Y') }} Bukudigi.com</code>.</li>
                 <li>Artikel ke-1 terbit di waktu "Mulai Dari"; berikutnya tiap +jeda jam.</li>
                 <li>Saat terbit, artikel otomatis dipost ke Facebook Page (lengkap gambar).</li>
