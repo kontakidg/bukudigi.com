@@ -12,7 +12,7 @@ Buku **"{{ $book->title }}"** sudah masuk antrian moderasi admin.
 **Submit:** {{ ($book->submitted_at ?? now())->format('d M Y, H:i') }} WIB
 </x-mail::panel>
 
-Estimasi review: **1-2 hari kerja**. Kami akan kabari via email + WhatsApp begitu buku approved atau ditolak.
+Estimasi review: **1-2 hari kerja**. Kami akan kabari via email begitu buku approved atau ditolak.
 
 Cek status anytime di dashboard:
 

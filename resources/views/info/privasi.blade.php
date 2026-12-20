@@ -58,7 +58,7 @@
             <li>Memproses transaksi pembelian &amp; payout royalti;</li>
             <li>Verifikasi identitas penulis dan kepatuhan pajak (PPh 23);</li>
             <li>Menyusun watermark personal di PDF yang kamu beli;</li>
-            <li>Mengirim notifikasi terkait transaksi via email &amp; WhatsApp;</li>
+            <li>Mengirim notifikasi terkait transaksi via email;</li>
             <li>Mencegah fraud, plagiat, pembajakan, dan penyalahgunaan;</li>
             <li>Memenuhi kewajiban hukum (kerjasama dengan aparat penegak hukum, kewajiban pajak, dll);</li>
             <li>Meningkatkan layanan (analytics agregat, tidak per individu);</li>
@@ -116,7 +116,7 @@
         <ul>
             <li><strong>Midtrans</strong> (PT Midtrans, anak perusahaan Gojek/GoTo) — memproses pembayaran. Data dibagikan: nama, email, ID order, nominal. Lihat <a href="https://midtrans.com/privacy-policy" target="_blank" rel="noopener" class="text-brand-600">kebijakan privasi Midtrans</a>.</li>
             <li><strong>Cloudflare, Inc.</strong> — CDN, DNS, hosting file (R2). Data file kamu di-host di infrastruktur mereka. <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener" class="text-brand-600">Kebijakan privasi Cloudflare</a>.</li>
-            <li><strong>Fonnte</strong> — gateway WhatsApp untuk OTP &amp; notifikasi. Data: nomor WA, isi pesan notifikasi (mis. kode OTP).</li>
+            <li><strong>Resend</strong> — pengiriman email notifikasi. Data: alamat email dan isi email.</li>
             <li><strong>Google LLC</strong> — jika kamu login via Google: data akun Google sebatas yang kamu setujui di OAuth consent. Juga untuk Google Vision API (moderasi cover image).</li>
             <li><strong>OpenAI</strong> — moderasi teks Karya (sample max 5000 karakter per Karya). OpenAI berjanji tidak melatih model dengan data API.</li>
         </ul>

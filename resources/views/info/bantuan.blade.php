@@ -118,7 +118,7 @@
             <div class="card p-5">
                 <h3 class="font-bold">Kalau buku saya ditolak</h3>
                 <p class="mt-2 text-sm text-slate-700">
-                    Kamu akan dapat WhatsApp notifikasi berisi alasan penolakan. Kamu bisa edit isi/file
+                    Kamu akan dapat email berisi alasan penolakan. Kamu bisa edit isi/file
                     dan submit ulang dari Dashboard → Buku Saya → Edit → "Submit ulang".
                 </p>
             </div>

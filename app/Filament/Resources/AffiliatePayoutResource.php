@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\AffiliatePayoutResource\Pages;
 use App\Models\AffiliateEarning;
 use App\Models\AffiliatePayout;
+use App\Mail\NoticeMail;
 use App\Services\FonnteWhatsApp;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -110,6 +111,9 @@ class AffiliatePayoutResource extends Resource
                                 );
                             } catch (\Throwable $e) {}
                         }
+
+                        NoticeMail::notify($aff->user?->email, 'Payout affiliate sudah ditransfer',
+                            "Payout affiliate Rp ".number_format($r->net_transfer, 0, ',', '.')." sudah ditransfer ke rekening kamu. Periode {$r->period}.\n\nCek dashboard: ".route('affiliate.dashboard'));
 
                         Notification::make()->title('Payout ditandai diproses & affiliate dinotifikasi')->success()->send();
                     }),

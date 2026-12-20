@@ -30,7 +30,7 @@
         @if($author->status === 'pending')
             <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
                 <p class="font-semibold">⏳ Pendaftaran kamu sedang di-review</p>
-                <p class="mt-1">Admin akan verifikasi pendaftaran kamu dalam 1-2 hari kerja. Kamu akan dapat notifikasi WhatsApp begitu disetujui.</p>
+                <p class="mt-1">Admin akan verifikasi pendaftaran kamu dalam 1-2 hari kerja. Kamu akan dapat email begitu disetujui.</p>
             </div>
         @endif
 

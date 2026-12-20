@@ -9,6 +9,8 @@ use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Mail;
 
 class SiteSettings extends Page implements HasForms
 {
@@ -32,6 +34,8 @@ class SiteSettings extends Page implements HasForms
             'hero_subtagline' => Setting::get('hero_subtagline'),
             'site_tagline_meta' => Setting::get('site_tagline_meta'),
             'marketplace_enabled' => (bool) Setting::get('marketplace_enabled'),
+            'resend_enabled' => (bool) Setting::get('resend_enabled'),
+            'mail_from_address' => Setting::get('mail_from_address') ?: 'noreply@bukudigi.com',
             'author_verification_level' => Setting::get('author_verification_level', '1'),
             'maintenance_enabled' => (bool) Setting::get('maintenance_enabled'),
             'maintenance_title' => Setting::get('maintenance_title', 'Lagi rapi-rapi rak buku 📚'),
@@ -82,6 +86,20 @@ class SiteSettings extends Page implements HasForms
                 ->description('Page Access Token untuk posting artikel & buku ke Facebook Page. Disimpan terenkripsi dan menggantikan nilai di .env. Ganti kalau token kedaluwarsa atau password Facebook berubah.')
                 ->schema([
                     $this->secretInput('facebook_page_access_token', 'Facebook Page Access Token', 'services.facebook.page_access_token'),
+                ]),
+
+            Forms\Components\Section::make('Email (Resend)')
+                ->description('Nyalakan setelah domain pengirim berstatus Verified di resend.com. Kalau OFF, email dikirim lewat pengaturan lama (.env).')
+                ->schema([
+                    $this->secretInput('resend_api_key', 'Resend API key', 'services.resend.key'),
+                    Forms\Components\TextInput::make('mail_from_address')
+                        ->label('Alamat pengirim')
+                        ->email()
+                        ->maxLength(255)
+                        ->helperText('Harus di domain yang sudah diverifikasi di Resend.'),
+                    Forms\Components\Toggle::make('resend_enabled')
+                        ->label('Kirim email lewat Resend')
+                        ->helperText('Simpan dulu, lalu klik "Kirim email tes" di kanan atas.'),
                 ]),
 
             Forms\Components\Section::make('Mode Marketplace (Penulis & Affiliate)')
@@ -189,6 +207,8 @@ class SiteSettings extends Page implements HasForms
             'hero_subtagline' => 'homepage',
             'site_tagline_meta' => 'seo',
             'marketplace_enabled' => 'marketplace',
+            'resend_enabled' => 'mail',
+            'mail_from_address' => 'mail',
             'author_verification_level' => 'author',
             'maintenance_enabled' => 'maintenance',
             'maintenance_title' => 'maintenance',
@@ -197,7 +217,7 @@ class SiteSettings extends Page implements HasForms
             'maintenance_show_contact' => 'maintenance',
         ];
 
-        foreach (['anthropic_api_key', 'kie_api_key', 'facebook_page_access_token'] as $key) {
+        foreach (['anthropic_api_key', 'kie_api_key', 'facebook_page_access_token', 'resend_api_key'] as $key) {
             if (filled($secret = trim((string) ($data[$key] ?? '')))) {
                 Setting::setSecret($key, $secret);
             }
@@ -209,7 +229,32 @@ class SiteSettings extends Page implements HasForms
             Setting::set($key, $value, $groupMap[$key] ?? 'general');
         }
 
+        // Worker antrean memuat ulang pengaturan email
+        Artisan::call('queue:restart');
+
         Notification::make()->title('Settings tersimpan')->success()->send();
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            \Filament\Actions\Action::make('test_mail')
+                ->label('Kirim email tes')
+                ->icon('heroicon-o-envelope')
+                ->color('gray')
+                ->action(function (): void {
+                    $to = auth()->user()->email;
+                    try {
+                        Mail::raw('Ini email tes dari bukudigi.com.', fn ($m) => $m->to($to)->subject('Tes email bukudigi.com'));
+                    } catch (\Throwable $e) {
+                        Notification::make()->title('Email gagal terkirim')->body($e->getMessage())->danger()->persistent()->send();
+                        return;
+                    }
+                    Notification::make()->title("Email tes dikirim ke {$to}")
+                        ->body('Lewat: '.(config('mail.default') === 'resend_smtp' ? 'Resend' : 'pengaturan .env'))
+                        ->success()->send();
+                }),
+        ];
     }
 
     protected function getFormActions(): array

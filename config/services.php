@@ -42,6 +42,8 @@ return [
     ],
 
     'fonnte' => [
+        // OTP & notifikasi WhatsApp. false = nomor HP hanya dicatat.
+        'enabled' => (bool) env('FONNTE_ENABLED', false),
         'mode' => env('FONNTE_MODE', 'stub'),
         'token' => env('FONNTE_TOKEN'),
         'url' => env('FONNTE_URL', 'https://api.fonnte.com/send'),

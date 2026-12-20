@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\AffiliateResource\Pages;
 use App\Filament\Resources\AffiliateResource\RelationManagers;
 use App\Models\Affiliate;
+use App\Mail\NoticeMail;
 use App\Services\FonnteWhatsApp;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -128,6 +129,9 @@ class AffiliateResource extends Resource
                             } catch (\Throwable $e) {}
                         }
 
+                        NoticeMail::notify($r->user?->email, 'Pendaftaran affiliate disetujui',
+                            "Halo {$r->user?->name}!\n\nPendaftaran affiliate kamu di bukudigi.com sudah DISETUJUI.\n\nKode default: {$code}\n\nDashboard: ".route('affiliate.dashboard'));
+
                         Notification::make()->title('Affiliate disetujui & dinotifikasi')->success()->send();
                     }),
                 Tables\Actions\Action::make('reject')->label('Reject')
@@ -148,6 +152,9 @@ class AffiliateResource extends Resource
                             } catch (\Throwable $e) {}
                         }
 
+                        NoticeMail::notify($r->user?->email, 'Pendaftaran affiliate belum disetujui',
+                            "Halo {$r->user?->name},\n\nPendaftaran affiliate bukudigi.com belum disetujui.\n\nAlasan: {$data['reason']}\n\nKamu bisa daftar ulang setelah memperbaiki yang disebutkan.");
+
                         Notification::make()->title('Affiliate di-reject & dinotifikasi')->warning()->send();
                     }),
                 Tables\Actions\Action::make('suspend')->label('Suspend')
@@ -167,6 +174,9 @@ class AffiliateResource extends Resource
                                 );
                             } catch (\Throwable $e) {}
                         }
+
+                        NoticeMail::notify($r->user?->email, 'Akun affiliate kamu di-suspend',
+                            "Akun affiliate kamu di-suspend.\n\nAlasan: {$data['reason']}\n\nHubungi support: kulinerbdgcom@gmail.com");
 
                         Notification::make()->title('Affiliate di-suspend & dinotifikasi')->warning()->send();
                     }),

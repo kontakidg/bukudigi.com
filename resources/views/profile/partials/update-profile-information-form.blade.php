@@ -39,7 +39,8 @@
         <div>
             <label for="phone" class="mb-1 block text-sm font-medium text-slate-700">
                 Nomor WhatsApp
-                @if($user->wa_verified_at)
+                @if(! config('services.fonnte.enabled'))
+                @elseif($user->wa_verified_at)
                     <span class="ml-1 rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-semibold text-green-700">✓ Terverifikasi</span>
                 @elseif($user->phone)
                     <a href="{{ route('wa.verify.show') }}" class="ml-1 text-xs font-semibold text-brand-600 hover:underline">Verifikasi sekarang →</a>
@@ -48,7 +49,7 @@
             <input id="phone" name="phone" type="tel" value="{{ old('phone', $user->phone) }}" placeholder="08xxxxxxxxxx"
                    class="input @error('phone') !border-red-500 @enderror">
             @error('phone')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
-            <p class="mt-1 text-xs text-slate-500">Untuk notifikasi pembelian, OTP, dan dukungan.</p>
+            <p class="mt-1 text-xs text-slate-500">Hanya untuk catatan kontak. Pemberitahuan dikirim lewat email.</p>
         </div>
 
         <div class="flex items-center gap-3 pt-2">

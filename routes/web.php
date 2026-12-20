@@ -69,10 +69,12 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // WhatsApp OTP verification
-    Route::get('/wa/verify', [WhatsAppOtpController::class, 'show'])->name('wa.verify.show');
-    Route::post('/wa/verify/send', [WhatsAppOtpController::class, 'send'])->name('wa.verify.send');
-    Route::post('/wa/verify', [WhatsAppOtpController::class, 'verify'])->name('wa.verify.confirm');
+    // WhatsApp OTP verification — mati kalau FONNTE_ENABLED=false
+    if (config('services.fonnte.enabled')) {
+        Route::get('/wa/verify', [WhatsAppOtpController::class, 'show'])->name('wa.verify.show');
+        Route::post('/wa/verify/send', [WhatsAppOtpController::class, 'send'])->name('wa.verify.send');
+        Route::post('/wa/verify', [WhatsAppOtpController::class, 'verify'])->name('wa.verify.confirm');
+    }
 
     // Author onboarding + dashboard
     // Selalu terbuka untuk user yang sudah login, walau mode marketplace OFF

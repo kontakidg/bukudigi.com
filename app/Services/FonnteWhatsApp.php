@@ -18,6 +18,11 @@ class FonnteWhatsApp
     {
         $phone = $this->normalizePhone($phone);
 
+        // WhatsApp dimatikan sementara (FONNTE_ENABLED=false): pemberitahuan hanya lewat email
+        if (! config('services.fonnte.enabled')) {
+            return ['status' => 'disabled', 'to' => $phone];
+        }
+
         if ($this->isStub()) {
             Log::info('[Fonnte STUB] WA send', ['to' => $phone, 'message' => $message]);
             return ['status' => 'stub', 'to' => $phone];

@@ -48,7 +48,7 @@
             ['Biaya pendaftaran berapa?', 'Gratis. Tidak ada biaya bulanan, tidak ada minimum sales. Penulis dapat 70% per pembelian (affiliate 10%, platform 20%). Royalti selalu dibayarkan dalam <strong>Rupiah (IDR)</strong> ke rekening bank Indonesia kamu — tidak peduli pembeli bayar pakai PayPal USD atau Midtrans.'],
             ['Kenapa harus kasih NIK & KTP?', 'Untuk verifikasi identitas (mencegah fraud, pembajakan, akun palsu) dan kewajiban pajak (PPh 23). Data disimpan terenkripsi, hanya admin verifikator yang akses.'],
             ['Saya gak punya NPWP. Tetap bisa?', 'Bisa. Tanpa NPWP, PPh 23 dipotong 4% (vs 2% dengan NPWP). Sangat dianjurkan punya NPWP — gratis daftar di kantor pajak terdekat atau online di pajak.go.id.'],
-            ['Berapa lama verifikasi admin?', '1-2 hari kerja sejak submit. Kamu akan dapat WhatsApp notifikasi (kalau sudah verifikasi WA) saat sudah disetujui atau ditolak (dengan alasan).'],
+            ['Berapa lama verifikasi admin?', '1-2 hari kerja sejak submit. Kamu akan dapat email saat sudah disetujui atau ditolak (dengan alasan).'],
             ['Bisa pakai pen name (nama samaran)?', 'Bisa. Display name di toko boleh beda dengan nama KTP. Tapi KTP &amp; rekening tetap atas nama asli untuk verifikasi internal.'],
             ['Buku saya akan dipromosikan?', 'Setiap buku live otomatis muncul di kategori, search, halaman home (kalau termasuk Terbaru/Populer). Marketing organik gratis. Kalau ada fitur "featured" di masa depan, akan diumumkan.'],
             ['Bisa upload buku berseri / multi-volume?', 'Bisa, masing-masing volume = 1 listing terpisah. Kasih nomor di judul (mis. "Belajar PHP — Volume 1: Sintaks Dasar") untuk jelas.'],

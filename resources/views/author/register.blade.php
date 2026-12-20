@@ -29,7 +29,7 @@
         @if($level >= 2)
             <div class="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
                 <p class="font-semibold">📱 WhatsApp terdaftar: <code class="rounded bg-white px-1.5 py-0.5">{{ auth()->user()->phone }}</code></p>
-                <p class="mt-1">Pastikan benar — akan dipakai untuk notifikasi pesanan & verifikasi. <a href="{{ route('profile.edit') }}" class="font-semibold underline">Ubah di profile →</a></p>
+                <p class="mt-1">Pastikan benar — dicatat sebagai kontak. Pemberitahuan dikirim lewat email. <a href="{{ route('profile.edit') }}" class="font-semibold underline">Ubah di profile →</a></p>
             </div>
         @endif
 

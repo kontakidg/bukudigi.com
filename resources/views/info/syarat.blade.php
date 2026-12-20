@@ -236,7 +236,7 @@
         <h2 id="14-pihak-ketiga">14. Layanan &amp; Tautan Pihak Ketiga</h2>
         <p>
             Platform menggunakan layanan pihak ketiga termasuk PayPal (pembayaran aktif), Midtrans (pembayaran lokal — segera aktif),
-            Cloudflare (CDN &amp; storage), Fonnte (WhatsApp), Google (OAuth), dan layanan AI moderasi.
+            Cloudflare (CDN &amp; storage), Resend (email), Google (OAuth), dan layanan AI moderasi.
             Penggunaan layanan tersebut tunduk pada ketentuan masing-masing penyedia. Kami tidak bertanggung jawab atas
             tindakan/pelanggaran/kelalaian pihak ketiga.
         </p>

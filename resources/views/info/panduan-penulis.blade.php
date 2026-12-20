@@ -85,7 +85,7 @@
             <li>Centang <strong>Persetujuan</strong> (konten asli / kamu berhak menjual)</li>
             <li>Klik <strong>Submit untuk Moderasi</strong></li>
             <li>Status berubah jadi <strong>"Review"</strong> — admin akan cek dalam 1-2 hari kerja</li>
-            <li>Kamu dapat WhatsApp notifikasi saat approved (buku langsung live) atau rejected (dengan alasan)</li>
+            <li>Kamu dapat email saat approved (buku langsung live) atau rejected (dengan alasan)</li>
         </ol>
 
         <h2>Alasan penolakan umum (dan cara hindari)</h2>

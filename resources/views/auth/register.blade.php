@@ -35,7 +35,7 @@
             <input id="phone" type="tel" name="phone" value="{{ old('phone') }}"
                    placeholder="08xxxxxxxxxx" autocomplete="tel"
                    class="input @error('phone') !border-red-500 @enderror">
-            <p class="mt-1 text-xs text-slate-500">Untuk notifikasi pembelian &amp; OTP. Bisa ditambah nanti.</p>
+            <p class="mt-1 text-xs text-slate-500">Hanya untuk catatan kontak; pemberitahuan dikirim lewat email. Bisa ditambah nanti.</p>
             @error('phone')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
         </div>
 

@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\AuthorResource\Pages;
 use App\Mail\AuthorVerifiedMail;
 use App\Models\Author;
+use App\Mail\NoticeMail;
 use App\Services\FonnteWhatsApp;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -138,6 +139,9 @@ class AuthorResource extends Resource
                                 "Akun penulis kamu di-suspend.\n\nAlasan: {$data['reason']}\n\nHubungi support: kulinerbdgcom@gmail.com"
                             );
                         }
+
+                        NoticeMail::notify($r->user?->email, 'Akun penulis kamu di-suspend',
+                            "Akun penulis kamu di-suspend.\n\nAlasan: {$data['reason']}\n\nHubungi support: kulinerbdgcom@gmail.com");
 
                         Notification::make()->title('Author di-suspend & dinotifikasi')->warning()->send();
                     }),

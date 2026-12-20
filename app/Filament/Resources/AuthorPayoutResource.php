@@ -157,7 +157,7 @@ class AuthorPayoutResource extends Resource
                             } catch (\Throwable $e) {}
                         }
 
-                        Notification::make()->title('Payout diproses & penulis dinotifikasi via email/WA')->success()->send();
+                        Notification::make()->title('Payout diproses & penulis dinotifikasi via email')->success()->send();
                     }),
 
                 // Cetak slip

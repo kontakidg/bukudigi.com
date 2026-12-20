@@ -5,7 +5,7 @@ Halo **{{ $author->display_name }}**,
 
 Pendaftaran kamu sebagai penulis di bukudigi.com sudah masuk dan **sedang di-review admin**.
 
-Estimasi waktu verifikasi: **1-2 hari kerja**. Kami akan kirim email lagi (dan WhatsApp kalau nomor sudah terverifikasi) saat akun penulis kamu sudah aktif.
+Estimasi waktu verifikasi: **1-2 hari kerja**. Kami akan kirim email lagi saat akun penulis kamu sudah aktif.
 
 Sambil menunggu, kamu bisa:
 
