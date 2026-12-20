@@ -47,7 +47,7 @@
                             <p class="text-xs text-slate-500">{{ auth()->user()->email }}</p>
                             @if(auth()->user()->isAdmin())
                                 <span class="mt-1 inline-block rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-700">ADMIN</span>
-                            @elseif(auth()->user()->isAuthor())
+                            @elseif(auth()->user()->author)
                                 <span class="mt-1 inline-block rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-blue-700">PENULIS</span>
                             @endif
                         </div>
@@ -56,12 +56,14 @@
                             @if(auth()->user()->isAdmin())
                                 <a href="/admin" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">⚙ Admin Panel</a>
                             @endif
-                            @if(auth()->user()->isAuthor())
+                            @if(auth()->user()->author)
                                 <a href="{{ route('author.dashboard') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">📊 Dashboard Penulis</a>
                                 <a href="{{ route('author.books.index') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">📕 Buku Saya</a>
                                 <a href="{{ route('author.pen-names.index') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">🖋️ Pen Name</a>
                                 <a href="{{ route('author.bank.edit') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">💳 Rekening Bank</a>
                                 <a href="{{ route('author.payout.index') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">💸 Payout Royalti</a>
+                            @else
+                                <a href="{{ route('author.register.show') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">✍️ Halaman Penulis</a>
                             @endif
                             <a href="{{ route('library') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">📚 Perpustakaan</a>
                             @if(auth()->user()->affiliate)
@@ -121,11 +123,13 @@
                 @if(auth()->user()->isAdmin())
                     <a href="/admin" class="block rounded p-2 hover:bg-slate-100">⚙ Admin Panel</a>
                 @endif
-                @if(auth()->user()->isAuthor())
+                @if(auth()->user()->author)
                     <a href="{{ route('author.dashboard') }}" class="block rounded p-2 hover:bg-slate-100">📊 Dashboard Penulis</a>
                     <a href="{{ route('author.books.index') }}" class="block rounded p-2 hover:bg-slate-100">📕 Buku Saya</a>
                     <a href="{{ route('author.pen-names.index') }}" class="block rounded p-2 hover:bg-slate-100">🖋️ Pen Name</a>
                     <a href="{{ route('author.payout.index') }}" class="block rounded p-2 hover:bg-slate-100">💸 Payout Royalti</a>
+                @else
+                    <a href="{{ route('author.register.show') }}" class="block rounded p-2 hover:bg-slate-100">✍️ Halaman Penulis</a>
                 @endif
                 <a href="{{ route('library') }}" class="block rounded p-2 hover:bg-slate-100">📚 Perpustakaan</a>
                 <a href="{{ route('profile.edit') }}" class="block rounded p-2 hover:bg-slate-100">⚙ Profil &amp; Password</a>

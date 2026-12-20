@@ -6,6 +6,7 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -34,6 +35,13 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('1.75rem')
             ->favicon(asset('favicon.png').'?v=2')
             ->sidebarCollapsibleOnDesktop()
+            ->navigationItems([
+                // Belum terdaftar penulis → otomatis diarahkan ke form pendaftaran
+                NavigationItem::make('Halaman Penulis')
+                    ->icon('heroicon-o-pencil-square')
+                    ->url(fn (): string => route('author.dashboard'))
+                    ->sort(100),
+            ])
             ->colors([
                 'primary' => Color::Indigo,
             ])

@@ -9,6 +9,7 @@
         </div>
         <div class="flex gap-2">
             <a href="{{ route('books.index') }}" class="btn-outline !py-2 !text-sm">🛍️ Beli Buku Lagi</a>
+            <a href="{{ auth()->user()->author ? route('author.dashboard') : route('author.register.show') }}" class="btn-outline !py-2 !text-sm">✍️ Halaman Penulis</a>
             <a href="{{ route('profile.edit') }}" class="btn-ghost !py-2 !text-sm">⚙ Profil</a>
         </div>
     </div>

@@ -75,9 +75,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/wa/verify', [WhatsAppOtpController::class, 'verify'])->name('wa.verify.confirm');
 
     // Author onboarding + dashboard
-    // Pendaftaran baru ditutup saat mode marketplace OFF (penulis lama tetap lolos)
-    Route::get('/author/register', [AuthorController::class, 'showRegister'])->middleware('marketplace')->name('author.register.show');
-    Route::post('/author/register', [AuthorController::class, 'register'])->middleware('marketplace')->name('author.register');
+    // Selalu terbuka untuk user yang sudah login, walau mode marketplace OFF
+    // (yang disembunyikan hanya promosi di halaman publik). Tetap butuh approval admin.
+    Route::get('/author/register', [AuthorController::class, 'showRegister'])->name('author.register.show');
+    Route::post('/author/register', [AuthorController::class, 'register'])->name('author.register');
     Route::get('/author/dashboard', [AuthorController::class, 'dashboard'])->name('author.dashboard');
     Route::get('/author/bank', [AuthorController::class, 'showBank'])->name('author.bank.edit');
     Route::patch('/author/bank', [AuthorController::class, 'updateBank'])->name('author.bank.update');

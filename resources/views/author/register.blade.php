@@ -138,7 +138,7 @@
 
             <div class="flex gap-3">
                 <button type="submit" class="btn-primary flex-1 !py-3">Submit Pendaftaran</button>
-                <a href="{{ route('jual') }}" class="btn-outline !py-3">Batal</a>
+                <a href="{{ route('library') }}" class="btn-outline !py-3">Batal</a>
             </div>
         </form>
     </div>

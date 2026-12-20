@@ -118,7 +118,10 @@ class AuthorController extends Controller
             'status' => 'pending',
         ]);
 
-        $user->update(['role' => 'author']);
+        // Admin yang daftar penulis tidak boleh kehilangan akses admin
+        if (! $user->isAdmin()) {
+            $user->update(['role' => 'author']);
+        }
 
         // Email notif "pendaftaran sedang di-review"
         try {
