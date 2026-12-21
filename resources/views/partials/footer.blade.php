@@ -52,6 +52,10 @@
                 <li class="flex gap-2">
                     <span aria-hidden="true">💬</span>
                     <a href="{{ \App\Support\Store::whatsappUrl() }}" target="_blank" rel="noopener" class="hover:text-brand-400">WhatsApp: {{ config('store.whatsapp_display') }}</a>
+                    @if(request()->routeIs('home'))
+                        <span>/</span>
+                        <a href="https://wa.me/6282219184648" target="_blank" rel="noopener" class="hover:text-brand-400">082219184648</a>
+                    @endif
                 </li>
                 <li class="flex gap-2">
                     <span aria-hidden="true">📧</span>
