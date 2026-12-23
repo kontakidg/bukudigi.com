@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Author;
 use App\Http\Controllers\Controller;
 use App\Jobs\GeneratePreviewJob;
 use App\Mail\BookSubmittedMail;
+use App\Mail\NoticeMail;
 use App\Models\Book;
 use App\Models\Category;
 use App\Models\Tag;
@@ -150,6 +151,8 @@ class BookController extends Controller
             Log::warning('BookSubmittedMail queue failed: '.$e->getMessage());
         }
 
+        $this->notifyAdminReview($book);
+
         return redirect()->route('author.books.index')
             ->with('status', "Buku \"{$book->title}\" berhasil dikirim untuk moderasi. Admin akan review dalam 1-2 hari kerja.");
     }
@@ -246,6 +249,8 @@ class BookController extends Controller
             'rejection_reason' => null,
         ]);
 
+        $this->notifyAdminReview($book);
+
         return redirect()->route('author.books.index')
             ->with('status', "Buku \"{$book->title}\" dikirim ulang untuk moderasi.");
     }
@@ -303,6 +308,7 @@ class BookController extends Controller
                     'submitted_at'     => now(),
                     'rejection_reason' => null,
                 ]);
+                $this->notifyAdminReview($book);
                 $done++;
             }
         }
@@ -314,6 +320,17 @@ class BookController extends Controller
     }
 
     // === helpers ===
+
+    private function notifyAdminReview(Book $book): void
+    {
+        NoticeMail::notify(
+            config('store.admin_email'),
+            "Buku menunggu review: {$book->title}",
+            "Judul: {$book->title}\nPenulis: {$book->author->user->name} ({$book->author->user->email})\n"
+                .'Dikirim: '.$book->submitted_at->timezone('Asia/Jakarta')->format('d M Y H:i')." WIB\n\n"
+                .'Buka panel admin untuk meninjau: '.url('/admin/books')
+        );
+    }
 
     private function ensureVerifiedAuthor(Request $request): \App\Models\Author|RedirectResponse
     {

@@ -25,4 +25,7 @@ return [
     'whatsapp_display' => '+62 851-9920-3614',
 
     'email' => 'hello@bukudigi.com',
+
+    // Penerima pemberitahuan internal (mis. buku baru menunggu review)
+    'admin_email' => 'bukudigicom@gmail.com',
 ];

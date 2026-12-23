@@ -26,8 +26,9 @@ class ResendMail
                 'timeout' => 20,
             ],
             'mail.default' => 'resend_smtp',
-            // Balasan pembeli tetap masuk ke inbox lama
-            'mail.reply_to' => ['address' => config('mail.from.address'), 'name' => config('mail.from.name')],
+            // Balasan pembeli diteruskan server ke inbox Gmail toko. Alamat tetap, bukan
+            // mail.from.address: nilai itu sudah tertimpa noreply@ kalau config di-cache.
+            'mail.reply_to' => ['address' => config('store.email'), 'name' => config('store.name')],
             'mail.from.address' => Setting::get('mail_from_address') ?: 'noreply@bukudigi.com',
         ]);
     }
