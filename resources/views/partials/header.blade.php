@@ -63,7 +63,9 @@
                                 <a href="{{ route('author.bank.edit') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">💳 Rekening Bank</a>
                                 <a href="{{ route('author.payout.index') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">💸 Payout Royalti</a>
                             @else
-                                <a href="{{ route('author.register.show') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">✍️ Halaman Penulis</a>
+                                @marketplace
+                            <a href="{{ route('author.register.show') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">✍️ Halaman Penulis</a>
+                            @endmarketplace
                             @endif
                             <a href="{{ route('library') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">📚 Perpustakaan</a>
                             @if(auth()->user()->affiliate)
@@ -129,7 +131,9 @@
                     <a href="{{ route('author.pen-names.index') }}" class="block rounded p-2 hover:bg-slate-100">🖋️ Pen Name</a>
                     <a href="{{ route('author.payout.index') }}" class="block rounded p-2 hover:bg-slate-100">💸 Payout Royalti</a>
                 @else
+                    @marketplace
                     <a href="{{ route('author.register.show') }}" class="block rounded p-2 hover:bg-slate-100">✍️ Halaman Penulis</a>
+                    @endmarketplace
                 @endif
                 <a href="{{ route('library') }}" class="block rounded p-2 hover:bg-slate-100">📚 Perpustakaan</a>
                 <a href="{{ route('profile.edit') }}" class="block rounded p-2 hover:bg-slate-100">⚙ Profil &amp; Password</a>

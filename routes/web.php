@@ -77,10 +77,9 @@ Route::middleware('auth')->group(function () {
     }
 
     // Author onboarding + dashboard
-    // Selalu terbuka untuk user yang sudah login, walau mode marketplace OFF
-    // (yang disembunyikan hanya promosi di halaman publik). Tetap butuh approval admin.
-    Route::get('/author/register', [AuthorController::class, 'showRegister'])->name('author.register.show');
-    Route::post('/author/register', [AuthorController::class, 'register'])->name('author.register');
+    // Pendaftaran tertutup saat mode marketplace OFF (penulis lama & admin tetap lolos).
+    Route::get('/author/register', [AuthorController::class, 'showRegister'])->middleware('marketplace')->name('author.register.show');
+    Route::post('/author/register', [AuthorController::class, 'register'])->middleware('marketplace')->name('author.register');
     Route::get('/author/dashboard', [AuthorController::class, 'dashboard'])->name('author.dashboard');
     Route::get('/author/bank', [AuthorController::class, 'showBank'])->name('author.bank.edit');
     Route::patch('/author/bank', [AuthorController::class, 'updateBank'])->name('author.bank.update');
@@ -129,6 +128,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/checkout/stub/{orderCode}/pay', [CheckoutController::class, 'stubPay'])->name('checkout.stub.pay');
 
     // PayPal Smart Buttons endpoints
+    Route::post('/checkout/duitku/{orderCode}', [\App\Http\Controllers\DuitkuController::class, 'pay'])->name('duitku.pay');
+    Route::get('/checkout/duitku/selesai', [\App\Http\Controllers\DuitkuController::class, 'return'])->name('duitku.return');
     Route::post('/api/paypal/create-order/{orderCode}', [\App\Http\Controllers\PaypalController::class, 'createOrder'])->name('paypal.create');
     Route::post('/api/paypal/capture/{orderCode}', [\App\Http\Controllers\PaypalController::class, 'capture'])->name('paypal.capture');
     Route::get('/download/{orderCode}', [DownloadController::class, 'show'])->name('download.show');
@@ -139,6 +140,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Midtrans webhook (POST, no CSRF, no auth) — Midtrans hit this URL untuk notifikasi
+Route::post('/api/duitku/callback', [\App\Http\Controllers\DuitkuController::class, 'callback'])->name('duitku.callback');
 Route::post('/api/midtrans/notify', [\App\Http\Controllers\MidtransWebhookController::class, 'handle'])
     ->name('midtrans.notify');
 

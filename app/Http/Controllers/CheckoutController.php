@@ -8,6 +8,7 @@ use App\Mail\OrderPaidMail;
 use App\Models\Book;
 use App\Models\Order;
 use App\Services\AffiliateService;
+use App\Services\DuitkuService;
 use App\Services\MidtransService;
 use App\Services\PaypalService;
 use App\Services\VoucherService;
@@ -126,10 +127,22 @@ class CheckoutController extends Controller
             $snap = $midtrans->createSnapToken($order);
         }
 
+        // Duitku tampil berdampingan dengan gateway aktif selama kuncinya terpasang.
+        $duitku = null;
+        $duitkuService = app(DuitkuService::class);
+        if ($netAmount > 0 && $duitkuService->isActive()) {
+            try {
+                $duitku = ['methods' => $duitkuService->methods($netAmount), 'sandbox' => $duitkuService->isSandbox()];
+            } catch (\Throwable $e) {
+                Log::error('[Duitku] gagal ambil metode bayar: '.$e->getMessage());
+            }
+        }
+
         return view('checkout.confirm', [
             'order' => $order->fresh()->load('book.author', 'voucher'),
             'snap' => $snap,
             'paypal' => $paypal,
+            'duitku' => $duitku,
             'gateway' => $gateway,
             'voucherInfo' => $voucherInfo,
         ]);
@@ -176,6 +189,12 @@ class CheckoutController extends Controller
         $order = Order::where('order_code', $orderCode)
             ->where('user_id', $request->user()->id)
             ->firstOrFail();
+
+        // Hanya untuk order gratis (voucher penuh) atau toko yang memang mode promo (stub).
+        abort_unless(
+            (int) $order->net_amount === 0 || config('services.payment_gateway', 'stub') === 'stub',
+            404
+        );
 
         if ($order->status === 'pending') {
             $order->update([

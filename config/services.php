@@ -85,6 +85,15 @@ return [
      */
     'payment_gateway' => env('PAYMENT_GATEWAY', 'stub'),
 
+    // Duitku (QRIS, VA, e-wallet). Aktif di checkout kalau merchant code & API key terisi.
+    'duitku' => [
+        'merchant_code' => env('DUITKU_MERCHANT_CODE'),
+        'api_key' => env('DUITKU_API_KEY'),
+        'sandbox' => (bool) env('DUITKU_SANDBOX', true),
+        // Sandbox: file buku TIDAK diserahkan (uang tidak asli) kecuali ini true.
+        'sandbox_fulfill' => (bool) env('DUITKU_SANDBOX_FULFILL', false),
+    ],
+
     'paypal' => [
         'mode' => env('PAYPAL_MODE', 'sandbox'),  // 'sandbox' | 'live'
         'client_id' => env('PAYPAL_CLIENT_ID'),

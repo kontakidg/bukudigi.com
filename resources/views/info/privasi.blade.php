@@ -4,9 +4,10 @@
 @include('info._layout', [
     'title' => 'Kebijakan Privasi',
     'lead' => 'Bagaimana kami mengumpulkan, menggunakan, dan melindungi data pribadi kamu — sesuai UU 27/2022 tentang Pelindungan Data Pribadi.',
-    'updated' => '20 Mei 2026',
+    'updated' => '24 Desember 2026',
 ])
 
+@if(\App\Support\Marketplace::enabled())
 <section class="mx-auto max-w-3xl px-4 py-12">
     <div class="prose prose-slate max-w-none prose-h2:text-xl prose-h2:font-bold prose-h2:border-b prose-h2:border-slate-200 prose-h2:pb-2 prose-h2:mt-10 prose-h3:text-base prose-h3:font-semibold prose-h3:mt-6">
 
@@ -29,7 +30,7 @@
         <h3>2.2 Saat kamu membeli ebook (pembeli)</h3>
         <ul>
             <li>Riwayat transaksi: ID order, buku yang dibeli, jumlah, waktu, metode pembayaran;</li>
-            <li>Data pembayaran <em>tidak disimpan oleh kami</em> — diproses sepenuhnya oleh Midtrans. Kami hanya menerima konfirmasi sukses/gagal + ID transaksi;</li>
+            <li>Data pembayaran <em>tidak disimpan oleh kami</em> — diproses sepenuhnya oleh penyedia pembayaran (Duitku atau PayPal). Kami hanya menerima konfirmasi sukses/gagal + ID transaksi;</li>
             <li>IP address dan user agent saat download (untuk log keamanan &amp; deteksi penyalahgunaan).</li>
         </ul>
 
@@ -114,7 +115,7 @@
 
         <h3>7.1 Penyedia layanan operasional (data processor)</h3>
         <ul>
-            <li><strong>Midtrans</strong> (PT Midtrans, anak perusahaan Gojek/GoTo) — memproses pembayaran. Data dibagikan: nama, email, ID order, nominal. Lihat <a href="https://midtrans.com/privacy-policy" target="_blank" rel="noopener" class="text-brand-600">kebijakan privasi Midtrans</a>.</li>
+            <li><strong>Duitku</strong> dan <strong>PayPal</strong> — memproses pembayaran. Data dibagikan: nama, email, nomor telepon (jika ada), ID order, nominal.</li>
             <li><strong>Cloudflare, Inc.</strong> — CDN, DNS, hosting file (R2). Data file kamu di-host di infrastruktur mereka. <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener" class="text-brand-600">Kebijakan privasi Cloudflare</a>.</li>
             <li><strong>Resend</strong> — pengiriman email notifikasi. Data: alamat email dan isi email.</li>
             <li><strong>Google LLC</strong> — jika kamu login via Google: data akun Google sebatas yang kamu setujui di OAuth consent. Juga untuk Google Vision API (moderasi cover image).</li>
@@ -203,4 +204,7 @@
 
     </div>
 </section>
+@else
+@include('info._privasi-toko')
+@endif
 @endsection

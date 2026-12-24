@@ -39,6 +39,10 @@
         </div>
     </div>
 
+    @if($duitku)
+        @include('checkout._duitku')
+    @endif
+
     @if($paypal)
         {{-- PayPal Smart Buttons --}}
         <div class="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
@@ -199,7 +203,9 @@
                 })();
             </script>
         @endpush
-    @elseif(($snap['mode'] ?? null) === 'stub')
+    @elseif($duitku && $gateway !== 'stub' && ($snap['mode'] ?? null) !== 'live')
+        {{-- Duitku saja --}}
+    @elseif(($snap['mode'] ?? null) === 'stub' && ($gateway === 'stub' || (int) $order->net_amount === 0))
         <div class="mt-6 rounded-lg border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 p-4 text-sm text-amber-900">
             <p class="font-semibold">🎉 Promo Early Access!</p>
             <p class="mt-1">Selamat! Kamu dapat akses gratis selama masa promo pembukaan bukudigi.com. Klik tombol di bawah untuk klaim buku ini sekarang — langsung masuk ke Perpustakaan kamu.</p>

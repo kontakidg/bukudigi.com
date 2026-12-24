@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Midtrans webhook tidak punya CSRF token — exempt path-nya.
         $middleware->validateCsrfTokens(except: [
             'api/midtrans/notify',
+            'api/duitku/callback',
         ]);
 
         $middleware->alias([

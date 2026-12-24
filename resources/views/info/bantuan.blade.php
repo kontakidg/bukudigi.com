@@ -50,7 +50,7 @@
                     <li>Pilih buku yang ingin dibeli, klik <strong>🛒 Beli Sekarang</strong></li>
                     <li>Bayar via QRIS, Virtual Account, GoPay, OVO, DANA, atau ShopeePay</li>
                     <li>Setelah bayar sukses, buku otomatis muncul di Perpustakaan Saya</li>
-                    <li>Klik <strong>⬇ Download PDF</strong> untuk unduh (maks 5x dalam 30 hari)</li>
+                    <li>Klik <strong>⬇ Download PDF</strong> untuk unduh (maks 10x dalam 30 hari)</li>
                 </ol>
             </div>
 
@@ -83,7 +83,7 @@
             <div class="card p-5">
                 <h3 class="font-bold">Link download tidak jalan / sudah expired</h3>
                 <p class="mt-2 text-sm text-slate-700">
-                    Link download berlaku 30 hari sejak pembelian, maks 5 kali download. Setelah itu link
+                    Link download berlaku 30 hari sejak pembelian, maks 10 kali download. Setelah itu link
                     expired — hubungi kami via WA/email dengan kode order kamu untuk reset.
                 </p>
             </div>

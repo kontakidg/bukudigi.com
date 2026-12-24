@@ -3,10 +3,11 @@
 @section('content')
 @include('info._layout', [
     'title' => 'Syarat & Ketentuan Layanan',
-    'lead' => 'Aturan main penggunaan bukudigi.com. Dengan mendaftar, kamu menyetujui semua poin di bawah.',
-    'updated' => '4 Juni 2026',
+    'lead' => 'Aturan belanja di toko ebook bukudigi.com. Dengan mendaftar, kamu menyetujui semua poin di bawah.',
+    'updated' => '24 Desember 2026',
 ])
 
+@if(\App\Support\Marketplace::enabled())
 <section class="mx-auto max-w-3xl px-4 py-12">
     <div class="prose prose-slate max-w-none prose-headings:scroll-mt-20 prose-h2:text-xl prose-h2:font-bold prose-h2:border-b prose-h2:border-slate-200 prose-h2:pb-2 prose-h2:mt-10">
 
@@ -176,7 +177,7 @@
 
         <h2 id="10-pembayaran">10. Pembayaran &amp; Royalti</h2>
         <ul>
-            <li>Pembayaran oleh Pembeli saat ini diproses via <strong>PayPal</strong> (kartu debit/kredit Visa, Mastercard, Amex). Metode pembayaran lokal (QRIS, Virtual Account, e-wallet) akan diaktifkan via Midtrans dalam waktu dekat. Pembeli tunduk juga pada Syarat Layanan penyedia pembayaran yang digunakan saat bertransaksi.</li>
+            <li>Pembayaran oleh Pembeli saat ini diproses via <strong>PayPal</strong> (kartu debit/kredit Visa, Mastercard, Amex). Pembayaran lokal dalam Rupiah (QRIS, Virtual Account, e-wallet) diproses via <strong>Duitku</strong>. Pembeli tunduk juga pada Syarat Layanan penyedia pembayaran yang digunakan saat bertransaksi.</li>
             <li><strong>Mata uang pembayaran pembeli:</strong> harga buku ditetapkan dalam <strong>Rupiah (IDR)</strong>. Untuk transaksi via PayPal, harga dikonversi ke USD saat checkout menggunakan kurs real-time (sumber: open.er-api.com). Selisih kurs kecil antara tampilan checkout dan settlement bank PayPal adalah risiko Pembeli.</li>
             <li><strong>Mata uang royalti &amp; komisi: seluruhnya dalam Rupiah (IDR)</strong>, tanpa pengecualian. Penulis dan affiliate tidak menerima pembayaran dalam USD atau mata uang asing lain.</li>
             <li>Pembagian komisi: <strong>Penulis 70%, Affiliate 10%, Platform 20%</strong> dari harga gross dalam Rupiah — dihitung dan dicatat dalam Rupiah terlepas dari metode bayar yang Pembeli gunakan.</li>
@@ -235,7 +236,7 @@
 
         <h2 id="14-pihak-ketiga">14. Layanan &amp; Tautan Pihak Ketiga</h2>
         <p>
-            Platform menggunakan layanan pihak ketiga termasuk PayPal (pembayaran aktif), Midtrans (pembayaran lokal — segera aktif),
+            Platform menggunakan layanan pihak ketiga termasuk PayPal (pembayaran aktif), Duitku (pembayaran lokal),
             Cloudflare (CDN &amp; storage), Resend (email), Google (OAuth), dan layanan AI moderasi.
             Penggunaan layanan tersebut tunduk pada ketentuan masing-masing penyedia. Kami tidak bertanggung jawab atas
             tindakan/pelanggaran/kelalaian pihak ketiga.
@@ -298,4 +299,7 @@
 
     </div>
 </section>
+@else
+@include('info._syarat-toko')
+@endif
 @endsection

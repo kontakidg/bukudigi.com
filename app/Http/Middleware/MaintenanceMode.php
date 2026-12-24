@@ -26,7 +26,7 @@ class MaintenanceMode
         }
 
         // Whitelist paths
-        $allowedPaths = ['admin', 'admin/*', 'login', 'logout', 'register', 'forgot-password', 'reset-password', 'up', 'api/midtrans/notify', 'auth/google', 'auth/google/callback'];
+        $allowedPaths = ['admin', 'admin/*', 'login', 'logout', 'register', 'forgot-password', 'reset-password', 'up', 'api/midtrans/notify', 'api/duitku/callback', 'auth/google', 'auth/google/callback'];
         foreach ($allowedPaths as $pattern) {
             if ($request->is($pattern)) {
                 return $next($request);
