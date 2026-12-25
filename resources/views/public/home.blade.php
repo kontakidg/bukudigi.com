@@ -51,7 +51,7 @@
 
         <form action="{{ route('cari') }}" method="get" class="mx-auto max-w-2xl">
             <div class="flex flex-col gap-2 rounded-xl bg-white p-2 shadow-2xl sm:flex-row">
-                <input name="q" type="search" placeholder="Cari judul, penulis, atau topik…"
+                <input name="q" type="search" placeholder="Cari judul atau topik…"
                        class="flex-1 rounded-lg px-3 py-3 text-slate-900 focus:outline-none">
                 <button type="submit" class="btn-primary !py-3">Cari Ebook</button>
             </div>

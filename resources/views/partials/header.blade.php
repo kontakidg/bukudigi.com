@@ -8,7 +8,7 @@
 
         <form action="{{ route('cari') }}" method="get" class="hidden flex-1 max-w-xl md:flex">
             <div class="flex w-full overflow-hidden rounded-lg border border-slate-300 bg-white">
-                <input name="q" type="search" placeholder="Cari judul buku, penulis, kategori…"
+                <input name="q" type="search" placeholder="Cari judul buku atau kategori…"
                        value="{{ request('q') }}"
                        class="flex-1 px-3 py-2 text-sm focus:outline-none">
                 <button class="bg-brand-600 px-4 text-white hover:bg-brand-700">Cari</button>
