@@ -18,6 +18,17 @@ use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 // === SEO ===
+// PDF master untuk dicek admin sebelum approve (tanpa watermark, admin saja)
+Route::get('/admin-pdf/{book:slug}', function (\App\Models\Book $book) {
+    abort_unless(auth()->user()->isAdmin(), 403);
+    abort_unless(filled($book->pdf_master_path) && \App\Support\PrivateStorage::exists($book->pdf_master_path), 404, 'File PDF tidak ditemukan.');
+
+    return \App\Support\PrivateStorage::disk()->response($book->pdf_master_path, $book->slug.'.pdf', [
+        'Content-Type' => 'application/pdf',
+        'Cache-Control' => 'private, no-store',
+    ], 'inline');
+})->middleware('auth')->name('admin.books.pdf');
+
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // === Public ===
