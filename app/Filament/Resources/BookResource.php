@@ -16,6 +16,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -105,26 +106,45 @@ class BookResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            // Default hanya kolom penting supaya tidak scroll horizontal; sisanya
+            // bisa dinyalakan lewat tombol "kolom" di kanan atas tabel.
             ->columns([
-                Tables\Columns\ImageColumn::make('cover_path')->label('')->size(48),
-                Tables\Columns\TextColumn::make('title')->label('Judul')->searchable()->sortable()->limit(50)->weight('semibold'),
-                Tables\Columns\TextColumn::make('penName.name')->label('Pen Name')->searchable()
-                    ->placeholder('— default —'),
-                Tables\Columns\TextColumn::make('author.display_name')->label('Author Account')->searchable()
+                Tables\Columns\ImageColumn::make('cover_path')->label('Cover')->size(48)->toggleable(),
+                Tables\Columns\TextColumn::make('title')->label('Judul')->sortable()->weight('semibold')->wrap()
+                    ->description(fn (Book $r): string => $r->penName?->name ?? $r->author?->display_name ?? '—')
+                    // Pen name & author ikut dicari walau kolomnya disembunyikan
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->where(fn (Builder $q) => $q
+                        ->where('title', 'like', "%{$search}%")
+                        ->orWhereHas('penName', fn (Builder $p) => $p->where('name', 'like', "%{$search}%"))
+                        ->orWhereHas('author', fn (Builder $p) => $p->where('display_name', 'like', "%{$search}%")))),
+                Tables\Columns\TextColumn::make('penName.name')->label('Pen Name')
+                    ->placeholder('— default —')->wrap()->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('author.display_name')->label('Author Account')->wrap()
                     ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('category.name')->label('Kategori')->badge(),
-                Tables\Columns\TextColumn::make('price')->label('Harga')->money('IDR')->sortable(),
-                Tables\Columns\TextColumn::make('status')->badge()->color(fn (string $state): string => match ($state) {
-                    'active' => 'success',
-                    'pending_review' => 'warning',
-                    'rejected' => 'danger',
-                    'archived' => 'gray',
-                    default => 'secondary',
-                }),
-                Tables\Columns\TextColumn::make('sales_count')->label('Terjual')->numeric()->sortable(),
-                Tables\Columns\TextColumn::make('approved_at')->label('Approved')->date()->sortable()->toggleable(),
-                Tables\Columns\TextColumn::make('created_at')->date()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('category.name')->label('Kategori')->badge()->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('price')->label('Harga')->sortable()->toggleable()
+                    ->formatStateUsing(fn ($state): string => 'Rp '.number_format((float) $state, 0, ',', '.')),
+                Tables\Columns\TextColumn::make('status')->badge()->toggleable()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'draft' => 'Draft',
+                        'pending_review' => 'Review',
+                        'active' => 'Aktif',
+                        'rejected' => 'Ditolak',
+                        'archived' => 'Arsip',
+                        default => $state,
+                    })
+                    ->color(fn (string $state): string => match ($state) {
+                        'active' => 'success',
+                        'pending_review' => 'warning',
+                        'rejected' => 'danger',
+                        'archived' => 'gray',
+                        default => 'secondary',
+                    }),
+                Tables\Columns\TextColumn::make('sales_count')->label('Terjual')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('approved_at')->label('Disetujui')->date()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('created_at')->label('Dibuat')->date()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['penName', 'author']))
             ->defaultSort('created_at', 'desc')
             ->filters([
                 SelectFilter::make('status')->options([
