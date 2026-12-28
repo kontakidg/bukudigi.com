@@ -74,8 +74,35 @@ class ContentScanner
         return md5($book->pdf_master_path.'|'.$book->file_size_bytes);
     }
 
+    /** PDF hasil scan (gambar) nyaris tidak punya teks. */
+    private static function hasText(string $text): bool
+    {
+        return mb_strlen(trim($text)) >= 500;
+    }
+
+    /** Ubah tiap halaman jadi gambar lalu baca dengan Tesseract. */
+    private static function ocr(string $pdf): string
+    {
+        $dir = sys_get_temp_dir().'/bukudigi-ocr-'.uniqid();
+        mkdir($dir);
+
+        try {
+            Process::timeout(900)->run(['pdftoppm', '-r', '150', '-gray', '-png', $pdf, $dir.'/p'])->throw();
+
+            $text = '';
+            foreach (glob($dir.'/p*.png') as $page) {
+                $text .= Process::timeout(180)->run(['tesseract', $page, 'stdout', '-l', 'ind+eng'])->throw()->output()."\n";
+            }
+
+            return $text;
+        } finally {
+            array_map('unlink', glob($dir.'/*'));
+            rmdir($dir);
+        }
+    }
+
     /** Baca teks PDF lalu simpan hasilnya di books.ai_moderation_result. */
-    public static function scanPdf(Book $book): bool
+    public static function scanPdf(Book $book, bool $ocr = false): bool
     {
         if (blank($book->pdf_master_path)) {
             return false;
@@ -91,6 +118,12 @@ class ContentScanner
                 return false;
             }
             $text = mb_scrub($result->output(), 'UTF-8');
+
+            // Halaman berupa gambar: baca tulisannya dengan OCR
+            $usedOcr = $ocr && ! static::hasText($text);
+            if ($usedOcr) {
+                $text = mb_scrub(static::ocr($file['path']), 'UTF-8');
+            }
         } catch (\Throwable $e) {
             Log::warning('[ContentScanner] '.$e->getMessage(), ['book' => $book->id]);
 
@@ -104,8 +137,8 @@ class ContentScanner
         $book->forceFill(['ai_moderation_result' => array_merge($book->ai_moderation_result ?? [], [
             'pdf_scan' => [
                 'file' => static::fileKey($book),
-                // PDF hasil scan (gambar) nyaris tidak punya teks
-                'readable' => mb_strlen(trim($text)) >= 500,
+                'readable' => static::hasText($text),
+                'ocr' => $usedOcr,
                 'hits' => static::match(self::PORN, $text),
                 'at' => now()->toIso8601String(),
             ],
