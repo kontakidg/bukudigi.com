@@ -16,7 +16,7 @@ class BookFeedbackMail extends Mailable implements ShouldQueue
     use Queueable, SerializesModels;
 
     /** @param string[] $points */
-    public function __construct(public Book $book, public array $points)
+    public function __construct(public Book $book, public array $points, public string $note = '')
     {
     }
 

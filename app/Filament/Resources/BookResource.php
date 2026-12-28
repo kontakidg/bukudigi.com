@@ -5,7 +5,6 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\BookResource\Pages;
 use App\Jobs\GeneratePreviewJob;
 use App\Mail\BookApprovedMail;
-use App\Mail\BookFeedbackMail;
 use App\Mail\BookRejectedMail;
 use App\Models\Book;
 use App\Models\ModerationLog;
@@ -189,37 +188,7 @@ class BookResource extends Resource
                     ->visible(fn (Book $r): bool => $r->status !== 'archived'
                         && filled($r->author?->user?->email)
                         && BookCuration::evaluate($r)['belowMinimum'])
-                    ->modalHeading('Kirim poin perbaikan ke penulis')
-                    ->modalDescription(function (Book $r): string {
-                        $sent = $r->ai_moderation_result['feedback_sent_at'] ?? null;
-
-                        return 'Ke: '.$r->author->user->email
-                            .($sent ? ' · terakhir dikirim '.\Illuminate\Support\Carbon::parse($sent)->translatedFormat('j M Y H:i') : '');
-                    })
-                    ->modalSubmitActionLabel('Kirim email')
-                    ->fillForm(fn (Book $r): array => ['points' => implode("\n", BookCuration::evaluate($r)['fixes'])])
-                    ->form([
-                        Forms\Components\Textarea::make('points')->label('Poin perbaikan (satu baris satu poin)')
-                            ->required()->rows(7),
-                    ])
-                    ->action(function (Book $r, array $data): void {
-                        $points = array_values(array_filter(array_map('trim', explode("\n", $data['points']))));
-
-                        try {
-                            Mail::to($r->author->user->email)->queue(new BookFeedbackMail($r, $points));
-                        } catch (\Throwable $e) {
-                            Log::warning('BookFeedbackMail queue failed: '.$e->getMessage());
-                            Notification::make()->title('Email gagal dikirim')->body($e->getMessage())->danger()->send();
-
-                            return;
-                        }
-
-                        $r->forceFill(['ai_moderation_result' => array_merge($r->ai_moderation_result ?? [], [
-                            'feedback_sent_at' => now()->toIso8601String(),
-                        ])])->saveQuietly();
-
-                        Notification::make()->title('Email perbaikan dikirim ke penulis')->success()->send();
-                    }),
+                    ->url(fn (Book $r): string => static::getUrl('feedback', ['record' => $r])),
 
                 // Sisanya masuk dropdown 3-dot biar ga makan lebar tabel
                 Tables\Actions\ActionGroup::make([
@@ -350,6 +319,7 @@ class BookResource extends Resource
             'index' => Pages\ListBooks::route('/'),
             'create' => Pages\CreateBook::route('/create'),
             'edit' => Pages\EditBook::route('/{record}/edit'),
+            'feedback' => Pages\SendBookFeedback::route('/{record}/email'),
         ];
     }
 }
