@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Jobs\ScanBookContentJob;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -71,6 +72,16 @@ class Book extends Model
                 $book->slug = Str::slug($book->title) . '-' . Str::random(6);
             }
         });
+
+        static::saved(fn (Book $book) => static::scanOnNewFile($book));
+    }
+
+    protected static function scanOnNewFile(Book $book): void
+    {
+        if (($book->wasRecentlyCreated || $book->wasChanged(['pdf_master_path', 'file_size_bytes']))
+            && filled($book->pdf_master_path)) {
+            ScanBookContentJob::dispatch($book->id)->afterCommit();
+        }
     }
 
     public function author(): BelongsTo
