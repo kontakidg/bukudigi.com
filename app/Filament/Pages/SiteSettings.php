@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Models\Setting;
+use App\Services\BookCuration;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
@@ -37,6 +38,7 @@ class SiteSettings extends Page implements HasForms
             'resend_enabled' => (bool) Setting::get('resend_enabled'),
             'mail_from_address' => Setting::get('mail_from_address') ?: 'noreply@bukudigi.com',
             'author_verification_level' => Setting::get('author_verification_level', '1'),
+            'curation_min_score' => BookCuration::minScore(),
             'maintenance_enabled' => (bool) Setting::get('maintenance_enabled'),
             'maintenance_title' => Setting::get('maintenance_title', 'Lagi rapi-rapi rak buku 📚'),
             'maintenance_message' => Setting::get('maintenance_message', 'Halo! bukudigi.com sedang upgrade biar makin nyaman dibaca. Tenang, semua buku kamu di Perpustakaan aman tersimpan. Sebentar ya, kami segera kembali!'),
@@ -125,6 +127,16 @@ class SiteSettings extends Page implements HasForms
                         ->helperText('Level lebih tinggi = lebih aman tapi friction onboarding lebih besar. Bisa diubah kapan saja; hanya berlaku untuk pendaftaran baru.'),
                 ]),
 
+            Forms\Components\Section::make('Kurasi Buku')
+                ->description('Skor otomatis 0–100 di daftar Buku dan dialog Approve. Hanya panduan: buku di bawah batas tetap bisa di-approve.')
+                ->schema([
+                    Forms\Components\TextInput::make('curation_min_score')
+                        ->label('Skor minimal layak')
+                        ->numeric()->integer()->required()
+                        ->minValue(1)->maxValue(100)
+                        ->helperText('Saran: 70. Makin kecil makin longgar.'),
+                ]),
+
             Forms\Components\Section::make('🚧 Maintenance Mode')
                 ->description('Aktifkan untuk menutup site dari publik (admin tetap bisa akses /admin). Cocok untuk deployment, update DB, atau tweak besar.')
                 ->schema([
@@ -210,6 +222,7 @@ class SiteSettings extends Page implements HasForms
             'resend_enabled' => 'mail',
             'mail_from_address' => 'mail',
             'author_verification_level' => 'author',
+            'curation_min_score' => 'curation',
             'maintenance_enabled' => 'maintenance',
             'maintenance_title' => 'maintenance',
             'maintenance_message' => 'maintenance',

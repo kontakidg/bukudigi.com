@@ -8,6 +8,7 @@ use App\Mail\BookApprovedMail;
 use App\Mail\BookRejectedMail;
 use App\Models\Book;
 use App\Models\ModerationLog;
+use App\Services\BookCuration;
 use App\Services\FonnteWhatsApp;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -17,6 +18,7 @@ use Filament\Tables;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -43,6 +45,14 @@ class BookResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->schema([
+            Forms\Components\Section::make('Kurasi')
+                ->schema([
+                    Forms\Components\Placeholder::make('curation')->hiddenLabel()
+                        ->content(fn (Book $record): HtmlString => new HtmlString(BookCuration::summaryHtml($record))),
+                ])
+                ->collapsible()
+                ->visible(fn (?Book $record): bool => $record !== null),
+
             Forms\Components\Section::make('Informasi Buku')
                 ->schema([
                     Forms\Components\TextInput::make('title')->label('Judul')->required()->maxLength(255)->live(onBlur: true)
@@ -140,11 +150,20 @@ class BookResource extends Resource
                         'archived' => 'gray',
                         default => 'secondary',
                     }),
+                Tables\Columns\TextColumn::make('curation')->label('Skor')->badge()->toggleable()
+                    ->state(fn (Book $r): int => BookCuration::evaluate($r)['score'])
+                    ->color(fn (Book $r): string => BookCuration::evaluate($r)['color'])
+                    ->tooltip(function (Book $r): string {
+                        $c = BookCuration::evaluate($r);
+                        $notes = [...$c['issues'], ...$c['warnings']];
+
+                        return $c['label'].($notes ? ': '.implode('; ', $notes) : '');
+                    }),
                 Tables\Columns\TextColumn::make('sales_count')->label('Terjual')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('approved_at')->label('Disetujui')->date()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('created_at')->label('Dibuat')->date()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['penName', 'author']))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['penName', 'author', 'category']))
             ->defaultSort('created_at', 'desc')
             ->filters([
                 SelectFilter::make('status')->options([
@@ -158,6 +177,7 @@ class BookResource extends Resource
                 Tables\Actions\Action::make('approve')->label('Approve')
                     ->icon('heroicon-o-check-circle')->color('success')->requiresConfirmation()
                     ->button()->size('sm')
+                    ->modalDescription(fn (Book $r): HtmlString => new HtmlString(BookCuration::summaryHtml($r)))
                     ->visible(fn (Book $r): bool => in_array($r->status, ['pending_review', 'draft']))
                     ->action(fn (Book $r) => static::approveBook($r, notify: true)),
 
