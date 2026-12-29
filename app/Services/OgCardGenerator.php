@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Storage;
  * Latar = cover yang diburamkan & digelapkan, sehingga warna kartu ikut bukunya.
  * Tidak memakai emoji: GD tidak bisa merender emoji (jadi karakter rusak).
  *
- * Output: public disk og-cards/{slug}-{versi}.jpg — nama berubah tiap generate
- * ulang supaya Facebook/WhatsApp tidak memakai gambar lama dari cache.
+ * Output: public disk og-cards/{slug}.jpg. Nama harus tetap: Facebook menyimpan
+ * URL gambar hasil scrape, jadi file lama yang dihapus membuat preview kosong.
  */
 class OgCardGenerator
 {
@@ -44,27 +44,19 @@ class OgCardGenerator
         $textX = $this->drawCover($canvas, $cover);
         $this->drawText($canvas, $book, $textX, $bold, $regular);
 
-        $outRel = 'og-cards/'.$book->slug.'-'.time().'.jpg';
+        $outRel = 'og-cards/'.$book->slug.'.jpg';
         $outAbs = Storage::disk('public')->path($outRel);
         @mkdir(dirname($outAbs), 0775, true);
 
         imageinterlace($canvas, true);
-        $ok = imagejpeg($canvas, $outAbs, 92);
+        // Tulis ke file sementara dulu, supaya tidak pernah terbaca setengah jadi
+        $ok = imagejpeg($canvas, $outAbs.'.tmp', 92) && rename($outAbs.'.tmp', $outAbs);
         imagedestroy($canvas);
         if ($cover) {
             imagedestroy($cover);
         }
 
-        if (! $ok) {
-            return null;
-        }
-
-        // Buang kartu lama buku ini
-        if ($book->og_card_path && $book->og_card_path !== $outRel) {
-            Storage::disk('public')->delete($book->og_card_path);
-        }
-
-        return $outRel;
+        return $ok ? $outRel : null;
     }
 
     private function loadCover(Book $book): ?\GdImage
