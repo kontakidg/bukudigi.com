@@ -163,6 +163,28 @@ class AuthorController extends Controller
             ->with('status', 'Data rekening bank tersimpan. Payout royalti sekarang bisa diproses.');
     }
 
+    public function terms(Request $request): View|RedirectResponse
+    {
+        $author = $request->user()->author;
+
+        return $author ? view('author.terms', compact('author')) : redirect()->route('home');
+    }
+
+    public function acceptTerms(Request $request): RedirectResponse
+    {
+        $author = $request->user()->author;
+        abort_unless($author, 404);
+        $request->validate(['agree' => ['accepted']]);
+
+        $author->update([
+            'terms_accepted_at' => now(),
+            'terms_version' => \App\Models\Author::TERMS_VERSION,
+            'terms_accepted_ip' => $request->ip(),
+        ]);
+
+        return redirect()->route('author.dashboard')->with('status', 'Terima kasih, Syarat Penulis sudah disetujui.');
+    }
+
     public function dashboard(Request $request): View|RedirectResponse
     {
         $user = $request->user();

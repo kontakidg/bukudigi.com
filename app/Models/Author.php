@@ -9,7 +9,13 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Author extends Model
 {
+    /** Naikkan kalau isi Syarat Penulis berubah: semua penulis diminta setuju ulang. */
+    public const TERMS_VERSION = '2026-12-29';
+
     protected $fillable = [
+        'terms_accepted_at',
+        'terms_version',
+        'terms_accepted_ip',
         'user_id',
         'display_name',
         'bio',
@@ -33,6 +39,7 @@ class Author extends Model
     {
         return [
             'verified_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
             'last_payout_at' => 'datetime',
             'balance_available' => 'integer',
             'balance_pending' => 'integer',
@@ -68,6 +75,11 @@ class Author extends Model
     public function payouts(): HasMany
     {
         return $this->hasMany(\App\Models\AuthorPayout::class);
+    }
+
+    public function hasAcceptedTerms(): bool
+    {
+        return $this->terms_accepted_at !== null && $this->terms_version === self::TERMS_VERSION;
     }
 
     public function hasNpwp(): bool

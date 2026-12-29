@@ -91,6 +91,7 @@ class AuthorResource extends Resource
                 }),
                 Tables\Columns\TextColumn::make('balance_available')->label('Saldo')->money('IDR')->sortable(),
                 Tables\Columns\TextColumn::make('total_earned')->label('Total Earned')->money('IDR')->sortable()->toggleable(),
+                Tables\Columns\TextColumn::make('terms_accepted_at')->label('Setuju Syarat')->dateTime('d M Y H:i')->placeholder('Belum')->toggleable(),
                 Tables\Columns\TextColumn::make('verified_at')->label('Verified')->date()->sortable()->toggleable(),
             ])
             ->defaultSort('created_at', 'desc')

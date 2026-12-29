@@ -6,7 +6,7 @@
         <p>
             bukudigi.com adalah <strong>toko ebook perorangan</strong> yang dikelola langsung oleh pemiliknya di Bandung.
             Buku yang dijual adalah karya pemilik toko (dengan beberapa nama pena), serta sebagian kecil karya pihak lain
-            yang dijual dengan izin pemiliknya. Toko tidak menerima pendaftaran penulis maupun titip jual.
+            yang dijual dengan izin pemiliknya. Toko saat ini belum membuka pendaftaran penulis baru.
         </p>
         <p>
             "Kami" berarti pengelola toko, "Pembeli" berarti siapa pun yang membeli ebook, dan "Pengguna" berarti siapa

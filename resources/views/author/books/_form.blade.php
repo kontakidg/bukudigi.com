@@ -148,7 +148,7 @@
     <div class="card p-6">
         <label class="flex items-start gap-2 text-sm text-slate-700">
             <input type="checkbox" name="agree_terms" required class="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500">
-            <span>Saya menyatakan konten buku ini <strong>asli karya saya</strong> atau saya berhak menjualnya secara hukum. Pelanggaran hak cipta = suspend akun + tuntutan hukum.</span>
+            <span>Saya menyatakan konten buku ini <strong>asli karya saya</strong> atau saya berhak menjualnya secara hukum. Saya bertanggung jawab sepenuhnya atas karya ini sesuai <a href="{{ route('author.terms') }}" target="_blank" class="text-brand-600 hover:underline">Syarat Penulis</a>.</span>
         </label>
     </div>
 

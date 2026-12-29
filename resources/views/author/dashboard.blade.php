@@ -27,6 +27,16 @@
             <div class="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">{{ session('status') }}</div>
         @endif
 
+        @unless($author->hasAcceptedTerms())
+            <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                <p class="font-semibold">📜 Syarat Penulis perlu persetujuanmu</p>
+                <p class="mt-1">Sebelum mengirim atau mengubah buku, baca dan setujui syarat serta tanggung jawab atas karyamu.</p>
+                <a href="{{ route('author.terms') }}" class="btn-primary mt-3 !py-1.5 !text-sm">Baca &amp; Setujui</a>
+            </div>
+        @else
+            <p class="mb-4 text-xs text-slate-500">📜 <a href="{{ route('author.terms') }}" class="text-brand-600 hover:underline">Syarat Penulis</a> · disetujui {{ $author->terms_accepted_at->translatedFormat('d F Y') }}</p>
+        @endunless
+
         @if($author->status === 'pending')
             <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
                 <p class="font-semibold">⏳ Pendaftaran kamu sedang di-review</p>
