@@ -11,6 +11,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class OrderResource extends Resource
 {
@@ -20,6 +21,9 @@ class OrderResource extends Resource
     protected static ?string $navigationLabel = 'Order';
     protected static ?string $pluralModelLabel = 'Order';
     protected static ?int $navigationSort = 1;
+
+    /** Status yang uangnya sudah masuk; di tabel ditampilkan sebagai "Paid". */
+    private const PAID_STATUSES = ['paid', 'watermarking', 'ready'];
 
     public static function form(Form $form): Form
     {
@@ -64,29 +68,46 @@ class OrderResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            // Kode & email pembeli selalu tampil; kolom lain bisa diatur lewat tombol kolom.
             ->columns([
-                Tables\Columns\TextColumn::make('order_code')->label('Kode')->searchable()->weight('semibold'),
-                Tables\Columns\TextColumn::make('user.name')->label('Pembeli')->searchable()->toggleable(),
-                Tables\Columns\TextColumn::make('book.title')->label('Buku')->limit(40)->searchable(),
-                Tables\Columns\TextColumn::make('gross_amount')->label('Total')->money('IDR')->sortable(),
-                Tables\Columns\TextColumn::make('status')->badge()->color(fn (string $state) => match ($state) {
-                    'ready' => 'success', 'paid', 'watermarking' => 'info',
-                    'refunded', 'failed', 'expired' => 'danger', default => 'gray',
-                }),
-                Tables\Columns\TextColumn::make('payment_method')->label('Metode')->toggleable(),
-                Tables\Columns\TextColumn::make('paid_at')->label('Dibayar')->dateTime('d M Y H:i')->sortable(),
-                Tables\Columns\TextColumn::make('created_at')->date()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('order_code')->label('Order ID')->searchable()->weight('semibold'),
+                Tables\Columns\TextColumn::make('user.email')->label('Email Pembeli')->searchable()->limit(28)
+                    ->tooltip(fn (Order $o): ?string => $o->user?->email),
+                Tables\Columns\TextColumn::make('user.name')->label('Nama')->searchable()->limit(20)
+                    ->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('book.title')->label('Buku')->limit(25)->searchable()->toggleable()
+                    ->tooltip(fn (Order $o): ?string => $o->book?->title),
+                Tables\Columns\TextColumn::make('gross_amount')->label('Total')->sortable()->toggleable()
+                    ->formatStateUsing(fn ($state): string => 'Rp ' . number_format((int) $state, 0, ',', '.')),
+                Tables\Columns\TextColumn::make('status')->badge()->toggleable()
+                    ->formatStateUsing(fn (string $state): string => in_array($state, self::PAID_STATUSES, true) ? 'Paid' : ucfirst($state))
+                    ->color(fn (string $state): string => match (true) {
+                        in_array($state, self::PAID_STATUSES, true) => 'success',
+                        $state === 'pending' => 'warning',
+                        default => 'danger',
+                    }),
+                Tables\Columns\TextColumn::make('payment_method')->label('Metode')
+                    ->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('paid_at')->label('Dibayar')->dateTime('d/m/y H:i')->sortable()->toggleable(),
+                Tables\Columns\TextColumn::make('created_at')->label('Dibuat')->dateTime('d/m/y H:i')->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
-                SelectFilter::make('status')->options([
-                    'pending' => 'Pending', 'paid' => 'Paid', 'watermarking' => 'Watermarking',
-                    'ready' => 'Ready', 'refunded' => 'Refunded', 'failed' => 'Failed', 'expired' => 'Expired',
-                ]),
+                SelectFilter::make('status')
+                    ->options([
+                        'paid' => 'Paid', 'pending' => 'Pending',
+                        'refunded' => 'Refunded', 'failed' => 'Failed', 'expired' => 'Expired',
+                    ])
+                    ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? null) {
+                        null, '' => $query,
+                        'paid' => $query->whereIn('status', self::PAID_STATUSES),
+                        default => $query->where('status', $data['value']),
+                    }),
             ])
             ->actions([
                 Tables\Actions\Action::make('refund')->label('Refund')
-                    ->icon('heroicon-o-arrow-uturn-left')->color('danger')
+                    ->icon('heroicon-o-arrow-uturn-left')->color('danger')->iconButton()->tooltip('Refund')
                     ->visible(fn (Order $o): bool => in_array($o->status, ['paid', 'ready']))
                     ->form([
                         Forms\Components\Textarea::make('reason')->label('Alasan refund')->required()->rows(3),
@@ -99,7 +120,7 @@ class OrderResource extends Resource
                         ]);
                         Notification::make()->title('Refund diproses')->success()->send();
                     }),
-                Tables\Actions\ViewAction::make(),
+                Tables\Actions\ViewAction::make()->iconButton()->tooltip('Lihat'),
             ]);
     }
 
