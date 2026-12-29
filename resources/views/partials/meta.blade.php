@@ -21,7 +21,7 @@
 <meta property="og:description" content="{{ $metaDesc }}">
 <meta property="og:image" content="{{ $metaImg }}">
 <meta property="og:image:secure_url" content="{{ $metaImg }}">
-<meta property="og:image:type" content="image/png">
+<meta property="og:image:type" content="{{ \Illuminate\Support\Str::endsWith(parse_url($metaImg, PHP_URL_PATH) ?? '', ['.jpg', '.jpeg']) ? 'image/jpeg' : 'image/png' }}">
 @if($imgWidth && $imgHeight)
     <meta property="og:image:width" content="{{ $imgWidth }}">
     <meta property="og:image:height" content="{{ $imgHeight }}">

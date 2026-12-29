@@ -10,6 +10,8 @@
         'title' => $pageTitle ?? null,
         'description' => $pageDescription ?? null,
         'image' => $pageImage ?? null,
+        'imageWidth' => $pageImageWidth ?? null,
+        'imageHeight' => $pageImageHeight ?? null,
         'ogType' => $ogType ?? null,
         'canonical' => $canonical ?? null,
         'noindex' => $noindex ?? null,

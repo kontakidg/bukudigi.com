@@ -58,27 +58,8 @@ class FacebookPageService
             return null;
         }
 
-        $book->loadMissing('author', 'category');
-
-        $bookUrl  = route('books.show', $book->slug);
-        $price    = $book->price > 0
-            ? 'Rp ' . number_format($book->price, 0, ',', '.')
-            : 'GRATIS';
-
-        // Potong deskripsi maks 200 karakter
-        $desc = strip_tags($book->description ?? '');
-        $desc = mb_strlen($desc) > 200 ? mb_substr($desc, 0, 197) . '…' : $desc;
-
-        $message = "📚 Buku baru tersedia di bukudigi.com!\n\n"
-            . "✦ {$book->title}\n"
-            . "✍️ oleh {$book->displayAuthor()}"
-            . ($book->category ? " · {$book->category->name}" : '') . "\n\n"
-            . ($desc ? "{$desc}\n\n" : '')
-            . "Penasaran? Baca 5 halaman pertama gratis — langsung di website tanpa daftar.\n\n"
-            . "👉 {$bookUrl}\n\n"
-            . "#ebook #bukudigital #bukudigi"
-            . ($book->category ? " #" . $this->toHashtag($book->category->name) : '')
-            . " #bacanline #ebookindonesia";
+        $bookUrl = route('books.show', $book->slug);
+        $message = $this->bookCaption($book);
 
         // Post dengan foto cover (kalau ada) pakai endpoint /photos
         // Kalau tidak ada cover, pakai /feed dengan link
@@ -114,6 +95,66 @@ class FacebookPageService
         ]);
 
         return null;
+    }
+
+    /**
+     * Susunan caption: hook dari deskripsi → judul & penulis → tentang penulis
+     * → ajakan "buku baru di bukudigi.com" di paling bawah.
+     */
+    public function bookCaption(Book $book): string
+    {
+        $book->loadMissing('author', 'penName', 'category');
+
+        $paragraphs = $this->paragraphs($book->description);
+        $hook = $this->excerpt($paragraphs[0] ?? '', 220);
+        // Hook pendek (mis. cuma satu pertanyaan) → sambung dengan paragraf kedua
+        $more = mb_strlen($hook) < 160 ? $this->excerpt($paragraphs[1] ?? '', 260) : '';
+
+        $bio = implode(' ', $this->paragraphs($book->penName?->bio ?? $book->author?->bio));
+        $bio = $this->excerpt($bio, 260);
+
+        $blocks = [
+            $hook,
+            $more,
+            "📖 {$book->title}\n✍️ {$book->displayAuthor()}"
+                . ($book->category ? " · {$book->category->name}" : ''),
+            $bio ? "Tentang penulis:\n{$bio}" : '',
+            "📚 Buku baru di bukudigi.com\n"
+                . "Baca 5 halaman pertama gratis, tanpa daftar.\n"
+                . '👉 ' . route('books.show', $book->slug),
+            '#ebook #bukudigital #bukudigi'
+                . ($book->category ? ' #' . $this->toHashtag($book->category->name) : '')
+                . ' #bacaonline #ebookindonesia',
+        ];
+
+        return implode("\n\n", array_filter($blocks));
+    }
+
+    /** Teks polos per paragraf (HTML dibuang, baris kosong dilewati). */
+    private function paragraphs(?string $text): array
+    {
+        $text = preg_replace('~<(br|/p|/div|/li|/h[1-6])[^>]*>~i', "\n", (string) $text);
+        $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return array_values(array_filter(array_map(
+            fn ($line) => trim(preg_replace('/\s+/u', ' ', $line)),
+            preg_split('/\R/u', $text)
+        )));
+    }
+
+    /** Potong di akhir kalimat kalau bisa, kalau tidak di akhir kata. */
+    private function excerpt(string $text, int $max): string
+    {
+        if (mb_strlen($text) <= $max) {
+            return $text;
+        }
+
+        $cut = mb_substr($text, 0, $max);
+        if (preg_match('/^.{60,}[.!?]/u', $cut, $m)) {
+            return $m[0];
+        }
+
+        return rtrim(preg_replace('/\s+\S*$/u', '', $cut), ' ,;:') . '…';
     }
 
     /**

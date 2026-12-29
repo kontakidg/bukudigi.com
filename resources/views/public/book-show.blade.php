@@ -15,7 +15,11 @@
     $pageImage = $ogImageUrl;
     $pageImageAlt = 'Cover ebook ' . $book->title;
     $ogType = 'book';
-    $hasFormattedOgCard = (bool) $book->og_card_path; // 1200x630 → set dimensions explicit
+    $hasFormattedOgCard = (bool) $book->og_card_path; // kartu 1.91:1 → set dimensi eksplisit
+    if ($hasFormattedOgCard && str_ends_with($book->og_card_path, '.jpg')) {
+        $pageImageWidth = \App\Services\OgCardGenerator::W;
+        $pageImageHeight = \App\Services\OgCardGenerator::H;
+    }
 
     $jsonLd = [
         '@context' => 'https://schema.org',
