@@ -15,6 +15,7 @@
     $pageImage = $ogImageUrl;
     $pageImageAlt = 'Cover ebook ' . $book->title;
     $ogType = 'book';
+    $pinImageUrl = app(\App\Services\PinterestPinImage::class)->book($book) ?? $bookCoverUrl;
     $hasFormattedOgCard = (bool) $book->og_card_path; // kartu 1.91:1 → set dimensi eksplisit
     if ($hasFormattedOgCard && str_ends_with($book->og_card_path, '.jpg')) {
         $pageImageWidth = \App\Services\OgCardGenerator::W;
@@ -23,7 +24,7 @@
 
     $jsonLd = [
         '@context' => 'https://schema.org',
-        '@type' => 'Book',
+        '@type' => ['Book', 'Product'],
         'name' => $book->title,
         'description' => \Illuminate\Support\Str::limit(strip_tags($book->description), 500),
         'image' => $bookCoverUrl,
@@ -82,6 +83,10 @@
     <script type="application/ld+json">{!! json_encode($breadcrumbLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
     {{-- og:image:alt + book-specific OG properties --}}
     <meta property="og:image:alt" content="{{ $pageImageAlt }}">
+    {{-- Rich Pin produk --}}
+    <meta property="product:price:amount" content="{{ $book->price }}">
+    <meta property="product:price:currency" content="IDR">
+    <meta property="og:availability" content="instock">
     @if($book->category)
         <meta property="book:tag" content="{{ $book->category->name }}">
     @endif
@@ -109,6 +114,7 @@
                 @if($book->cover_path)
                     <img src="{{ \Illuminate\Support\Str::startsWith($book->cover_path, ['http://', 'https://']) ? $book->cover_path : asset('storage/'.$book->cover_path) }}"
                          alt="{{ $book->title }}"
+                         data-pin-media="{{ $pinImageUrl }}"
                          class="aspect-[3/4] w-full object-cover">
                 @else
                     <div class="flex aspect-[3/4] w-full items-center justify-center bg-gradient-to-br from-brand-100 to-brand-300 text-brand-700">
@@ -375,6 +381,9 @@
                         </svg>
                         Facebook
                     </a>
+
+                    {{-- Pinterest --}}
+                    <x-pin-button :url="$shareUrl" :media="$pinImageUrl" :description="$shareText" />
 
                     {{-- Twitter / X --}}
                     <a href="https://twitter.com/intent/tweet?url={{ $encodedUrl }}&text={{ $twText }}" target="_blank" rel="noopener"

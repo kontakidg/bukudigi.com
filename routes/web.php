@@ -13,6 +13,7 @@ use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\PinterestFeedController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +31,9 @@ Route::get('/admin-pdf/{book:slug}', function (\App\Models\Book $book) {
 })->middleware('auth')->name('admin.books.pdf');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+// Umpan RSS untuk terbit otomatis di Pinterest (satu umpan per papan)
+Route::get('/feed/pinterest-buku.xml', [PinterestFeedController::class, 'books'])->name('feed.pinterest.books');
+Route::get('/feed/pinterest-artikel.xml', [PinterestFeedController::class, 'articles'])->name('feed.pinterest.articles');
 
 // === Public ===
 Route::get('/', [HomeController::class, 'index'])->name('home');

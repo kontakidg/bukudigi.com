@@ -156,7 +156,7 @@ class InstagramService
     {
         $book->loadMissing('author', 'penName');
         $path = app(InstagramCardGenerator::class)->generate(
-            $this->coverData($book->cover_path), 'BUKU BARU', $book->title,
+            app(InstagramCardGenerator::class)->coverData($book->cover_path), 'BUKU BARU', $book->title,
             'oleh '.$book->displayAuthor(), 'Baca 5 Halaman Gratis', 'social/buku-'.$book->slug.'.jpg'
         );
 
@@ -169,26 +169,13 @@ class InstagramService
         $disk = Storage::disk('public');
         $out = 'social/'.$article->slug.'.jpg';
         $made = app(InstagramCardGenerator::class)->generate(
-            $this->coverData($article->cover_path), 'ARTIKEL BARU', $article->title, null, 'bukudigi.com/blog', $out
+            app(InstagramCardGenerator::class)->coverData($article->cover_path), 'ARTIKEL BARU', $article->title, null, 'bukudigi.com/blog', $out
         );
         if (! $made) {
             $disk->put($out, app(SlideRenderer::class)->titleCard($article->title, $article->id));
         }
 
         return $disk->url($out);
-    }
-
-    private function coverData(?string $path): ?string
-    {
-        if (! $path) {
-            return null;
-        }
-        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
-            return @file_get_contents($path) ?: null;
-        }
-        $disk = Storage::disk('public');
-
-        return $disk->exists($path) ? $disk->get($path) : null;
     }
 
     private function publish(string $imageUrl, string $caption, array $context): ?string

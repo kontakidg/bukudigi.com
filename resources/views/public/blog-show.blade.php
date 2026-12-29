@@ -5,6 +5,7 @@
     $pageDescription = \Illuminate\Support\Str::limit(strip_tags($article->meta_description ?: $article->excerpt ?: $article->content), 155);
     $pageImage = $article->coverUrl();
     $ogType = 'article';
+    $pinImageUrl = app(\App\Services\PinterestPinImage::class)->article($article) ?? $article->coverUrl();
     $canonical = route('blog.show', $article->slug);
 
     $jsonLd = [
@@ -58,6 +59,10 @@
                 <button onclick="shareFacebook()" title="Bagikan ke Facebook" class="text-slate-400 hover:text-brand-600 transition">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
                 </button>
+                <a href="https://www.pinterest.com/pin/create/button/?{{ http_build_query(['url' => $canonical, 'media' => $pinImageUrl, 'description' => $article->title]) }}"
+                   target="_blank" rel="noopener" title="Simpan ke Pinterest" class="text-slate-400 hover:text-brand-600 transition">
+                    <x-pin-icon class="w-5 h-5" />
+                </a>
                 <button onclick="shareTwitter()" title="Bagikan ke X (Twitter)" class="text-slate-400 hover:text-brand-600 transition">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.6l-5.165-6.75-5.913 6.75h-3.308l7.73-8.835L2.428 2.25h6.742l4.902 6.48L18.244 2.25zM17.25 20.428h1.828L5.369 3.987H3.456l13.794 16.441z"/></svg>
                 </button>
@@ -70,7 +75,7 @@
 
     @if($article->cover_path)
         <div class="mt-6 overflow-hidden rounded-xl bg-slate-100">
-            <img src="{{ $article->coverUrl() }}" alt="{{ $article->title }}" class="w-full object-cover">
+            <img src="{{ $article->coverUrl() }}" alt="{{ $article->title }}" data-pin-media="{{ $pinImageUrl }}" class="w-full object-cover">
         </div>
     @endif
 

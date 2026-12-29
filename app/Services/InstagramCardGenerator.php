@@ -5,33 +5,40 @@ namespace App\Services;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Kartu khusus Instagram 1440x1800 (4:5). Facebook tetap memakai OgCardGenerator (1.91:1).
+ * Kartu khusus Instagram 1440x1800 (4:5) dan Pin Pinterest 1000x1500 (2:3). Facebook tetap memakai OgCardGenerator (1.91:1).
  *
  * Grid profil Instagram memotong sisi kiri-kanan jadi 3:4, jadi semua isi
  * diberi jarak minimal 80px dari tepi (koordinat dasar 1080x1350).
  */
 class InstagramCardGenerator
 {
-    private const SCALE = 4 / 3;
-    private const W = 1440;
-    private const H = 1800;
-
     private \GdImage $canvas;
+
+    private float $scale;
+
+    private int $w;
+
+    private int $h;
 
     /**
      * @param  string|null  $imageData  isi file gambar cover
      * @param  string  $out  path di disk public
+     * @param  bool  $pin  true = ukuran Pin Pinterest (2:3)
      * @return string|null path, atau null kalau cover tidak bisa dibaca
      */
-    public function generate(?string $imageData, string $label, string $title, ?string $subtitle, string $cta, string $out): ?string
+    public function generate(?string $imageData, string $label, string $title, ?string $subtitle, string $cta, string $out, bool $pin = false): ?string
     {
         $cover = $imageData ? @imagecreatefromstring($imageData) : false;
         if (! $cover) {
             return null;
         }
 
+        [$this->w, $this->h] = $pin ? [1000, 1500] : [1440, 1800];
+        $this->scale = $this->w / 1080;
+        $baseH = (int) round($this->h / $this->scale);
+
         $bold = resource_path('fonts/Nunito-ExtraBold.ttf');
-        $this->canvas = imagecreatetruecolor(self::W, self::H);
+        $this->canvas = imagecreatetruecolor($this->w, $this->h);
         $this->background($cover);
 
         $white = imagecolorallocate($this->canvas, 255, 255, 255);
@@ -56,7 +63,7 @@ class InstagramCardGenerator
         $textH = count($lines) * $lineH + ($subtitle ? 60 : 0);
 
         // Cover mengisi sisa ruang antara label dan judul
-        $textTop = 1180 - $textH;
+        $textTop = $baseH - 170 - $textH;
         $this->cover($cover, 140, $textTop - 40);
 
         $y = $textTop;
@@ -69,8 +76,8 @@ class InstagramCardGenerator
         }
 
         $half = (int) ($this->width($cta, $bold, 30) / 2) + 50;
-        $this->pill(540 - $half, 1215, 540 + $half, 1301, $gold);
-        $this->center($cta, $bold, 30, 1270, $ink);
+        $this->pill(540 - $half, $baseH - 135, 540 + $half, $baseH - 49, $gold);
+        $this->center($cta, $bold, 30, $baseH - 80, $ink);
 
         ob_start();
         imagejpeg($this->canvas, null, 92);
@@ -80,21 +87,35 @@ class InstagramCardGenerator
         return $out;
     }
 
+    /** Isi file cover dari disk public atau URL luar. */
+    public function coverData(?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return @file_get_contents($path) ?: null;
+        }
+        $disk = Storage::disk('public');
+
+        return $disk->exists($path) ? $disk->get($path) : null;
+    }
+
     /** Cover yang diburamkan dan digelapkan, supaya warna kartu ikut gambarnya. */
     private function background(\GdImage $cover): void
     {
         $srcW = imagesx($cover);
         $srcH = imagesy($cover);
-        $cropW = (int) min($srcW, $srcH * 0.8);
-        $cropH = (int) min($srcH, $cropW * 1.25);
+        $cropW = (int) min($srcW, $srcH * $this->w / $this->h);
+        $cropH = (int) min($srcH, $cropW * $this->h / $this->w);
 
         $tiny = imagecreatetruecolor(32, 40);
         imagecopyresampled($tiny, $cover, 0, 0, intdiv($srcW - $cropW, 2), intdiv($srcH - $cropH, 2), 32, 40, $cropW, $cropH);
         for ($i = 0; $i < 3; $i++) {
             imagefilter($tiny, IMG_FILTER_GAUSSIAN_BLUR);
         }
-        imagecopy($this->canvas, imagescale($tiny, self::W, self::H, IMG_BICUBIC), 0, 0, 0, 0, self::W, self::H);
-        imagefilledrectangle($this->canvas, 0, 0, self::W, self::H, imagecolorallocatealpha($this->canvas, 9, 9, 22, 30));
+        imagecopy($this->canvas, imagescale($tiny, $this->w, $this->h, IMG_BICUBIC), 0, 0, 0, 0, $this->w, $this->h);
+        imagefilledrectangle($this->canvas, 0, 0, $this->w, $this->h, imagecolorallocatealpha($this->canvas, 9, 9, 22, 30));
     }
 
     /** Cover utuh (tanpa crop) di tengah antara $top dan $bottom. */
@@ -116,7 +137,7 @@ class InstagramCardGenerator
 
     private function s(int|float $v): int
     {
-        return (int) round($v * self::SCALE);
+        return (int) round($v * $this->scale);
     }
 
     private function box(int $x1, int $y1, int $x2, int $y2, int $color): void
@@ -144,7 +165,7 @@ class InstagramCardGenerator
     {
         $box = imagettfbbox($this->s($size), 0, $font, $text);
 
-        return (int) round(($box[2] - $box[0]) / self::SCALE);
+        return (int) round(($box[2] - $box[0]) / $this->scale);
     }
 
     private function wrap(string $text, string $font, int $size, int $max): array
