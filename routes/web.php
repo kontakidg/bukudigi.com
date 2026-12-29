@@ -141,6 +141,8 @@ Route::middleware('auth')->group(function () {
     // PayPal Smart Buttons endpoints
     Route::post('/checkout/duitku/{orderCode}', [\App\Http\Controllers\DuitkuController::class, 'pay'])->name('duitku.pay');
     Route::get('/checkout/duitku/selesai', [\App\Http\Controllers\DuitkuController::class, 'return'])->name('duitku.return');
+    Route::post('/checkout/mayar/{orderCode}', [\App\Http\Controllers\MayarController::class, 'pay'])->name('mayar.pay');
+    Route::get('/checkout/mayar/selesai', [\App\Http\Controllers\MayarController::class, 'return'])->name('mayar.return');
     Route::post('/api/paypal/create-order/{orderCode}', [\App\Http\Controllers\PaypalController::class, 'createOrder'])->name('paypal.create');
     Route::post('/api/paypal/capture/{orderCode}', [\App\Http\Controllers\PaypalController::class, 'capture'])->name('paypal.capture');
     Route::get('/download/{orderCode}', [DownloadController::class, 'show'])->name('download.show');
@@ -152,6 +154,7 @@ Route::middleware('auth')->group(function () {
 
 // Midtrans webhook (POST, no CSRF, no auth) — Midtrans hit this URL untuk notifikasi
 Route::post('/api/duitku/callback', [\App\Http\Controllers\DuitkuController::class, 'callback'])->name('duitku.callback');
+Route::post('/pembayaran/mayar/callback', [\App\Http\Controllers\MayarController::class, 'callback'])->name('mayar.callback');
 Route::post('/api/midtrans/notify', [\App\Http\Controllers\MidtransWebhookController::class, 'handle'])
     ->name('midtrans.notify');
 

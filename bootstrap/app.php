@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'api/midtrans/notify',
             'api/duitku/callback',
+            'pembayaran/mayar/callback',
         ]);
 
         $middleware->alias([

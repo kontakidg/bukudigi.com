@@ -30,7 +30,7 @@
         <h2>4. Pemesanan &amp; Pembayaran</h2>
         <ul>
             <li>Harga ditetapkan dalam <strong>Rupiah (IDR)</strong> dan tertera di halaman setiap buku.</li>
-            <li>Pembayaran dalam Rupiah (QRIS, Virtual Account, e-wallet) diproses via <strong>Duitku</strong>.</li>
+            <li>Pembayaran dalam Rupiah (QRIS, Virtual Account, e-wallet) diproses via <strong>Mayar</strong> atau <strong>Duitku</strong>.</li>
             <li>Pembayaran kartu diproses via <strong>PayPal</strong>; harga dikonversi ke USD memakai kurs yang ditampilkan saat checkout.</li>
             <li>Syarat penyedia pembayaran yang kamu pilih juga berlaku.</li>
         </ul>

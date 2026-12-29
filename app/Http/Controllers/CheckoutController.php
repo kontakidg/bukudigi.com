@@ -138,7 +138,13 @@ class CheckoutController extends Controller
             }
         }
 
+        $mayarService = app(\App\Services\MayarService::class);
+        $mayar = $netAmount > 0 && $mayarService->isActive()
+            ? ['sandbox' => $mayarService->isSandbox()]
+            : null;
+
         return view('checkout.confirm', [
+            'mayar' => $mayar,
             'order' => $order->fresh()->load('book.author', 'voucher'),
             'snap' => $snap,
             'paypal' => $paypal,

@@ -94,6 +94,16 @@ return [
         'sandbox_fulfill' => (bool) env('DUITKU_SANDBOX_FULFILL', false),
     ],
 
+    // Mayar (QRIS, VA, e-wallet). Aktif di checkout kalau API key terisi.
+    'mayar' => [
+        'api_key' => env('MAYAR_API_KEY'),
+        'sandbox' => (bool) env('MAYAR_SANDBOX', true),
+        // Webhook Token dari dashboard Mayar (Integrasi > API Keys & Token). Kosong = tidak diperiksa.
+        'webhook_token' => env('MAYAR_WEBHOOK_TOKEN'),
+        // Sandbox: file buku TIDAK diserahkan kecuali ini true.
+        'sandbox_fulfill' => (bool) env('MAYAR_SANDBOX_FULFILL', false),
+    ],
+
     'paypal' => [
         'mode' => env('PAYPAL_MODE', 'sandbox'),  // 'sandbox' | 'live'
         'client_id' => env('PAYPAL_CLIENT_ID'),

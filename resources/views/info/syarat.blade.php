@@ -4,7 +4,7 @@
 @include('info._layout', [
     'title' => 'Syarat & Ketentuan Layanan',
     'lead' => 'Aturan belanja di toko ebook bukudigi.com. Dengan mendaftar, kamu menyetujui semua poin di bawah.',
-    'updated' => '24 Desember 2026',
+    'updated' => '29 Desember 2026',
 ])
 
 @if(\App\Support\Marketplace::enabled())
@@ -177,7 +177,7 @@
 
         <h2 id="10-pembayaran">10. Pembayaran &amp; Royalti</h2>
         <ul>
-            <li>Pembayaran oleh Pembeli saat ini diproses via <strong>PayPal</strong> (kartu debit/kredit Visa, Mastercard, Amex). Pembayaran lokal dalam Rupiah (QRIS, Virtual Account, e-wallet) diproses via <strong>Duitku</strong>. Pembeli tunduk juga pada Syarat Layanan penyedia pembayaran yang digunakan saat bertransaksi.</li>
+            <li>Pembayaran oleh Pembeli saat ini diproses via <strong>PayPal</strong> (kartu debit/kredit Visa, Mastercard, Amex). Pembayaran lokal dalam Rupiah (QRIS, Virtual Account, e-wallet) diproses via <strong>Mayar</strong> atau <strong>Duitku</strong>. Pembeli tunduk juga pada Syarat Layanan penyedia pembayaran yang digunakan saat bertransaksi.</li>
             <li><strong>Mata uang pembayaran pembeli:</strong> harga buku ditetapkan dalam <strong>Rupiah (IDR)</strong>. Untuk transaksi via PayPal, harga dikonversi ke USD saat checkout menggunakan kurs real-time (sumber: open.er-api.com). Selisih kurs kecil antara tampilan checkout dan settlement bank PayPal adalah risiko Pembeli.</li>
             <li><strong>Mata uang royalti &amp; komisi: seluruhnya dalam Rupiah (IDR)</strong>, tanpa pengecualian. Penulis dan affiliate tidak menerima pembayaran dalam USD atau mata uang asing lain.</li>
             <li>Pembagian komisi: <strong>Penulis 70%, Affiliate 10%, Platform 20%</strong> dari harga gross dalam Rupiah — dihitung dan dicatat dalam Rupiah terlepas dari metode bayar yang Pembeli gunakan.</li>
@@ -236,7 +236,7 @@
 
         <h2 id="14-pihak-ketiga">14. Layanan &amp; Tautan Pihak Ketiga</h2>
         <p>
-            Platform menggunakan layanan pihak ketiga termasuk PayPal (pembayaran aktif), Duitku (pembayaran lokal),
+            Platform menggunakan layanan pihak ketiga termasuk PayPal (pembayaran aktif), Mayar dan Duitku (pembayaran lokal),
             Cloudflare (CDN &amp; storage), Resend (email), Google (OAuth), dan layanan AI moderasi.
             Penggunaan layanan tersebut tunduk pada ketentuan masing-masing penyedia. Kami tidak bertanggung jawab atas
             tindakan/pelanggaran/kelalaian pihak ketiga.
