@@ -42,11 +42,7 @@ class InstagramService
             return null;
         }
 
-        $disk = Storage::disk('public');
-        $card = 'og-cards/'.$book->slug.'.jpg';
-        if (! $disk->exists($card)) {
-            $card = app(OgCardGenerator::class)->generate($book);
-        }
+        $card = $this->bookImage($book);
         if (! $card) {
             Log::warning('[Instagram] Gambar buku tidak tersedia', ['book' => $book->slug]);
 
@@ -60,7 +56,7 @@ class InstagramService
             '#ebook #bukudigital #bukudigi #bacaonline #ebookindonesia',
         );
 
-        return $this->publish($disk->url($card), $caption, ['book' => $book->slug]);
+        return $this->publish($card, $caption, ['book' => $book->slug]);
     }
 
     public function postArticle(Article $article): ?string
@@ -155,47 +151,44 @@ class InstagramService
         throw new RuntimeException('Instagram belum selesai memproses gambar.');
     }
 
-    /**
-     * Instagram hanya menerima JPEG dengan rasio 4:5 sampai 1.91:1, jadi cover
-     * artikel disalin jadi JPEG; yang di luar rasio diberi bingkai putih.
-     */
+    /** URL kartu 4:5 khusus Instagram (Facebook memakai og-card lanskap). */
+    public function bookImage(Book $book): ?string
+    {
+        $book->loadMissing('author', 'penName');
+        $path = app(InstagramCardGenerator::class)->generate(
+            $this->coverData($book->cover_path), 'BUKU BARU', $book->title,
+            'oleh '.$book->displayAuthor(), 'Baca 5 Halaman Gratis', 'social/buku-'.$book->slug.'.jpg'
+        );
+
+        return $path ? Storage::disk('public')->url($path) : null;
+    }
+
+    /** Kartu 4:5 dari cover artikel; tanpa cover, pakai kartu judul. */
     public function articleImage(Article $article): ?string
     {
         $disk = Storage::disk('public');
-        $path = $article->cover_path;
-        if (! $path) {
-            $out = 'social/'.$article->slug.'.jpg';
-            $disk->put($out, app(SlideRenderer::class)->titleCard($article->title, $article->id));
-
-            return $disk->url($out);
-        }
-
-        $data = str_starts_with($path, 'http://') || str_starts_with($path, 'https://')
-            ? @file_get_contents($path)
-            : ($disk->exists($path) ? $disk->get($path) : null);
-        $source = $data ? @imagecreatefromstring($data) : false;
-        if (! $source) {
-            return null;
-        }
-
-        $w = imagesx($source);
-        $h = imagesy($source);
-        $canvasW = (int) max($w, ceil($h * 0.8));
-        $canvasH = (int) max($h, ceil($w / 1.91));
-
-        $canvas = imagecreatetruecolor($canvasW, $canvasH);
-        imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
-        imagecopy($canvas, $source, intdiv($canvasW - $w, 2), intdiv($canvasH - $h, 2), 0, 0, $w, $h);
-        if ($canvasW > 1440) {
-            $canvas = imagescale($canvas, 1440);
-        }
-
-        ob_start();
-        imagejpeg($canvas, null, 90);
         $out = 'social/'.$article->slug.'.jpg';
-        $disk->put($out, ob_get_clean());
+        $made = app(InstagramCardGenerator::class)->generate(
+            $this->coverData($article->cover_path), 'ARTIKEL BARU', $article->title, null, 'bukudigi.com/blog', $out
+        );
+        if (! $made) {
+            $disk->put($out, app(SlideRenderer::class)->titleCard($article->title, $article->id));
+        }
 
         return $disk->url($out);
+    }
+
+    private function coverData(?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return @file_get_contents($path) ?: null;
+        }
+        $disk = Storage::disk('public');
+
+        return $disk->exists($path) ? $disk->get($path) : null;
     }
 
     private function publish(string $imageUrl, string $caption, array $context): ?string
