@@ -41,8 +41,8 @@
 
         <form method="POST" action="{{ route('cart.pay') }}" class="mt-6 rounded-lg bg-brand-50 p-4 text-sm text-slate-700">
             @csrf
-            <p class="font-semibold">Bayar sekali untuk semua buku via Mayar (QRIS, Virtual Account, e-wallet)</p>
-            <p class="mt-1 text-xs text-slate-500">Voucher hanya berlaku untuk pembelian satuan lewat tombol Beli di halaman buku.</p>
+            <p class="font-semibold">Bayar via Mayar (QRIS, Virtual Account, e-wallet)</p>
+            <p class="mt-1 text-xs text-slate-500">Pembayaran hanya untuk buku yang ada di keranjang. Voucher hanya berlaku lewat tombol Beli di halaman buku.</p>
             @if($sandbox)
                 <p class="mt-2 rounded bg-amber-50 px-2 py-1 text-xs text-amber-900">Mode uji coba (sandbox): jangan transfer uang asli.</p>
             @endif
@@ -55,7 +55,7 @@
                     <p class="mt-1 text-xs text-red-700">Isi nomor HP 9–15 digit, angka saja.</p>
                 @enderror
             @endunless
-            <button type="submit" class="btn-primary mt-4 w-full !py-3">Bayar Rp {{ number_format($total, 0, ',', '.') }}</button>
+            <button type="submit" class="btn-primary mt-4 w-full !py-3">Bayar {{ $books->count() }} buku · Rp {{ number_format($total, 0, ',', '.') }}</button>
         </form>
 
         <p class="mt-4 text-center text-xs text-slate-500">
