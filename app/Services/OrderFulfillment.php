@@ -21,7 +21,7 @@ class OrderFulfillment
         private AuthorService $authors,
     ) {}
 
-    public function markPaid(Order $order, string $gateway, string $method, array $raw = []): void
+    public function markPaid(Order $order, string $gateway, string $method, array $raw = [], bool $queue = false): void
     {
         // Callback dan return URL bisa datang berbarengan: kunci barisnya.
         $changed = DB::transaction(function () use ($order, $gateway, $method, $raw) {
@@ -56,9 +56,11 @@ class OrderFulfillment
         $order->book->increment('total_revenue', $order->net_amount ?: $order->gross_amount);
 
         try {
-            WatermarkPdfJob::dispatchSync($order->id);
+            // Banyak buku sekaligus: serahkan ke antrean supaya webhook tidak kehabisan waktu.
+            $run = $queue ? 'dispatch' : 'dispatchSync';
+            WatermarkPdfJob::$run($order->id);
             if ($order->book->epub_master_path) {
-                WatermarkEpubJob::dispatchSync($order->id);
+                WatermarkEpubJob::$run($order->id);
             }
         } catch (Throwable $e) {
             Log::error("[$gateway] Watermark gagal", ['order' => $order->order_code, 'error' => $e->getMessage()]);

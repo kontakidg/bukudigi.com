@@ -24,14 +24,14 @@ class MayarService
     }
 
     /** @return array{id: string, transaction_id: string, link: string} */
-    public function createPayment(Order $order, string $mobile): array
+    public function createPayment(Order $order, string $mobile, ?int $amount = null, ?string $description = null): array
     {
         $res = $this->request('post', '/payments/create', [
             'name' => $order->user->name ?: 'Pembeli',
             'email' => $order->user->email,
             'mobile' => $mobile,
-            'amount' => DuitkuService::amountOf($order),
-            'description' => mb_substr("Ebook: {$order->book->title} ({$order->order_code})", 0, 255),
+            'amount' => $amount ?? DuitkuService::amountOf($order),
+            'description' => mb_substr($description ?? "Ebook: {$order->book->title} ({$order->order_code})", 0, 255),
             'redirectUrl' => route('mayar.return', ['order' => $order->order_code]),
             'expiredAt' => now()->addDay()->utc()->format('Y-m-d\TH:i:s.v\Z'),
             'extraData' => ['orderCode' => $order->order_code],
@@ -63,8 +63,14 @@ class MayarService
         $res = $this->request('get', '/transactions/'.rawurlencode($order->mayar_transaction_id));
         $data = $res['data'] ?? [];
 
+        // Satu tagihan bisa memuat beberapa order (keranjang): yang harus lunas adalah jumlahnya.
+        $expected = max(
+            DuitkuService::amountOf($order),
+            (int) Order::where('mayar_transaction_id', $order->mayar_transaction_id)->sum('net_amount'),
+        );
+
         $status = match (strtolower((string) ($data['status'] ?? ''))) {
-            'paid' => (int) ($data['amount'] ?? 0) >= DuitkuService::amountOf($order) ? 'paid' : 'failed',
+            'paid' => (int) ($data['amount'] ?? 0) >= $expected ? 'paid' : 'failed',
             'expired' => 'failed',
             default => 'pending',
         };

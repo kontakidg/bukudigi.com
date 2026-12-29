@@ -238,6 +238,12 @@
                             <span x-show="!(result && result.valid)">🛒 Beli Sekarang</span>
                             <span x-show="result && result.valid">🛒 Beli dengan Voucher</span>
                         </a>
+                        @if($book->price > 0 && app(\App\Services\MayarService::class)->isActive())
+                            <form method="POST" action="{{ route('cart.add', $book) }}">
+                                @csrf
+                                <button type="submit" class="btn-outline !py-3">➕ Tambah ke Keranjang</button>
+                            </form>
+                        @endif
                     @endif
                     @if(!empty($book->preview_image_paths))
                         <a href="#preview" class="btn-outline !py-3">👁️ Lihat Preview ({{ count($book->preview_image_paths) }} hal)</a>

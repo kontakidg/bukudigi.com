@@ -94,6 +94,14 @@
             @endauth
         </div>
 
+        @auth
+            @if(count(session('cart', [])) > 0)
+                <a href="{{ route('cart.index') }}" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm font-semibold hover:border-brand-500" aria-label="Keranjang">
+                    🛒 {{ count(session('cart', [])) }}
+                </a>
+            @endif
+        @endauth
+
         <button @click="open = !open" class="md:hidden" aria-label="Menu">
             <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>

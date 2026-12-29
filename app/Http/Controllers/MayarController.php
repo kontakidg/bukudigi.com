@@ -67,7 +67,7 @@ class MayarController extends Controller
         $orders = $this->ordersFor((array) $request->input('data', []));
 
         try {
-            $orders->each(fn (Order $order) => $this->sync($order));
+            $orders->unique('mayar_transaction_id')->each(fn (Order $order) => $this->sync($order));
         } catch (Throwable $e) {
             Log::error('[Mayar callback] cek status gagal: '.$e->getMessage());
 
@@ -161,12 +161,16 @@ class MayarController extends Controller
         }
 
         return $open()
-            ->where('net_amount', (int) $text('amount'))
             ->where('created_at', '>=', now()->subDays(2))
             ->whereHas('user', fn ($q) => $q->where('email', $text('customerEmail')))
             ->latest('id')
-            ->limit(3)
-            ->get();
+            ->limit(100)
+            ->get()
+            ->groupBy('mayar_transaction_id')
+            ->filter(fn ($group) => (int) $group->sum('net_amount') === (int) $text('amount'))
+            ->take(3)
+            ->map->first()
+            ->values();
     }
 
     private function testOnly(): bool
@@ -179,15 +183,20 @@ class MayarController extends Controller
         ['status' => $status, 'raw' => $raw] = $this->mayar->checkStatus($order);
 
         if ($status === 'paid') {
-            if ($this->testOnly()) {
-                // Uang sandbox bukan uang asli: catat saja, order tetap pending.
-                $order->update([
-                    'payment_gateway' => 'mayar',
-                    'payment_method' => 'mayar-sandbox',
-                    'midtrans_response' => $raw,
-                ]);
-            } else {
-                $this->fulfillment->markPaid($order, 'mayar', 'mayar', $raw);
+            // Semua order dalam tagihan yang sama (keranjang) lunas bersamaan.
+            $group = Order::where('mayar_transaction_id', $order->mayar_transaction_id)->get();
+
+            foreach ($group as $item) {
+                if ($this->testOnly()) {
+                    // Uang sandbox bukan uang asli: catat saja, order tetap pending.
+                    $item->update([
+                        'payment_gateway' => 'mayar',
+                        'payment_method' => 'mayar-sandbox',
+                        'midtrans_response' => $raw,
+                    ]);
+                } else {
+                    $this->fulfillment->markPaid($item, 'mayar', 'mayar', $raw, queue: $group->count() > 1);
+                }
             }
         }
 

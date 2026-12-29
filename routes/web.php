@@ -141,6 +141,10 @@ Route::middleware('auth')->group(function () {
     // PayPal Smart Buttons endpoints
     Route::post('/checkout/duitku/{orderCode}', [\App\Http\Controllers\DuitkuController::class, 'pay'])->name('duitku.pay');
     Route::get('/checkout/duitku/selesai', [\App\Http\Controllers\DuitkuController::class, 'return'])->name('duitku.return');
+    Route::get('/keranjang', [\App\Http\Controllers\CartController::class, 'index'])->name('cart.index');
+    Route::post('/keranjang/bayar', [\App\Http\Controllers\CartController::class, 'pay'])->name('cart.pay');
+    Route::post('/keranjang/{book:slug}', [\App\Http\Controllers\CartController::class, 'add'])->name('cart.add');
+    Route::delete('/keranjang/{book:slug}', [\App\Http\Controllers\CartController::class, 'remove'])->name('cart.remove');
     Route::post('/checkout/mayar/{orderCode}', [\App\Http\Controllers\MayarController::class, 'pay'])->name('mayar.pay');
     Route::get('/checkout/mayar/selesai', [\App\Http\Controllers\MayarController::class, 'return'])->name('mayar.return');
     Route::post('/api/paypal/create-order/{orderCode}', [\App\Http\Controllers\PaypalController::class, 'createOrder'])->name('paypal.create');
