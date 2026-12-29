@@ -101,7 +101,7 @@ class FacebookPageService
      * Susunan caption: hook dari deskripsi → judul & penulis → tentang penulis
      * → ajakan "buku baru di bukudigi.com" di paling bawah.
      */
-    public function bookCaption(Book $book): string
+    public function bookCaption(Book $book, ?string $cta = null, ?string $tags = null): string
     {
         $book->loadMissing('author', 'penName', 'category');
 
@@ -119,10 +119,10 @@ class FacebookPageService
             "📖 {$book->title}\n✍️ {$book->displayAuthor()}"
                 . ($book->category ? " · {$book->category->name}" : ''),
             $bio ? "Tentang penulis:\n{$bio}" : '',
-            "📚 Buku baru di bukudigi.com\n"
+            $cta ?? "📚 Buku baru di bukudigi.com\n"
                 . "Baca 5 halaman pertama gratis, tanpa daftar.\n"
                 . '👉 ' . route('books.show', $book->slug),
-            '#ebook #bukudigital #bukudigi'
+            $tags ?? '#ebook #bukudigital #bukudigi'
                 . ($book->category ? ' #' . $this->toHashtag($book->category->name) : '')
                 . ' #bacaonline #ebookindonesia',
         ];

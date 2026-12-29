@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Jobs\PostArticleToInstagramJob;
+use App\Services\InstagramService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -35,6 +37,7 @@ class Article extends Model
         return [
             'published_at' => 'datetime',
             'fb_posted_at' => 'datetime',
+            'ig_posted_at' => 'datetime',
             'views_count'  => 'integer',
             'ai_generated' => 'boolean',
         ];
@@ -45,6 +48,16 @@ class Article extends Model
         static::saving(function (Article $article) {
             if (empty($article->slug)) {
                 $article->slug = Str::slug($article->title) . '-' . Str::lower(Str::random(6));
+            }
+        });
+
+        // Semua jalur terbit (admin, impor, AI, jadwal) lewat sini
+        static::saved(function (Article $article) {
+            if ($article->status === 'published'
+                && ($article->wasRecentlyCreated || $article->wasChanged('status'))
+                && $article->ig_posted_at === null
+                && app(InstagramService::class)->enabled()) {
+                PostArticleToInstagramJob::dispatch($article->id)->delay(now()->addSeconds(30));
             }
         });
     }

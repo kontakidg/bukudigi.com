@@ -308,6 +308,11 @@ class BookResource extends Resource
         // Auto-post ke Facebook Page (kalau env sudah dikonfigurasi)
         \App\Jobs\PostBookToFacebookJob::dispatch($r->id)->delay(now()->addSeconds(5));
 
+        // Auto-post ke Instagram (kalau toggle di Site Settings menyala)
+        if (app(\App\Services\InstagramService::class)->enabled()) {
+            \App\Jobs\PostBookToInstagramJob::dispatch($r->id)->delay(now()->addSeconds(30));
+        }
+
         if ($notify) {
             Notification::make()->title('Buku disetujui & author dinotifikasi')->success()->send();
         }
