@@ -182,6 +182,28 @@ class AnthropicService
     }
 
     /**
+     * Messages API dengan payload bebas (mis. tool use), return blok content.
+     *
+     * @return list<array>
+     */
+    public function run(array $payload): array
+    {
+        if (! $this->isActive()) {
+            throw new RuntimeException('Anthropic API key belum dikonfigurasi.');
+        }
+
+        $response = Http::timeout(180)
+            ->withHeaders(['x-api-key' => $this->apiKey(), 'anthropic-version' => self::VERSION])
+            ->post(self::ENDPOINT, ['model' => $this->model()] + $payload);
+
+        if (! $response->successful()) {
+            throw new RuntimeException('Anthropic ('.$response->status().'): '.($response->json('error.message') ?? 'request gagal'));
+        }
+
+        return $response->json('content', []);
+    }
+
+    /**
      * Panggil Messages API, return teks dari content block pertama bertipe text.
      */
     private function call(string $system, string $user, int $maxTokens): string

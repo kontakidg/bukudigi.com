@@ -5,6 +5,9 @@ namespace App\Services;
 use App\Models\Article;
 use App\Models\Book;
 use App\Models\Setting;
+use App\Services\Carousel\UncertainPost;
+use Illuminate\Http\Client\ConnectionException;
+use RuntimeException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -95,6 +98,38 @@ class FacebookPageService
         ]);
 
         return null;
+    }
+
+    /**
+     * Satu postingan Page berisi banyak foto: unggah tanpa diterbitkan, lalu gabungkan.
+     *
+     * @param  list<string>  $imageUrls
+     * @return string ID postingan
+     */
+    public function postAlbum(array $imageUrls, string $caption): string
+    {
+        $pageId = config('services.facebook.page_id');
+        $auth = ['access_token' => $this->token(), 'appsecret_proof' => $this->appsecretProof()];
+
+        $data = ['message' => $caption];
+        foreach ($imageUrls as $i => $url) {
+            $photo = Http::timeout(30)->post("{$this->graphUrl}/{$pageId}/photos", $auth + ['url' => $url, 'published' => 'false']);
+            $id = $photo->json('id')
+                ?? throw new RuntimeException('Unggah foto ke Facebook gagal: '.($photo->json('error.message') ?? $photo->status()));
+            $data["attached_media[$i]"] = json_encode(['media_fbid' => (string) $id]);
+        }
+
+        try {
+            $response = Http::timeout(30)->post("{$this->graphUrl}/{$pageId}/feed", $auth + $data);
+        } catch (ConnectionException $e) {
+            throw new UncertainPost('Facebook tidak menjawab saat menayangkan. Cek Page sebelum mengirim ulang.', 0, $e);
+        }
+        if ($response->serverError()) {
+            throw new UncertainPost('Facebook error saat menayangkan. Cek Page sebelum mengirim ulang.');
+        }
+
+        return (string) ($response->json('id')
+            ?? throw new RuntimeException('Posting album gagal: '.($response->json('error.message') ?? $response->status())));
     }
 
     /**

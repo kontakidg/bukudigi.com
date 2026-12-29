@@ -3,6 +3,8 @@
 use App\Services\AffiliateService;
 use App\Services\ArticleService;
 use App\Services\AuthorService;
+use App\Services\Carousel\CarouselGenerator;
+use App\Services\Carousel\CarouselPublisher;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -34,3 +36,17 @@ Artisan::command('articles:publish-scheduled', function (ArticleService $svc) {
 })->purpose('Publish scheduled blog articles whose time has arrived');
 
 Schedule::command('articles:publish-scheduled')->everyFiveMinutes();
+
+// Karusel: tulis & gambar satu yang antre, lalu kirim satu yang jatuh tempo.
+Artisan::command('carousel:generate', function (CarouselGenerator $generator) {
+    set_time_limit(0);
+    $this->info($generator->step() ?? 'Tidak ada antrean.');
+})->purpose('Write and draw queued carousels');
+
+Artisan::command('carousel:publish', function (CarouselPublisher $publisher) {
+    set_time_limit(0);
+    $this->info($publisher->publishDue().' carousel terkirim.');
+})->purpose('Publish due carousels to Instagram and Facebook');
+
+Schedule::command('carousel:generate')->everyMinute()->withoutOverlapping(20)->runInBackground();
+Schedule::command('carousel:publish')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground();

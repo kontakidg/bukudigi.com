@@ -5,11 +5,15 @@ namespace App\Services;
 use App\Models\Article;
 use App\Models\Book;
 use App\Models\Setting;
+use App\Services\Carousel\SlideRenderer;
+use App\Services\Carousel\UncertainPost;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Sleep;
+use RuntimeException;
 
 /**
  * Post otomatis ke Instagram lewat "Instagram API with Unified Login":
@@ -88,17 +92,84 @@ class InstagramService
     }
 
     /**
+     * Carousel 2–10 gambar. Melempar error supaya pengirim carousel bisa mengulang.
+     *
+     * @param  list<string>  $imageUrls
+     * @return string ID media
+     */
+    public function postCarousel(array $imageUrls, string $caption): string
+    {
+        $igId = $this->accountId() ?? throw new RuntimeException('Token tidak punya akses ke akun Instagram.');
+
+        $children = [];
+        foreach (array_slice($imageUrls, 0, 10) as $url) {
+            $children[] = $child = $this->createContainer($igId, ['image_url' => $url, 'is_carousel_item' => 'true']);
+            $this->waitReady($child);
+        }
+        $container = $this->createContainer($igId, [
+            'media_type' => 'CAROUSEL',
+            'children' => implode(',', $children),
+            'caption' => mb_substr($caption, 0, self::MAX_CAPTION),
+        ]);
+        $this->waitReady($container);
+
+        try {
+            $published = Http::timeout(30)->post(
+                "{$this->graphUrl}/{$igId}/media_publish",
+                $this->auth() + ['creation_id' => $container]
+            );
+        } catch (ConnectionException $e) {
+            throw new UncertainPost('Instagram tidak menjawab saat menayangkan. Cek @bukudigi sebelum mengirim ulang.', 0, $e);
+        }
+        if ($published->serverError()) {
+            throw new UncertainPost('Instagram error saat menayangkan. Cek @bukudigi sebelum mengirim ulang.');
+        }
+
+        return (string) ($published->json('id')
+            ?? throw new RuntimeException('Publish gagal: '.($published->json('error.message') ?? $published->status())));
+    }
+
+    private function createContainer(string $igId, array $data): string
+    {
+        $response = Http::timeout(30)->post("{$this->graphUrl}/{$igId}/media", $this->auth() + $data);
+
+        return (string) ($response->json('id')
+            ?? throw new RuntimeException('Buat media gagal: '.($response->json('error.message') ?? $response->status())));
+    }
+
+    private function waitReady(string $container): void
+    {
+        for ($try = 1; $try <= 10; $try++) {
+            $status = Http::timeout(15)
+                ->get("{$this->graphUrl}/{$container}", $this->auth() + ['fields' => 'status_code'])
+                ->json('status_code');
+            if ($status === 'FINISHED') {
+                return;
+            }
+            if ($status === 'ERROR' || $status === 'EXPIRED') {
+                break;
+            }
+            Sleep::for(3)->seconds();
+        }
+
+        throw new RuntimeException('Instagram belum selesai memproses gambar.');
+    }
+
+    /**
      * Instagram hanya menerima JPEG dengan rasio 4:5 sampai 1.91:1, jadi cover
      * artikel disalin jadi JPEG; yang di luar rasio diberi bingkai putih.
      */
     public function articleImage(Article $article): ?string
     {
+        $disk = Storage::disk('public');
         $path = $article->cover_path;
         if (! $path) {
-            return null;
+            $out = 'social/'.$article->slug.'.jpg';
+            $disk->put($out, app(SlideRenderer::class)->titleCard($article->title, $article->id));
+
+            return $disk->url($out);
         }
 
-        $disk = Storage::disk('public');
         $data = str_starts_with($path, 'http://') || str_starts_with($path, 'https://')
             ? @file_get_contents($path)
             : ($disk->exists($path) ? $disk->get($path) : null);
