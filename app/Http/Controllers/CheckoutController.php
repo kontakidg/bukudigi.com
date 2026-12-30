@@ -139,7 +139,7 @@ class CheckoutController extends Controller
         }
 
         $mayarService = app(\App\Services\MayarService::class);
-        $mayar = $netAmount > 0 && $mayarService->isActive()
+        $mayar = $netAmount > 0 && $mayarService->isOffered()
             ? ['sandbox' => $mayarService->isSandbox()]
             : null;
 

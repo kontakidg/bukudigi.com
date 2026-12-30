@@ -67,7 +67,10 @@ class OrderFulfillment
         }
 
         try {
-            Mail::to($order->user->email)->queue(new OrderPaidMail($order));
+            // Keranjang: pembeli cukup menerima satu email (dari order pertama) berisi semua buku.
+            if (! $order->payment_group || $order->payment_group === $order->order_code) {
+                Mail::to($order->user->email)->queue(new OrderPaidMail($order));
+            }
             if ($authorUser = $order->book->author?->user) {
                 Mail::to($authorUser->email)->queue(new AuthorBookSoldMail($order));
             }

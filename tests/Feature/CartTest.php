@@ -35,6 +35,7 @@ class CartTest extends TestCase
             'services.payment_gateway' => 'paypal',
             'services.paypal.client_id' => null,
             'services.duitku.merchant_code' => null,
+            'services.mayar.checkout' => true,
             'services.mayar.api_key' => 'kunci-uji',
             'services.mayar.sandbox' => false,
             'services.mayar.webhook_token' => null,
@@ -117,6 +118,64 @@ class CartTest extends TestCase
         $this->post(route('cart.pay'));
 
         $this->post('/pembayaran/mayar/callback', ['data' => ['id' => 'trx-1']])->assertOk();
+
+        $this->assertSame(2, Order::where('status', 'pending')->count());
+    }
+
+    private function duitkuOn(int $paid): void
+    {
+        config([
+            'services.duitku.merchant_code' => 'DTEST', 'services.duitku.api_key' => 'kunci-uji',
+            'services.duitku.sandbox' => false, 'services.mayar.checkout' => false,
+        ]);
+        Http::fake([
+            '*getpaymentmethod' => Http::response(['paymentFee' => [['paymentMethod' => 'SP', 'paymentName' => 'QRIS', 'totalFee' => '0']]]),
+            '*v2/inquiry' => Http::response(['paymentUrl' => 'https://passport.duitku.com/bayar/abc']),
+            '*transactionStatus' => Http::response(['statusCode' => '00', 'amount' => (string) $paid]),
+        ]);
+    }
+
+    private function duitkuNotify(Order $first, int $amount)
+    {
+        return $this->post('/api/duitku/callback', [
+            'merchantCode' => 'DTEST', 'amount' => (string) $amount, 'merchantOrderId' => $first->order_code,
+            'signature' => md5('DTEST'.$amount.$first->order_code.'kunci-uji'),
+        ]);
+    }
+
+    public function test_keranjang_via_duitku_satu_tagihan_satu_email(): void
+    {
+        $this->duitkuOn(65000);
+        $this->filledCart();
+        $this->get(route('cart.index'))->assertSee('Duitku')->assertDontSee('via Mayar');
+
+        $this->post(route('cart.pay'), ['method' => 'SP'])->assertRedirect('https://passport.duitku.com/bayar/abc');
+        $this->post(route('cart.pay'), ['method' => 'SP'])->assertRedirect('https://passport.duitku.com/bayar/abc');
+
+        $first = Order::orderBy('id')->firstOrFail();
+        $this->assertSame(2, Order::where('payment_group', $first->order_code)->count());
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'inquiry') && $r['paymentAmount'] === 65000 && count($r['itemDetails']) === 2);
+        $this->assertCount(1, Http::recorded(fn ($r) => str_contains($r->url(), 'inquiry')));
+
+        $this->duitkuNotify($first, 65000)->assertOk();
+        $this->duitkuNotify($first, 65000)->assertOk();
+
+        $this->assertSame(0, Order::where('status', 'pending')->count());
+        Mail::assertQueued(\App\Mail\OrderPaidMail::class, 1);
+
+        $html = (new \App\Mail\OrderPaidMail($first->fresh()))->render();
+        $this->assertStringContainsString('Buku satu', $html);
+        $this->assertStringContainsString('Buku dua', $html);
+        $this->assertStringContainsString('65.000', $html);
+    }
+
+    public function test_duitku_keranjang_kurang_bayar_ditolak(): void
+    {
+        $this->duitkuOn(25000);
+        $this->filledCart();
+        $this->post(route('cart.pay'), ['method' => 'SP']);
+
+        $this->duitkuNotify(Order::orderBy('id')->firstOrFail(), 25000)->assertOk();
 
         $this->assertSame(2, Order::where('status', 'pending')->count());
     }

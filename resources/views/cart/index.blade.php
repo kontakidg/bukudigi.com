@@ -39,11 +39,35 @@
             </div>
         </div>
 
+        @if($duitku)
+            <form method="POST" action="{{ route('cart.pay') }}" class="mt-6 rounded-lg bg-brand-50 p-4 text-sm text-slate-700">
+                @csrf
+                <p class="font-semibold">Bayar via Duitku (QRIS, Virtual Account, e-wallet)</p>
+                <p class="mt-1 text-xs text-slate-500">Pembayaran hanya untuk buku yang ada di keranjang. Voucher hanya berlaku lewat tombol Beli di halaman buku.</p>
+                @if($duitku['sandbox'])
+                    <p class="mt-2 rounded bg-amber-50 px-2 py-1 text-xs text-amber-900">Mode uji coba (sandbox): jangan transfer uang asli.</p>
+                @endif
+                <div class="mt-3 space-y-2">
+                    @foreach($duitku['methods'] as $m)
+                        <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2">
+                            <input type="radio" name="method" value="{{ $m['code'] }}" required @checked($loop->first)>
+                            @if($m['image'])
+                                <img src="{{ $m['image'] }}" alt="" class="h-6 w-12 object-contain">
+                            @endif
+                            <span class="flex-1">{{ $m['name'] }}</span>
+                        </label>
+                    @endforeach
+                </div>
+                <button type="submit" class="btn-primary mt-4 w-full !py-3">Bayar {{ $books->count() }} buku · Rp {{ number_format($total, 0, ',', '.') }}</button>
+            </form>
+        @endif
+
+        @if($mayar)
         <form method="POST" action="{{ route('cart.pay') }}" class="mt-6 rounded-lg bg-brand-50 p-4 text-sm text-slate-700">
             @csrf
             <p class="font-semibold">Bayar via Mayar (QRIS, Virtual Account, e-wallet)</p>
             <p class="mt-1 text-xs text-slate-500">Pembayaran hanya untuk buku yang ada di keranjang. Voucher hanya berlaku lewat tombol Beli di halaman buku.</p>
-            @if($sandbox)
+            @if($mayar['sandbox'])
                 <p class="mt-2 rounded bg-amber-50 px-2 py-1 text-xs text-amber-900">Mode uji coba (sandbox): jangan transfer uang asli.</p>
             @endif
             @unless(auth()->user()->phone)
@@ -57,6 +81,7 @@
             @endunless
             <button type="submit" class="btn-primary mt-4 w-full !py-3">Bayar {{ $books->count() }} buku · Rp {{ number_format($total, 0, ',', '.') }}</button>
         </form>
+        @endif
 
         <p class="mt-4 text-center text-xs text-slate-500">
             Dengan melanjutkan kamu setuju dengan <a href="{{ route('info.syarat') }}" class="text-brand-600 hover:underline">syarat layanan</a>.

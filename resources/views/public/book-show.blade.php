@@ -248,7 +248,7 @@
                             <span x-show="!(result && result.valid)">🛒 Beli Sekarang</span>
                             <span x-show="result && result.valid">🛒 Beli dengan Voucher</span>
                         </a>
-                        @if($book->price > 0 && app(\App\Services\MayarService::class)->isActive())
+                        @if($book->price > 0 && (app(\App\Services\MayarService::class)->isOffered() || app(\App\Services\DuitkuService::class)->isActive()))
                             <form method="POST" action="{{ route('cart.add', $book) }}">
                                 @csrf
                                 <button type="submit" class="btn-outline !py-3">➕ Tambah ke Keranjang</button>

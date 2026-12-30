@@ -9,28 +9,34 @@ Terima kasih sudah berbelanja di **bukudigi.com**. Pembayaranmu sudah kami terim
 
 ## Detail Transaksi
 
+@php
+    $items = $order->paymentGroup();
+    $total = $items->sum(fn ($item) => $item->net_amount ?: $item->gross_amount);
+@endphp
+@foreach($items as $item)
 <x-mail::panel>
-**Kode Order:** `{{ $order->order_code }}`
-**Buku:** {{ $order->book->title }}
-**Penulis:** {{ $order->book->displayAuthor() }}
-**Waktu Bayar:** {{ ($order->paid_at ?? now())->format('d M Y, H:i') }} WIB
+**Buku:** {{ $item->book->title }}
+**Penulis:** {{ $item->book->displayAuthor() }}
+**Kode Order:** `{{ $item->order_code }}`
 </x-mail::panel>
+@endforeach
+
+**Waktu Bayar:** {{ ($order->paid_at ?? now())->format('d M Y, H:i') }} WIB
 
 ## Rincian Pembayaran
 
 <x-mail::panel>
-@if($order->voucher_discount > 0)
 | Keterangan | Jumlah |
 |:-----------|-------:|
+@if($items->count() === 1 && $order->voucher_discount > 0)
 | Harga buku | Rp {{ number_format($order->gross_amount, 0, ',', '.') }} |
 | Diskon voucher **{{ $order->voucher?->code }}** | − Rp {{ number_format($order->voucher_discount, 0, ',', '.') }} |
-| **Total dibayar** | **Rp {{ number_format($order->net_amount, 0, ',', '.') }}** |
 @else
-| Keterangan | Jumlah |
-|:-----------|-------:|
-| Harga buku | Rp {{ number_format($order->gross_amount, 0, ',', '.') }} |
-| **Total dibayar** | **Rp {{ number_format($order->gross_amount, 0, ',', '.') }}** |
+@foreach($items as $item)
+| {{ \Illuminate\Support\Str::limit(str_replace('|', '-', $item->book->title), 45) }} | Rp {{ number_format($item->gross_amount, 0, ',', '.') }} |
+@endforeach
 @endif
+| **Total dibayar** | **Rp {{ number_format($total, 0, ',', '.') }}** |
 
 @php
     $gateway = $order->payment_gateway ?? $order->payment_method ?? null;
@@ -60,7 +66,7 @@ Buku sudah tersedia di **Perpustakaanmu**. Klik tombol di bawah untuk langsung d
 **Yang perlu kamu tahu:**
 
 - File PDF akan ber-**watermark personal** (nama + email + kode order di setiap halaman) sebagai bukti kepemilikan
-- **Batas download:** 5x dalam 30 hari sejak pembelian
+- **Batas download:** 10x dalam 30 hari sejak pembelian
 - Setelah diunduh, file tersimpan permanen di perangkatmu — bisa dibaca offline kapan saja
 - Mencetak untuk konsumsi pribadi **diperbolehkan**
 - Jangan bagikan file ke orang lain — watermark terlacak ke akunmu

@@ -108,15 +108,19 @@ class DuitkuController extends Controller
         ['status' => $status, 'raw' => $raw] = $this->duitku->checkStatus($order);
 
         if ($status === 'paid') {
-            if ($this->testOnly()) {
-                // Uang sandbox bukan uang asli: catat saja, order tetap pending.
-                $order->update([
-                    'payment_gateway' => 'duitku',
-                    'payment_method' => 'duitku-sandbox',
-                    'midtrans_response' => $raw,
-                ]);
-            } else {
-                $this->fulfillment->markPaid($order, 'duitku', 'duitku', $raw);
+            $group = $order->paymentGroup();
+
+            foreach ($group as $item) {
+                if ($this->testOnly()) {
+                    // Uang sandbox bukan uang asli: catat saja, order tetap pending.
+                    $item->update([
+                        'payment_gateway' => 'duitku',
+                        'payment_method' => 'duitku-sandbox',
+                        'midtrans_response' => $raw,
+                    ]);
+                } else {
+                    $this->fulfillment->markPaid($item, 'duitku', 'duitku', $raw, queue: $group->count() > 1);
+                }
             }
         }
 

@@ -102,6 +102,8 @@ return [
         'webhook_token' => env('MAYAR_WEBHOOK_TOKEN'),
         // Sandbox: file buku TIDAK diserahkan kecuali ini true.
         'sandbox_fulfill' => (bool) env('MAYAR_SANDBOX_FULFILL', false),
+        // false = tombol Mayar disembunyikan dari checkout & keranjang.
+        'checkout' => (bool) env('MAYAR_CHECKOUT', true),
     ],
 
     'paypal' => [

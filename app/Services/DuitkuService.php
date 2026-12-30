@@ -60,11 +60,20 @@ class DuitkuService
         });
     }
 
-    /** @return string URL halaman bayar Duitku */
-    public function createPayment(Order $order, string $method): string
+    /**
+     * @param  \Illuminate\Support\Collection<int, Order>|null  $group  isi keranjang; $order adalah order pertamanya
+     * @return string URL halaman bayar Duitku
+     */
+    public function createPayment(Order $order, string $method, ?\Illuminate\Support\Collection $group = null): string
     {
-        $amount = self::amountOf($order);
-        $title = mb_substr($order->book->title, 0, 50);
+        $group ??= collect([$order]);
+        $amount = (int) $group->sum(fn (Order $o) => self::amountOf($o));
+        $items = $group->map(fn (Order $o) => [
+            'name' => mb_substr($o->book->title, 0, 50), 'price' => self::amountOf($o), 'quantity' => 1,
+        ])->values()->all();
+        $details = $group->count() > 1
+            ? $group->count().' ebook: '.$group->map(fn (Order $o) => $o->book->title)->implode(', ')
+            : 'Ebook: '.$order->book->title;
         $name = $order->user->name ?: 'Pembeli';
 
         $res = $this->post('/webapi/api/merchant/v2/inquiry', array_filter([
@@ -72,12 +81,12 @@ class DuitkuService
             'paymentAmount' => $amount,
             'paymentMethod' => $method,
             'merchantOrderId' => $order->order_code,
-            'productDetails' => mb_substr('Ebook: '.$order->book->title, 0, 255),
+            'productDetails' => mb_substr($details, 0, 255),
             'email' => $order->user->email,
             'phoneNumber' => (string) $order->user->phone,
             'customerVaName' => mb_substr($name, 0, 20),
             'merchantUserInfo' => $order->user->email,
-            'itemDetails' => [['name' => $title, 'price' => $amount, 'quantity' => 1]],
+            'itemDetails' => $items,
             'customerDetail' => [
                 'firstName' => mb_substr($name, 0, 50),
                 'email' => $order->user->email,
@@ -117,7 +126,7 @@ class DuitkuService
         ]);
 
         $status = match ($res['statusCode'] ?? null) {
-            '00' => (int) ($res['amount'] ?? 0) >= self::amountOf($order) ? 'paid' : 'failed',
+            '00' => (int) ($res['amount'] ?? 0) >= (int) $order->paymentGroup()->sum(fn (Order $o) => self::amountOf($o)) ? 'paid' : 'failed',
             '01' => 'pending',
             default => 'failed',
         };

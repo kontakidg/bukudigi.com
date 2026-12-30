@@ -20,7 +20,10 @@ class OrderPaidMail extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: "Pembayaran sukses — Order {$this->order->order_code} 📦");
+        $count = $this->order->paymentGroup()->count();
+        $extra = $count > 1 ? " ({$count} buku)" : '';
+
+        return new Envelope(subject: "Pembayaran sukses — Order {$this->order->order_code}{$extra} 📦");
     }
 
     public function content(): Content

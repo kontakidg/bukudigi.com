@@ -18,6 +18,12 @@ class MayarService
         return filled(config('services.mayar.api_key'));
     }
 
+    /** Tampilkan tombol bayar Mayar? Bisa dimatikan tanpa membuang key (tagihan lama tetap diproses). */
+    public function isOffered(): bool
+    {
+        return $this->isActive() && (bool) config('services.mayar.checkout', true);
+    }
+
     public function isSandbox(): bool
     {
         return (bool) config('services.mayar.sandbox', true);

@@ -32,6 +32,7 @@ class Order extends Model
         'mayar_payment_id',
         'mayar_transaction_id',
         'mayar_link',
+        'payment_group',
         'payment_method',
         'midtrans_response',
         'paypal_order_id',
@@ -115,6 +116,14 @@ class Order extends Model
     public function affiliateEarning()
     {
         return $this->hasOne(AffiliateEarning::class);
+    }
+
+    /** Semua order yang dibayar bersama order ini (keranjang); order satuan = dirinya sendiri. */
+    public function paymentGroup(): \Illuminate\Support\Collection
+    {
+        return $this->payment_group
+            ? static::where('payment_group', $this->payment_group)->orderBy('id')->get()
+            : collect([$this]);
     }
 
     public function getRouteKeyName(): string
