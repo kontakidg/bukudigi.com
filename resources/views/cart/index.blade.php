@@ -39,10 +39,11 @@
             </div>
         </div>
 
+        @php($duitkuQris = $duitku && collect($duitku['methods'])->contains(fn ($m) => str_contains(strtoupper($m['name']), 'QRIS')))
         @if($duitku)
             <form method="POST" action="{{ route('cart.pay') }}" class="mt-6 rounded-lg bg-brand-50 p-4 text-sm text-slate-700">
                 @csrf
-                <p class="font-semibold">Bayar via Duitku (QRIS, Virtual Account, e-wallet)</p>
+                <p class="font-semibold">Bayar via Duitku ({{ $duitkuQris ? 'QRIS, Virtual Account, e-wallet' : 'transfer bank Virtual Account atau gerai retail' }})</p>
                 <p class="mt-1 text-xs text-slate-500">Pembayaran hanya untuk buku yang ada di keranjang. Voucher hanya berlaku lewat tombol Beli di halaman buku.</p>
                 @if($duitku['sandbox'])
                     <p class="mt-2 rounded bg-amber-50 px-2 py-1 text-xs text-amber-900">Mode uji coba (sandbox): jangan transfer uang asli.</p>
@@ -65,7 +66,7 @@
         @if($mayar)
         <form method="POST" action="{{ route('cart.pay') }}" class="mt-6 rounded-lg bg-brand-50 p-4 text-sm text-slate-700">
             @csrf
-            <p class="font-semibold">Bayar via Mayar (QRIS, Virtual Account, e-wallet)</p>
+            <p class="font-semibold">Bayar via Mayar ({{ ($duitku ?? null) && ! $duitkuQris ? 'QRIS dan e-wallet' : 'QRIS, Virtual Account, e-wallet' }})</p>
             <p class="mt-1 text-xs text-slate-500">Pembayaran hanya untuk buku yang ada di keranjang. Voucher hanya berlaku lewat tombol Beli di halaman buku.</p>
             @if($mayar['sandbox'])
                 <p class="mt-2 rounded bg-amber-50 px-2 py-1 text-xs text-amber-900">Mode uji coba (sandbox): jangan transfer uang asli.</p>

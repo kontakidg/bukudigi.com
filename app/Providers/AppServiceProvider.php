@@ -24,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Promo Early Access aktif kalau payment gateway = stub (belum ada gateway live).
-        // PAYMENT_GATEWAY=paypal atau midtrans → promo OFF, harga normal.
+        // PAYMENT_GATEWAY selain stub (mis. duitku atau midtrans) → promo OFF, harga normal.
         View::share('isPromoMode', config('services.payment_gateway', 'stub') === 'stub');
 
         // @marketplace ... @endmarketplace — konten penulis/affiliate, tampil hanya

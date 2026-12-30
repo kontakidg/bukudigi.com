@@ -1,6 +1,6 @@
 <form method="POST" action="{{ route('mayar.pay', $order->order_code) }}" class="mt-6 rounded-lg bg-brand-50 p-4 text-sm text-slate-700">
     @csrf
-    <p class="font-semibold">Bayar dalam Rupiah via Mayar (QRIS, Virtual Account, e-wallet)</p>
+    <p class="font-semibold">Bayar via Mayar ({{ ($duitku ?? null) && ! $duitkuQris ? 'QRIS dan e-wallet' : 'QRIS, Virtual Account, e-wallet' }})</p>
     @if($mayar['sandbox'])
         <p class="mt-2 rounded bg-amber-50 px-2 py-1 text-xs text-amber-900">
             Mode uji coba (sandbox): jangan transfer uang asli.@unless(config('services.mayar.sandbox_fulfill')) File buku belum dikirim lewat jalur ini.@endunless

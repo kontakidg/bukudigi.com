@@ -144,7 +144,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/checkout/voucher-preview/{book:slug}', [CheckoutController::class, 'previewVoucher'])->name('checkout.voucher.preview');
     Route::get('/checkout/stub/{orderCode}/pay', [CheckoutController::class, 'stubPay'])->name('checkout.stub.pay');
 
-    // PayPal Smart Buttons endpoints
     Route::post('/checkout/duitku/{orderCode}', [\App\Http\Controllers\DuitkuController::class, 'pay'])->name('duitku.pay');
     Route::get('/checkout/duitku/selesai', [\App\Http\Controllers\DuitkuController::class, 'return'])->name('duitku.return');
     Route::get('/keranjang', [\App\Http\Controllers\CartController::class, 'index'])->name('cart.index');
@@ -153,8 +152,6 @@ Route::middleware('auth')->group(function () {
     Route::delete('/keranjang/{book:slug}', [\App\Http\Controllers\CartController::class, 'remove'])->name('cart.remove');
     Route::post('/checkout/mayar/{orderCode}', [\App\Http\Controllers\MayarController::class, 'pay'])->name('mayar.pay');
     Route::get('/checkout/mayar/selesai', [\App\Http\Controllers\MayarController::class, 'return'])->name('mayar.return');
-    Route::post('/api/paypal/create-order/{orderCode}', [\App\Http\Controllers\PaypalController::class, 'createOrder'])->name('paypal.create');
-    Route::post('/api/paypal/capture/{orderCode}', [\App\Http\Controllers\PaypalController::class, 'capture'])->name('paypal.capture');
     Route::get('/download/{orderCode}', [DownloadController::class, 'show'])->name('download.show');
     Route::get('/download/{orderCode}/epub', [DownloadController::class, 'epub'])->name('download.epub');
     Route::get('/read/{orderCode}', [DownloadController::class, 'readEpub'])->name('download.epub.read');

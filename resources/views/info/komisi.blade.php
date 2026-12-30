@@ -33,13 +33,11 @@
         <div class="not-prose my-4 rounded-lg border border-brand-200 bg-brand-50 px-5 py-4 text-sm text-brand-900">
             <strong>💡 Mata uang royalti & komisi: selalu Rupiah (IDR)</strong><br>
             Semua perhitungan, pencatatan saldo, dan payout ke rekening bank — baik untuk penulis maupun affiliate — menggunakan <strong>Rupiah</strong>.
-            Ini berlaku terlepas dari metode pembayaran yang digunakan pembeli (Midtrans/Rupiah <em>maupun</em> PayPal/USD).
-            Untuk transaksi PayPal, platform mengkonversi harga dari USD ke IDR menggunakan kurs saat pembayaran diterima,
-            lalu menghitung royalti dari nilai IDR tersebut.
+            Ini berlaku terlepas dari metode pembayaran yang digunakan pembeli.
         </div>
 
         <h2>Contoh perhitungan</h2>
-        <p>Buku kamu dijual seharga <strong>Rp 50.000</strong>, dibeli oleh seorang pembeli pakai QRIS (atau PayPal — hasilnya sama untuk penulis). Begini alur uangnya:</p>
+        <p>Buku kamu dijual seharga <strong>Rp 50.000</strong>, dibeli oleh seorang pembeli pakai QRIS. Begini alur uangnya:</p>
 
         <div class="not-prose my-4 overflow-hidden rounded-lg border border-slate-200">
             <table class="w-full text-sm">

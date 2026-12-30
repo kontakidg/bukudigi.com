@@ -10,7 +10,6 @@ use App\Models\Order;
 use App\Services\AffiliateService;
 use App\Services\DuitkuService;
 use App\Services\MidtransService;
-use App\Services\PaypalService;
 use App\Services\VoucherService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -96,36 +95,12 @@ class CheckoutController extends Controller
             ]);
         });
 
-        // Tentukan gateway aktif: paypal | midtrans | stub
+        // Midtrans hanya dipakai bila dipilih, untuk mode promo (stub), atau order gratis.
+        // Selain itu pembayaran lewat Duitku / Mayar di bawah.
         $gateway = config('services.payment_gateway', 'stub');
-        $paypalService = app(PaypalService::class);
-        $snap = null;
-        $paypal = null;
-
-        if ($netAmount === 0) {
-            // Gratis 100% (voucher penuh) — langsung stub/free flow, skip PayPal
-            $snap = $midtrans->createSnapToken($order);
-        } elseif ($gateway === 'paypal' && $paypalService->isActive()) {
-            $rateInfo = $paypalService->liveRate();
-            $usd      = round($netAmount / $rateInfo['rate'], 2);
-            $paypal = [
-                'mode'        => 'live',
-                'sdk_url'     => $paypalService->sdkScriptUrl(),
-                'amount_idr'  => $netAmount,
-                'amount_usd'  => $usd,
-                'rate'        => $rateInfo['rate'],
-                'rate_source' => $rateInfo['source'],
-                'rate_updated'=> $rateInfo['updated_at'],
-                'rate_age'    => $rateInfo['age_minutes'],
-                'create_url'  => route('paypal.create', $order->order_code),
-                'capture_url' => route('paypal.capture', $order->order_code),
-            ];
-        } elseif ($gateway === 'midtrans') {
-            $snap = $midtrans->createSnapToken($order);
-        } else {
-            // stub mode (promo gratis)
-            $snap = $midtrans->createSnapToken($order);
-        }
+        $snap = $netAmount === 0 || in_array($gateway, ['midtrans', 'stub'], true)
+            ? $midtrans->createSnapToken($order)
+            : null;
 
         // Duitku tampil berdampingan dengan gateway aktif selama kuncinya terpasang.
         $duitku = null;
@@ -147,7 +122,6 @@ class CheckoutController extends Controller
             'mayar' => $mayar,
             'order' => $order->fresh()->load('book.author', 'voucher'),
             'snap' => $snap,
-            'paypal' => $paypal,
             'duitku' => $duitku,
             'gateway' => $gateway,
             'voucherInfo' => $voucherInfo,

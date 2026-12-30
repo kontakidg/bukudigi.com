@@ -28,7 +28,7 @@
         <h2>4. Pihak Ketiga</h2>
         <p>Kami <strong>tidak menjual data kamu</strong>. Data dibagikan seperlunya kepada:</p>
         <ul>
-            <li><strong>Mayar</strong>, <strong>Duitku</strong>, dan <strong>PayPal</strong> untuk memproses pembayaran (nama, email, nomor telepon bila ada, kode order, nominal);</li>
+            <li><strong>Duitku</strong> dan <strong>Mayar</strong> untuk memproses pembayaran (nama, email, nomor telepon bila ada, kode order, nominal);</li>
             <li><strong>Resend</strong> untuk pengiriman email;</li>
             <li><strong>Google</strong> bila kamu login memakai akun Google;</li>
             <li>Penyedia hosting dan jaringan yang menjalankan situs ini;</li>

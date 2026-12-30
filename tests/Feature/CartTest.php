@@ -147,7 +147,7 @@ class CartTest extends TestCase
     {
         $this->duitkuOn(65000);
         $this->filledCart();
-        $this->get(route('cart.index'))->assertSee('Duitku')->assertDontSee('via Mayar');
+        $this->get(route('cart.index'))->assertSee('Duitku (QRIS', false)->assertDontSee('via Mayar');
 
         $this->post(route('cart.pay'), ['method' => 'SP'])->assertRedirect('https://passport.duitku.com/bayar/abc');
         $this->post(route('cart.pay'), ['method' => 'SP'])->assertRedirect('https://passport.duitku.com/bayar/abc');
@@ -167,6 +167,11 @@ class CartTest extends TestCase
         $this->assertStringContainsString('Buku satu', $html);
         $this->assertStringContainsString('Buku dua', $html);
         $this->assertStringContainsString('65.000', $html);
+
+        // Checkout satuan: tanpa PayPal, dan tidak jatuh ke pesan gagal.
+        $lain = $this->book('tiga', 25000);
+        $this->get(route('checkout.start', $lain->slug))
+            ->assertSee('Duitku')->assertDontSee('PayPal')->assertDontSee('Gagal generate');
     }
 
     public function test_duitku_keranjang_kurang_bayar_ditolak(): void
