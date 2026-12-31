@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\BookCoverStyle;
 use App\Models\BookProject;
 use App\Models\Setting;
 use App\Support\BookCatalog;
@@ -43,16 +44,34 @@ class BookArtService
         }
 
         $style = $this->history->coverStyle($p);
-        $concept = $this->writer->coverConcept($p, $style);
-        $this->remember($p, ['style' => $style, 'concept' => $concept['idea'], 'emphasis' => $concept['emphasis']]);
+        $saved = BookCoverStyle::fromChoice($p->design['cover_style'] ?? null);
+        $this->wear($p, $saved);
+        $medium = $saved->medium ?? BookCatalog::COVER_STYLES[$style]['medium'];
+        $concept = $this->writer->coverConcept($p, $style, $medium);
+        $this->remember($p, ['style' => $style, 'medium' => $medium, 'cover_font' => $saved->font ?? $p->design['font'],
+            'concept' => $concept['idea'], 'emphasis' => $concept['emphasis']]);
 
         $painted = $this->drawCover($p);
         // The picture itself is compared too: a new idea can still give a familiar cover
         if ($painted && $this->history->coverTwin($p)) {
             $painted = $this->drawCover($p, ' Make it look nothing like a common cover on this topic: an unexpected viewpoint, an off-centre composition and another time of day.');
         }
+        BookCoverStyle::keep($p);
 
         return $painted;
+    }
+
+    /** A saved look brings its colours to the whole book; any other choice gives the book's own back. */
+    private function wear(BookProject $p, ?BookCoverStyle $saved): void
+    {
+        $plan = $p->plan;
+        $own = $plan['own_palette'] ?? $plan['palette'];
+        unset($plan['own_palette']);
+        if ($saved) {
+            $plan['own_palette'] = $own;
+        }
+        $plan['palette'] = $saved->palette ?? $own;
+        $p->update(['plan' => $plan]);
     }
 
     private function drawCover(BookProject $p, string $extra = ''): bool
@@ -105,7 +124,7 @@ class BookArtService
     {
         return $this->covers->compose($p->images['style'], $this->withoutSideBars($art), $w, $h, $p->plan['palette'], [
             'title' => $p->displayTitle(), 'subtitle' => $p->subtitle(), 'author' => $p->authorName(), 'emphasis' => $p->images['emphasis'] ?? '',
-        ], BookCatalog::FONTS[$p->design['font']]);
+        ], BookCatalog::FONTS[$p->images['cover_font'] ?? $p->design['font']]);
     }
 
     /** The image service sometimes paints white bars down both sides; they are cut off. */
@@ -162,16 +181,9 @@ class BookArtService
 
     private function paint(BookProject $p, string $prompt, string $ratio, array $references = []): ?array
     {
-        $style = match ($p->design['illustration_style']) {
-            'watercolor' => 'soft watercolor on textured paper',
-            'storybook3d' => 'rounded, friendly 3D storybook render with soft light',
-            'flat' => 'clean flat vector illustration with few shapes',
-            'ink' => 'ink line drawing with muted washes',
-            'photo' => 'realistic editorial photograph, natural light',
-            'engraving' => 'fine vintage engraving with crosshatching',
-            // The pictures inside follow the cover, so the book is one piece
-            default => BookCatalog::COVER_STYLES[$p->images['style'] ?? '']['medium'] ?? $p->plan['visual_style'],
-        };
+        // The pictures inside follow the cover, so the book is one piece
+        $style = BookCatalog::ILLUSTRATION_MEDIA[$p->design['illustration_style']]
+            ?? $p->images['medium'] ?? BookCatalog::COVER_STYLES[$p->images['style'] ?? '']['medium'] ?? $p->plan['visual_style'];
         $c = $p->plan['palette'];
         $prompt .= " Style: {$style}. Colours built around {$c['primary']} and {$c['accent']}."
             .($p->isKids() ? ' Warm, gentle, safe for young children.' : '')

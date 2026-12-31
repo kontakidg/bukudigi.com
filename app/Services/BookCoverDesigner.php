@@ -263,6 +263,246 @@ class BookCoverDesigner
         $this->pill($this->t['author'], 0.935, $this->c['paper'], $this->c['primary']);
     }
 
+    /** Tall, narrow title over a drained picture: the look of bestselling thrillers. */
+    private function thriller(): void
+    {
+        $picture = $this->fit($this->art, $this->w, $this->h);
+        imagefilter($picture, IMG_FILTER_GRAYSCALE);
+        $this->put($picture, 0, 0);
+        $this->shade($this->im, $this->c['night'], 0, $this->h, 0.45, 0.45);
+        $this->shade($this->im, '#000000', 0, $this->y(0.70), 0.75, 0);
+        $this->shade($this->im, '#000000', $this->y(0.80), $this->h, 0, 0.85);
+
+        // Set wide on a layer of its own, then squeezed: every letter grows tall
+        $squeeze = 0.62;
+        $title = $this->measure(mb_strtoupper($this->t['title']), $this->display('lato-b'), 0.86 / $squeeze, 0.46, 0.30, 4, 1.16);
+        $layer = imagecreatetruecolor((int) ($this->w * 0.90 / $squeeze), $title['height'] + $this->y(0.02));
+        imagealphablending($layer, false);
+        imagefill($layer, 0, 0, imagecolorallocatealpha($layer, 0, 0, 0, 127));
+        imagealphablending($layer, true);
+        imagesavealpha($layer, true);
+        $page = $this->im;
+        $this->im = $layer;
+        $this->write($title, 0, 0, '#ffffff', 'left', $this->c['glow']);
+        $this->im = $page;
+        $top = $this->y(0.07);
+        imagecopyresampled($this->im, $layer, $this->x(0.07), $top, 0, 0, (int) (imagesx($layer) * $squeeze), imagesy($layer), imagesx($layer), imagesy($layer));
+
+        $y = $top + $title['height'] + $this->y(0.022);
+        imagefilledrectangle($this->im, $this->x(0.07), $y, $this->x(0.19), $y + $this->y(0.005), $this->color($this->im, $this->c['glow']));
+        $sub = $this->measure($this->t['subtitle'], $this->f['bold'], 0.62, 0.11, 0.034, 4);
+        $this->write($sub, 0.072, $y + $this->y(0.022), '#ffffff');
+        $this->tracked($this->t['author'], 0.072, 0.950, 0.028, $this->c['glow']);
+    }
+
+    /** Candy-coloured field, chunky title, cartoon scene below. */
+    private function romcom(): void
+    {
+        $back = self::mix($this->c['glow'], '#ffffff', 0.45);
+        $this->fill($back);
+        $sub = $this->measure($this->t['subtitle'], $this->f['italic'], 0.78, 0.075, 0.034, 3);
+        $title = $this->measure($this->t['title'], $this->display('dmserif'), 0.86, 0.31 - $sub['height'] / $this->h * 0.5, 0.170, 4, 1.18);
+        $y = $this->write($title, 0.5, $this->y(0.050), $this->c['primary'], 'center', $this->readable([$this->c['ember'], $this->c['accent']], $back, $this->c['primary']));
+        $y = $this->write($sub, 0.5, $y + $this->y(0.018), $this->c['night'], 'center');
+        $top = max($this->y(0.38), $y + $this->y(0.015));
+        $this->put($this->fit($this->art, $this->w, $this->h - $top), 0, $top);
+        $this->shade($this->im, $back, $top, $top + $this->y(0.09), 1, 0);
+        $this->pill($this->t['author'], 0.938, $this->c['primary'], '#ffffff');
+    }
+
+    /** Dark picture inside a double gold frame. */
+    private function gilded(): void
+    {
+        $gold = '#e3bd63';
+        $this->put($this->fit($this->art, $this->w, $this->h), 0, 0);
+        $this->shade($this->im, $this->c['night'], 0, $this->y(0.62), 0.97, 0);
+        $this->shade($this->im, $this->c['night'], $this->y(0.66), $this->h, 0, 0.95);
+        foreach ([[0.045, 0.030, 0.006], [0.068, 0.046, 0.002]] as [$x, $y, $thick]) {
+            $this->bar($x, $y, 1 - $x, $y + $thick * 0.67, $gold);
+            $this->bar($x, 1 - $y - $thick * 0.67, 1 - $x, 1 - $y, $gold);
+            $this->bar($x, $y, $x + $thick, 1 - $y, $gold);
+            $this->bar(1 - $x - $thick, $y, 1 - $x, 1 - $y, $gold);
+        }
+        foreach ([[0.068, 0.046], [0.932, 0.046], [0.068, 0.954], [0.932, 0.954]] as [$x, $y]) {
+            $this->diamond($x, $y, 0.030, $gold);
+        }
+        $sub = $this->measure($this->t['subtitle'], $this->f['italic'], 0.70, 0.08, 0.034, 3);
+        $title = $this->measure($this->t['title'], $this->display('cinzel'), 0.76, 0.27, 0.125, 4, 1.30);
+        $y = $this->write($title, 0.5, $this->y(0.085), $gold, 'center', '#fff1c4');
+        $y += $this->y(0.022);
+        $this->bar(0.36, $y / $this->h, 0.64, $y / $this->h + 0.002, $gold);
+        $this->diamond(0.5, $y / $this->h + 0.001, 0.014, $gold);
+        $this->write($sub, 0.5, $y + $this->y(0.018), '#ffffff', 'center');
+        $this->tracked($this->t['author'], 0.5, 0.920, 0.025, $gold, true);
+    }
+
+    /** One small object in a great deal of room; the page takes the picture's own background colour. */
+    private function minimal(): void
+    {
+        $side = $this->x(0.82);
+        $picture = $this->fit($this->art, $side, $side);
+        $sum = [0, 0, 0];
+        foreach ([[4, 4], [$side - 5, 4], [4, $side - 5], [$side - 5, $side - 5]] as [$x, $y]) {
+            $c = imagecolorsforindex($picture, imagecolorat($picture, $x, $y));
+            $sum = [$sum[0] + $c['red'], $sum[1] + $c['green'], $sum[2] + $c['blue']];
+        }
+        $back = sprintf('#%02x%02x%02x', ...array_map(fn ($v) => intdiv($v, 4), $sum));
+        $ink = self::contrast($this->c['night'], $back) >= self::contrast('#ffffff', $back) ? $this->c['night'] : '#ffffff';
+        $this->fill($back);
+
+        $sub = $this->measure($this->t['subtitle'], $this->f['bold'], 0.80, 0.075, 0.032, 3);
+        $title = $this->measure($this->t['title'], $this->display('lato-b'), 0.84, 0.25, 0.130, 4, 1.22);
+        $y = $this->write($title, 0.5, $this->y(0.075), $ink, 'center', $this->readable([$this->c['primary'], $this->c['ember'], $this->c['glow']], $back, $ink));
+        $y = $this->write($sub, 0.5, $y + $this->y(0.022), $ink, 'center');
+
+        $top = max($y + $this->y(0.015), $this->y(0.905) - $side);
+        $side = min($side, $this->y(0.905) - $top);
+        $picture = $this->fit($picture, $side, $side);
+        // Edges melt into the page, so no box shows around the object
+        $fade = (int) ($side * 0.16);
+        [$r, $g, $b] = self::rgb($back);
+        for ($i = 0; $i < $fade; $i++) {
+            $veil = imagecolorallocatealpha($picture, $r, $g, $b, (int) (127 * $i / $fade));
+            imagerectangle($picture, $i, $i, $side - 1 - $i, $side - 1 - $i, $veil);
+        }
+        $this->put($picture, intdiv($this->w - $side, 2), $top);
+        $this->tracked($this->t['author'], 0.5, 0.950, 0.023, $ink, true);
+    }
+
+    /** Huge title, every line struck with a highlighter. */
+    private function marker(): void
+    {
+        $back = $this->c['glow'];
+        $this->fill($back);
+        $ink = $this->c['night'];
+        $title = $this->measure(mb_strtoupper($this->t['title']), $this->display('lato-b'), 0.82, 0.46, 0.200, 5, 1.34);
+        $top = $this->y(0.060);
+        foreach ($title['lines'] as $i => $line) {
+            $base = (int) ($top + $title['size'] + $i * $title['step']);
+            [$x1, $x2] = [$this->x(0.055), $this->x(0.095) + $this->width($line, $title['font'], $title['size'])];
+            [$up, $down, $tilt] = [(int) ($title['size'] * 1.10), (int) ($title['size'] * 0.14), (int) ($title['size'] * 0.05) * ($i % 2 ? 1 : -1)];
+            imagefilledpolygon($this->im, [$x1, $base - $up + $tilt, $x2, $base - $up - $tilt, $x2, $base + $down - $tilt, $x1, $base + $down + $tilt],
+                $this->color($this->im, $i % 2 ? '#ffffff' : self::mix($this->c['primary'], '#ffffff', 0.72)));
+        }
+        $y = $this->write($title, 0.075, $top, $ink, 'left', $this->readable([$this->c['primary'], $this->c['ember']], '#ffffff', $ink));
+        $sub = $this->measure($this->t['subtitle'], $this->f['bold'], 0.84, 0.075, 0.034, 3);
+        $y = $this->write($sub, 0.075, $y + $this->y(0.028), $ink);
+        $from = max($this->y(0.56), $y + $this->y(0.030));
+        $this->put($this->fit($this->art, $this->x(0.85), $this->y(0.895) - $from), $this->x(0.075), $from);
+        $this->tracked($this->t['author'], 0.075, 0.950, 0.026, $ink);
+    }
+
+    /** Full picture with a solid band across the middle. */
+    private function band(): void
+    {
+        $this->put($this->fit($this->art, $this->w, $this->h), 0, 0);
+        $sub = $this->measure($this->t['subtitle'], $this->f['italic'], 0.78, 0.07, 0.033, 3);
+        $title = $this->measure($this->t['title'], $this->display('dmserif'), 0.84, 0.23, 0.140, 4, 1.20);
+        $inside = $title['height'] + $sub['height'] + $this->y(0.022);
+        [$top, $bottom] = [$this->y(0.50) - intdiv($inside, 2) - $this->y(0.045), $this->y(0.50) + intdiv($inside, 2) + $this->y(0.045)];
+        imagefilledrectangle($this->im, 0, $top, $this->w, $bottom, $this->color($this->im, $this->c['paper']));
+        foreach ([$top + $this->y(0.012), $bottom - $this->y(0.015)] as $line) {
+            imagefilledrectangle($this->im, $this->x(0.07), $line, $this->x(0.93), $line + $this->y(0.003), $this->color($this->im, $this->c['ember']));
+        }
+        $y = $this->write($title, 0.5, $top + $this->y(0.045), $this->c['primary'], 'center', $this->c['ember']);
+        $this->write($sub, 0.5, $y + $this->y(0.022), $this->c['night'], 'center');
+        $this->shade($this->im, $this->c['night'], $this->y(0.82), $this->h, 0, 0.92);
+        $this->tracked($this->t['author'], 0.5, 0.950, 0.028, '#ffffff', true);
+    }
+
+    /** A face close up, the title huge across the bottom. */
+    private function portrait(): void
+    {
+        $this->put($this->fit($this->art, $this->w, $this->h), 0, 0);
+        $sub = $this->measure($this->t['subtitle'], $this->f['italic'], 0.80, 0.075, 0.034, 3);
+        $title = $this->measure($this->t['title'], $this->display('dmserif'), 0.90, 0.32, 0.200, 4, 1.10);
+        $y = $this->y(0.940) - $sub['height'] - $title['height'] - $this->y(0.022);
+        $this->shade($this->im, $this->c['night'], (int) max(0, $y - $this->y(0.18)), $y + $this->y(0.05), 0, 0.82);
+        $this->shade($this->im, $this->c['night'], $y + $this->y(0.05), $this->h, 0.82, 0.97);
+        $this->shade($this->im, $this->c['night'], 0, $this->y(0.14), 0.80, 0);
+        $y = $this->write($title, 0.5, $y, '#ffffff', 'center', $this->c['glow']);
+        $this->write($sub, 0.5, $y + $this->y(0.022), self::mix($this->c['glow'], '#ffffff', 0.45), 'center');
+        $this->tracked($this->t['author'], 0.5, 0.060, 0.028, '#ffffff', true);
+    }
+
+    /** Cheerful scene, the title on a hanging signboard. */
+    private function cozy(): void
+    {
+        $this->put($this->fit($this->art, $this->w, $this->h), 0, 0);
+        $board = $this->c['primary'];
+        $yellow = '#ffdf6b';
+        $sub = $this->measure($this->t['subtitle'], $this->f['bold'], 0.70, 0.07, 0.031, 3);
+        $title = $this->measure(mb_strtoupper($this->t['title']), $this->display('dmserif'), 0.74, 0.24, 0.125, 4, 1.22);
+        $gap = $sub['lines'] ? $this->y(0.018) : 0;
+        [$top, $pad] = [$this->y(0.065), $this->y(0.030)];
+        $bottom = $top + $title['height'] + $sub['height'] + $gap + 2 * $pad;
+        foreach ([0.22, 0.78] as $x) {
+            imagefilledrectangle($this->im, $this->x($x), 0, $this->x($x + 0.008), $top, $this->color($this->im, $this->c['night']));
+        }
+        $this->rounded($this->im, $this->x(0.065), $top, $this->x(0.935), $bottom, $this->x(0.05), $this->color($this->im, $yellow));
+        $this->rounded($this->im, $this->x(0.078), $top + $this->x(0.013), $this->x(0.922), $bottom - $this->x(0.013), $this->x(0.04), $this->color($this->im, $board));
+        $y = $this->write($title, 0.5, $top + $pad, $yellow, 'center', '#ffffff');
+        $this->write($sub, 0.5, $y + $gap, '#ffffff', 'center');
+        $this->pill($this->t['author'], 0.930, $yellow, $this->c['night']);
+    }
+
+    /** One big character, the title arching over its head. */
+    private function hero(): void
+    {
+        $this->put($this->fit($this->art, $this->w, $this->h), 0, 0);
+        $this->shade($this->im, $this->c['night'], 0, $this->y(0.45), 0.55, 0);
+        $font = str_contains($this->f['heading'], 'sniglet') ? $this->f['heading'] : BookCatalog::fontFile('chewy');
+        $m = $this->measure($this->t['title'], $font, 0.82, 0.28, 0.170, 3, 1.20);
+        $y = $this->y(0.055);
+        $letters = [];
+        foreach ($m['lines'] as $k => $line) {
+            $width = $this->width($line, $font, $m['size']);
+            foreach (mb_str_split($line) as $i => $ch) {
+                if ($ch === ' ') {
+                    continue;
+                }
+                $before = $this->width(mb_substr($line, 0, $i).'|', $font, $m['size']) - $this->width('|', $font, $m['size']);
+                // -1 at the left end of the line, 1 at the right: the ends hang lower and lean out
+                $side = $width ? 2 * ($before + $this->width($ch, $font, $m['size']) / 2) / $width - 1 : 0;
+                $letters[] = [$ch, (int) ($this->w / 2 - $width / 2 + $before), (int) ($y + $m['size'] + $k * $m['step'] + $side * $side * $m['size'] * 0.32), -$side * 9];
+            }
+        }
+        foreach ([[$this->c['night'], 0.11], ['#ffffff', 0]] as [$color, $edge]) {
+            foreach ($letters as [$ch, $x, $base, $angle]) {
+                for ($a = 0; $a < ($edge ? 20 : 1); $a++) {
+                    $r = $m['size'] * $edge;
+                    imagettftext($this->im, $m['size'], $angle, (int) ($x + cos($a * M_PI / 10) * $r), (int) ($base + sin($a * M_PI / 10) * $r), $this->color($this->im, $color), $font, $ch);
+                }
+            }
+        }
+        // A long subtitle wraps inside its own label instead of shrinking to one thin line
+        $sub = $this->measure($this->t['subtitle'], $this->f['bold'], 0.74, 0.09, 0.036, 3, 1.3);
+        if ($sub['lines']) {
+            $top = $y + $m['height'] + $this->y(0.055);
+            $half = (int) (max(array_map(fn ($l) => $this->width($l, $sub['font'], $sub['size']), $sub['lines'])) / 2) + $this->x(0.035);
+            $this->rounded($this->im, $this->x(0.5) - $half, $top, $this->x(0.5) + $half, $top + $sub['height'] + $this->y(0.022), $this->x(0.035), $this->color($this->im, $this->c['glow']));
+            $this->write($sub, 0.5, $top + $this->y(0.011), $this->c['night'], 'center');
+        }
+        $this->pill($this->t['author'], 0.935, $this->c['paper'], $this->c['primary']);
+    }
+
+    /** Solid blocks of colour: title above, picture and a single mark below. */
+    private function blocks(): void
+    {
+        $this->fill($this->c['primary']);
+        $sub = $this->measure($this->t['subtitle'], $this->f['bold'], 0.84, 0.075, 0.032, 3);
+        $title = $this->measure($this->t['title'], $this->display('lato-b'), 0.86, 0.34 - $sub['height'] / $this->h * 0.5, 0.165, 4, 1.20);
+        $y = $this->write($title, 0.07, $this->y(0.065), '#ffffff', 'left', $this->c['glow']);
+        $y = $this->write($sub, 0.072, $y + $this->y(0.022), '#ffffff');
+        $top = max($this->y(0.47), $y + $this->y(0.035));
+        $this->put($this->fit($this->art, $this->x(0.68), $this->y(0.90) - $top), 0, $top);
+        imagefilledrectangle($this->im, $this->x(0.68), $top, $this->w, $this->y(0.90), $this->color($this->im, $this->c['accent']));
+        $middle = intdiv($top + $this->y(0.90), 2);
+        imagefilledellipse($this->im, $this->x(0.84), $middle, $this->x(0.20), $this->x(0.20), $this->color($this->im, $this->c['paper']));
+        imagefilledrectangle($this->im, 0, $this->y(0.90), $this->w, $this->h, $this->color($this->im, $this->c['paper']));
+        $this->tracked($this->t['author'], 0.07, 0.962, 0.026, $this->c['primary']);
+    }
+
     // ── Type ────────────────────────────────────────────────────────────
 
     /** The style's own title face; without one, the face of the chapter headings. */

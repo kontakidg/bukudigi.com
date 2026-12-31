@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\BookCoverStyle;
 use App\Filament\Resources\BookResource;
 use App\Models\BookProject;
 use App\Services\BookGeneratorService;
@@ -154,7 +155,7 @@ class BookProjectView extends Page
                         ->options(fn () => $this->pictures($this->project()))
                         ->visible(fn (Forms\Get $get) => $get('what') === 'some'),
                     Forms\Components\Radio::make('style')->label('Gaya sampul')->required()->default('auto')->columns(2)
-                        ->options(['auto' => 'Kejutkan saya dengan gaya lain'] + BookCatalog::options(BookCatalog::COVER_STYLES))
+                        ->options(fn () => ['auto' => 'Kejutkan saya dengan gaya lain'] + BookCoverStyle::options() + BookCatalog::options(BookCatalog::COVER_STYLES))
                         ->descriptions(array_map(fn ($s) => $s['hint'], BookCatalog::COVER_STYLES))
                         ->visible(fn (Forms\Get $get) => in_array($get('what'), ['cover', 'all'], true)),
                 ])

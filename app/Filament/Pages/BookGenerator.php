@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Jobs\SuggestBookTopicsJob;
 use App\Models\Author;
+use App\Models\BookCoverStyle;
 use App\Models\BookIdea;
 use App\Models\BookProject;
 use App\Models\PenName;
@@ -15,6 +16,7 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -123,6 +125,7 @@ class BookGenerator extends Page
             'missing' => array_filter(['anthropic' => ! ApiKeys::get('anthropic'), 'kie' => ! ApiKeys::get('kie')]),
             'ideaTypes' => BookIdea::selectRaw('content_type, count(*) as n')->groupBy('content_type')->pluck('n', 'content_type'),
             'library' => $this->libraryOpen ? $this->libraryIdeas() : collect(),
+            'savedCovers' => BookCoverStyle::latest('id')->get(),
             'projects' => BookProject::with('chapters')->latest('id')->limit(12)->get(),
         ];
     }
@@ -163,6 +166,17 @@ class BookGenerator extends Page
         $this->pen_name_id = (string) $pen->id;
         $this->new_pen_name = '';
         Notification::make()->title("Nama sampul \"{$pen->name}\" tersimpan")->success()->send();
+    }
+
+    public function deleteCoverStyle(int $id): void
+    {
+        if ($style = BookCoverStyle::find($id)) {
+            Storage::disk('public')->delete($style->preview());
+            if ($this->cover_style === $style->key()) {
+                $this->cover_style = 'auto';
+            }
+            $style->delete();
+        }
     }
 
     // ── Topic ideas ─────────────────────────────────────────────────────
@@ -292,7 +306,7 @@ class BookGenerator extends Page
             'text_size' => Rule::in(array_keys(BookCatalog::TEXT_SIZES)),
             'illustrations' => Rule::in(array_keys(BookCatalog::ILLUSTRATIONS)),
             'illustration_style' => Rule::in(array_keys(BookCatalog::ILLUSTRATION_STYLES)),
-            'cover_style' => Rule::in(['auto', ...array_keys(BookCatalog::COVER_STYLES)]),
+            'cover_style' => Rule::in(['auto', ...array_keys(BookCatalog::COVER_STYLES), ...array_keys(BookCoverStyle::options())]),
             'price' => 'required|integer|min:15000|max:500000',
             'publish_mode' => 'in:draft,publish,schedule',
             'publish_at' => ['nullable', 'date', Rule::requiredIf($this->publish_mode === 'schedule')],

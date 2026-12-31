@@ -134,6 +134,16 @@ class BookCatalog
         'engraving' => 'Ukiran klasik',
     ];
 
+    /** What the image service is told for each technique; "auto" follows the cover. */
+    public const ILLUSTRATION_MEDIA = [
+        'watercolor' => 'soft watercolor on textured paper',
+        'storybook3d' => 'rounded, friendly 3D storybook render with soft light',
+        'flat' => 'clean flat vector illustration with few shapes',
+        'ink' => 'ink line drawing with muted washes',
+        'photo' => 'realistic editorial photograph, natural light',
+        'engraving' => 'fine vintage engraving with crosshatching',
+    ];
+
     /**
      * Ways to design a front cover. medium and compose go to the image service, the
      * layout itself is drawn by BookCoverDesigner. for: the kinds of book "auto" uses it on.
@@ -172,6 +182,37 @@ class BookCatalog
         'playful' => ['label' => 'Huruf melompat', 'hint' => 'Huruf ceria untuk anak', 'for' => ['kids'], 'ratio' => '4:5',
             'medium' => 'joyful picture-book illustration, chunky shapes, expressive characters, sunny colours',
             'compose' => 'the hero big and full of action in the lower 60 percent; simple sky or plain colour in the upper 40 percent.'],
+        // Modelled on what sells in shops such as Amazon: each follows the habits of a bestselling genre
+        'thriller' => ['label' => 'Siluet tegang', 'hint' => 'Judul tinggi ala thriller laris', 'for' => ['fiction'], 'ratio' => '2:3',
+            'medium' => 'moody near-monochrome photographic image, heavy fog, hard rim light',
+            'compose' => 'one lone silhouette, doorway or lit window, small and low in the frame; the upper half dark, empty and uneasy.'],
+        'romcom' => ['label' => 'Romcom ilustrasi', 'hint' => 'Warna cerah, tokoh kartun', 'for' => ['fiction'], 'ratio' => '4:5',
+            'medium' => 'charming flat cartoon illustration, clean outlines, candy colours, expressive invented characters',
+            'compose' => 'two characters full of chemistry, or one telling object, in the lower two thirds on a plain flat background.'],
+        'gilded' => ['label' => 'Fantasi emas', 'hint' => 'Bingkai emas di latar gelap', 'for' => ['fiction'], 'ratio' => '2:3',
+            'medium' => 'dark fantasy painting with rich jewel tones and glints of gold light',
+            'compose' => 'one iconic object or creature in the exact centre, ornaments of the story around it; dark quiet top and bottom.'],
+        'minimal' => ['label' => 'Minimal satu objek', 'hint' => 'Satu benda, ruang sangat lega', 'for' => ['nonfiction', 'fiction'], 'ratio' => '1:1',
+            'medium' => 'crisp studio still life with one soft shadow',
+            'compose' => 'one small symbolic object centred on a completely flat, seamless, single-colour background that reaches every edge.'],
+        'marker' => ['label' => 'Stabilo berani', 'hint' => 'Judul disorot, gaya self-help', 'for' => ['nonfiction'], 'ratio' => '4:3',
+            'medium' => 'punchy flat illustration with thick shapes and very bright colours',
+            'compose' => 'one simple, witty object in the centre with a plain background.'],
+        'band' => ['label' => 'Pita tengah', 'hint' => 'Judul di pita, gambar penuh', 'for' => ['nonfiction', 'fiction'], 'ratio' => '2:3',
+            'medium' => 'richly textured editorial photograph with strong colour',
+            'compose' => 'interest in the top third and the bottom third; the middle band calm, it will be covered.'],
+        'portrait' => ['label' => 'Potret dekat', 'hint' => 'Wajah tokoh, judul besar', 'for' => ['fiction', 'nonfiction'], 'ratio' => '2:3',
+            'medium' => 'expressive painterly portrait with visible brushstrokes and atmospheric light',
+            'compose' => 'a close view of one invented person, or the face of the subject, filling the upper two thirds; the bottom third soft and dark.'],
+        'cozy' => ['label' => 'Misteri santai', 'hint' => 'Papan judul di suasana ceria', 'for' => ['fiction'], 'ratio' => '2:3',
+            'medium' => 'bright, detailed cosy illustration with warm light and a hint of mischief',
+            'compose' => 'an inviting street, shop or room with one curious clue and perhaps an animal; plain sky or wall in the top quarter.'],
+        'hero' => ['label' => 'Tokoh raksasa', 'hint' => 'Judul melengkung untuk anak', 'for' => ['kids'], 'ratio' => '4:5',
+            'medium' => 'warm hand-painted picture-book art with soft texture',
+            'compose' => 'one huge lovable character in the centre, looking at the reader; simple background, the top third quiet.'],
+        'blocks' => ['label' => 'Blok warna', 'hint' => 'Kotak tegas buku bisnis', 'for' => ['nonfiction'], 'ratio' => '1:1',
+            'medium' => 'graphic modernist illustration with geometric shapes and grain',
+            'compose' => 'one bold symbol in the centre, large and simple.'],
     ];
 
     /** @return string[] cover styles that suit a kind of book */

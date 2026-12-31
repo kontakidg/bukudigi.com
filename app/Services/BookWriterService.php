@@ -228,7 +228,7 @@ class BookWriterService
      *
      * @return array{idea:string,emphasis:string}
      */
-    public function coverConcept(BookProject $p, string $style): array
+    public function coverConcept(BookProject $p, string $style, string $medium): array
     {
         $s = BookCatalog::COVER_STYLES[$style];
         $plan = $p->plan;
@@ -238,7 +238,7 @@ class BookWriterService
                 'system' => 'You are an award-winning book cover designer. Your covers stop people who scroll: one surprising, meaningful idea, never a stock-photo cliché.',
                 'content' => "Title: {$p->fullTitle()}\nKind: {$p->type()['label']}\nPremise: {$plan['premise']}\nAudience: {$plan['audience']}\nTone: {$plan['tone']}\nSetting: {$plan['setting']}\n"
                     .($plan['characters'] ? 'Characters: '.implode('; ', array_map(fn ($c) => "{$c['name']}: {$c['details']}", $plan['characters']))."\n" : '')
-                    ."Style: {$s['label']}. {$s['medium']}. Composition: {$s['compose']}\n\n"
+                    ."Style: {$s['label']}. {$medium}. Composition: {$s['compose']}\n\n"
                     ."These covers exist already. Use another main subject, metaphor and scene than any of them:\n- ".implode("\n- ", $this->history->coverIdeas($p))
                     ."\n\nThink of five very different ideas: a visual metaphor, an impossible scale, an ordinary object doing something extraordinary, a scene caught at its most telling moment, two images fused into one. Drop the obvious ones and keep the most original that still tells a buyer at a glance what the book is about"
                     .($p->isKids() ? ' and delights a child' : '').".\n"

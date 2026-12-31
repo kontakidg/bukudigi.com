@@ -14,6 +14,7 @@ use App\Jobs\RunBookStepJob;
 use App\Jobs\SuggestBookTopicsJob;
 use App\Models\Author;
 use App\Models\Book;
+use App\Models\BookCoverStyle;
 use App\Models\BookIdea;
 use App\Models\BookProject;
 use App\Models\Setting;
@@ -454,6 +455,43 @@ class BookGeneratorTest extends TestCase
                 ['title' => 'Überraschend langes Kompositionswort', 'subtitle' => '', 'author' => 'A', 'emphasis' => ''], BookCatalog::FONTS['classic']);
             $this->assertSame([300, 450], [imagesx($im), imagesy($im)], $key);
         }
+    }
+
+    public function test_a_surprise_cover_is_saved_as_a_style_that_can_be_worn_again(): void
+    {
+        Storage::fake('public');
+        $own = ['primary' => '#112233', 'accent' => '#445566', 'paper' => '#ffffff'];
+        $p = BookProject::create(['author_id' => $this->seller->id, 'main_category' => 'nonfiction', 'content_type' => 'how_to', 'topic' => 'T',
+            'design' => BookCatalog::defaultDesign('how_to'), 'plan' => ['title' => 'Kept Look', 'palette' => $own], 'images' => ['style' => 'blocks', 'cover' => 'kie']]);
+        File::ensureDirectoryExists($p->path());
+        File::put($p->path('thumb.jpg'), $this->picture(3));
+
+        $style = BookCoverStyle::keep($p);
+        $this->assertSame(['blocks', $own], [$style->layout, $style->palette]);
+        Storage::disk('public')->assertExists($style->preview());
+        $this->assertSame('blocks', app(BookHistoryService::class)->coverStyle(tap($p)->update(['design' => ['cover_style' => $style->key()] + $p->design])));
+        $this->assertNull(BookCoverStyle::keep($p), 'A chosen look is not saved again');
+
+        // Another book wearing it takes its colours; a redraw with another style gives its own back
+        $this->mock(BookWriterService::class)->shouldReceive('coverConcept')->andReturn(['idea' => 'A kite', 'emphasis' => '']);
+        $this->mock(KieImageService::class)->shouldReceive('generate')->andReturn(null);
+        $mine = ['primary' => '#aa0000', 'accent' => '#00aa00', 'paper' => '#eeeeee'];
+        $other = BookProject::create(['author_id' => $this->seller->id, 'main_category' => 'nonfiction', 'content_type' => 'how_to', 'topic' => 'T',
+            'design' => ['cover_style' => $style->key()] + BookCatalog::defaultDesign('how_to'), 'plan' => ['title' => 'Borrowed', 'subtitle' => '', 'palette' => $mine, 'cover_prompt' => 'x']]);
+        File::ensureDirectoryExists($other->path());
+        app(BookArtService::class)->makeCover($other);
+        $this->assertSame([$own, $mine, 'blocks'], [$other->plan['palette'], $other->plan['own_palette'], $other->images['style']]);
+        $other->update(['design' => ['cover_style' => 'night'] + $other->design, 'images' => []]);
+        app(BookArtService::class)->makeCover($other);
+        $this->assertSame($mine, $other->plan['palette']);
+        File::deleteDirectory($other->path());
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        Livewire::test(BookGenerator::class)->call('chooseMain', 'nonfiction')->call('chooseType', 'how_to')
+            ->assertSee('Tersimpan ·')->set('cover_style', $style->key())->call('deleteCoverStyle', $style->id)
+            ->assertSet('cover_style', 'auto')->assertDontSee('Tersimpan ·');
+        Storage::disk('public')->assertMissing($style->preview());
+        File::deleteDirectory($p->path());
     }
 
     public function test_titles_count_as_the_same_when_they_nearly_are(): void

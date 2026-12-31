@@ -234,6 +234,15 @@
                     <input type="radio" name="cover_style" value="auto" wire:model.live="cover_style">
                     <span class="bg-any" aria-hidden="true">✨</span><b>Kejutkan saya</b><span class="bg-help" style="margin:0">Gaya berbeda tiap buku</span>
                 </label>
+                @foreach($savedCovers as $saved)
+                    <div wire:key="cover-{{ $saved->key() }}" style="display:flex;flex-direction:column;gap:.3rem">
+                        <label @class(['bg-pick bg-cov', 'on' => $cover_style === $saved->key()]) style="flex:1">
+                            <input type="radio" name="cover_style" value="{{ $saved->key() }}" wire:model.live="cover_style">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($saved->preview()) }}" alt="" loading="lazy" width="240" height="360"><b>★ {{ $saved->name }}</b><span class="bg-help" style="margin:0">Tersimpan · {{ BookCatalog::COVER_STYLES[$saved->layout]['label'] ?? $saved->layout }}</span>
+                        </label>
+                        <button type="button" class="bg-btn" wire:click="deleteCoverStyle({{ $saved->id }})" wire:confirm="Hapus gaya sampul tersimpan ini?" aria-label="Hapus gaya: {{ $saved->name }}">🗑️ Hapus</button>
+                    </div>
+                @endforeach
                 @foreach(BookCatalog::COVER_STYLES as $k => $s)
                     <label @class(['bg-pick bg-cov', 'on' => $cover_style === $k]) wire:key="cover-{{ $k }}">
                         <input type="radio" name="cover_style" value="{{ $k }}" wire:model.live="cover_style">
@@ -243,6 +252,7 @@
             </div>
             @error('cover_style')<p class="bg-err">{{ $message }}</p>@enderror
             <p class="bg-help">Contoh ini menunjukkan tata letak. AI membuat gambar dan warna baru untuk tiap buku.</p>
+            <p class="bg-help">★ Setiap sampul hasil “Kejutkan saya” disimpan di sini. Memilihnya memakai tata letak, warna, font, dan teknik gambar yang sama, dengan gambar baru.</p>
             <p class="bg-help">Sampul, awal bab, grafik, dan sampul belakang memakai warna dan font yang sama. Hasilnya PDF seukuran ini dan EPUB yang menyesuaikan layar.</p>
         @else
             <p class="bg-help">Pilih jenis konten dulu. Font dan ukuran halaman yang cocok muncul di sini.</p>

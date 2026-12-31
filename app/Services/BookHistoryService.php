@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Book;
+use App\Models\BookCoverStyle;
 use App\Models\BookProject;
 use App\Models\BookProjectChapter;
 use App\Support\BookCatalog;
@@ -176,6 +177,9 @@ class BookHistoryService
         $chosen = $p->design['cover_style'] ?? 'auto';
         if (isset(BookCatalog::COVER_STYLES[$chosen])) {
             return $chosen;
+        }
+        if ($saved = BookCoverStyle::fromChoice($chosen)) {
+            return $saved->layout;
         }
         $used = $this->others($p)->latest('id')->pluck('images')->map(fn ($i) => $i['style'] ?? null)->filter()->values();
         if ($last = $p->images['style'] ?? null) {
