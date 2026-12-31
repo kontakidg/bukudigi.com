@@ -220,8 +220,8 @@ class BookQualityService
         $bad = [];
         foreach ($m as $i => [, $x1, $y1, $x2, $y2]) {
             $page = $i + 1;
-            // Cover, endpaper and back cover run to the edge on purpose; blank pages have no ink
-            if ($page <= 2 || $page === $pages || (float) $x2 <= 0) {
+            // Cover, the picture book's name page and back cover run to the edge on purpose; blank pages have no ink
+            if ($page <= ($p->isKids() ? 2 : 1) || $page === $pages || (float) $x2 <= 0) {
                 continue;
             }
             if ($x1 < $side || $x2 > $w - $side || $y1 < 17.5 || $y2 > $h - 17.5) {

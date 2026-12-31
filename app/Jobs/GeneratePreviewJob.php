@@ -22,6 +22,9 @@ class GeneratePreviewJob implements ShouldQueue
     public int $tries = 2;
     public int $timeout = 180;
 
+    /** Free pages shown on the book page. */
+    public const PAGES = 8;
+
     public function __construct(public int $bookId)
     {
     }
@@ -44,7 +47,7 @@ class GeneratePreviewJob implements ShouldQueue
 
         $updates = [];
 
-        // === 1. Preview PDF (5 halaman + watermark PREVIEW) — disimpan di disk public ===
+        // === 1. Preview PDF (halaman awal + watermark PREVIEW) — disimpan di disk public ===
         $previewRel = "book-previews/{$book->slug}/preview.pdf";
         $previewAbs = Storage::disk('public')->path($previewRel);
 
@@ -52,7 +55,7 @@ class GeneratePreviewJob implements ShouldQueue
         @mkdir(dirname($previewAbs), 0775, true);
 
         try {
-            $previewService->generate($masterAbs, $previewAbs, $book->title, 5);
+            $previewService->generate($masterAbs, $previewAbs, $book->title, self::PAGES);
             $updates['preview_pdf_path'] = $previewRel;
         } catch (Throwable $e) {
             Log::error('[GeneratePreviewJob] PDF preview failed', [
@@ -66,7 +69,7 @@ class GeneratePreviewJob implements ShouldQueue
             $pngDirAbs = Storage::disk('public')->path("book-previews/{$book->slug}");
 
             try {
-                $files = $imageService->render($previewAbs, $pngDirAbs, 'page', 5, 120);
+                $files = $imageService->render($previewAbs, $pngDirAbs, 'page', self::PAGES, 120);
                 $relPaths = array_map(
                     fn ($abs) => "book-previews/{$book->slug}/" . basename($abs),
                     $files

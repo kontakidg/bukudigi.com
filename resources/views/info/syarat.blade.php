@@ -55,7 +55,7 @@
         <h2 id="5-pembeli">5. Hak &amp; Kewajiban Pembeli</h2>
         <h3>5.1 Hak Pembeli</h3>
         <ul>
-            <li>Akses preview gratis 5 halaman pertama setiap buku sebelum membeli.</li>
+            <li>Akses preview gratis 8 halaman pertama setiap buku sebelum membeli.</li>
             <li>Setelah membayar, mendapat link download PDF ber-watermark personal yang berlaku 30 hari, maks 5x re-download.</li>
             <li>Membaca, menyimpan, dan mencetak PDF yang telah dibeli <em>untuk konsumsi pribadi</em>.</li>
             <li>Mengajukan refund dalam 7 hari untuk alasan teknis (file rusak / tidak bisa dibuka).</li>
@@ -106,7 +106,7 @@
             (kecuali kepada penyedia infrastruktur kami seperti CDN, storage), <strong>terbatas pada kegunaan operasional Platform</strong>, yaitu untuk:
         </p>
         <ul>
-            <li>Menyimpan, mereproduksi, dan menampilkan metadata Karya (judul, cover, deskripsi, preview 5 halaman) di Platform dan kanal marketing kami;</li>
+            <li>Menyimpan, mereproduksi, dan menampilkan metadata Karya (judul, cover, deskripsi, preview 8 halaman) di Platform dan kanal marketing kami;</li>
             <li>Memproses pembayaran dan menghasilkan PDF ber-watermark untuk Pembeli sah;</li>
             <li>Mengarsipkan Karya untuk keperluan backup dan audit;</li>
             <li>Menampilkan Karya dalam hasil pencarian dan rekomendasi.</li>
@@ -197,7 +197,7 @@
         </ul>
         <p>
             <strong>Bukan alasan valid untuk refund</strong>: tidak suka isi, sudah baca lalu menyesal, gagal paham,
-            harga dianggap mahal, atau alasan subjektif lainnya. Pembeli dianjurkan pakai fitur preview 5 halaman gratis
+            harga dianggap mahal, atau alasan subjektif lainnya. Pembeli dianjurkan pakai fitur preview 8 halaman gratis
             sebelum membeli.
         </p>
         <p>

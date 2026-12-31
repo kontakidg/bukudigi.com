@@ -30,7 +30,7 @@ class PinterestFeedController extends Controller
                 'description' => implode(' ', array_filter([
                     "Ebook {$book->title} oleh {$book->displayAuthor()}.",
                     $book->category ? "Kategori {$book->category->name}." : null,
-                    "{$book->formattedPrice()}, baca 5 halaman pertama gratis.",
+                    "{$book->formattedPrice()}, baca 8 halaman pertama gratis.",
                     $this->plain($book->description),
                 ])),
                 'image' => $pin->book($book),

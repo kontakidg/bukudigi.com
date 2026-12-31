@@ -22,7 +22,7 @@ class PinterestPinImage
 
         return $this->cached($path, fn () => $this->card->generate(
             $this->card->coverData($book->cover_path), 'EBOOK', $book->title,
-            'oleh '.$book->displayAuthor(), 'Baca 5 Halaman Gratis', $path, true
+            'oleh '.$book->displayAuthor(), 'Baca 8 Halaman Gratis', $path, true
         ));
     }
 

@@ -20,7 +20,7 @@
             ['Bisa baca offline?', 'Bisa. Download sekali, file disimpan di device kamu (HP, laptop, tablet), bisa dibuka kapan saja tanpa internet.'],
             ['Berapa kali bisa download file yang sama?', 'Maks 10× dalam 30 hari sejak pembelian. Setelah expired, hubungi support kalau perlu reset.'],
             ['Bisa print? Bisa pinjamkan ke teman?', 'Print untuk konsumsi pribadi: BOLEH. Pinjamkan ke orang lain: tidak diperkenankan — watermark identitas kamu ada di file, kalau dibagikan masih bisa terlacak.'],
-            ['Bisa minta refund kalau nggak suka isi bukunya?', 'Sayang, tidak. Refund hanya untuk alasan teknis (file rusak, halaman kosong, double charge). Pakai preview gratis 5 halaman sebelum beli untuk pastikan cocok.'],
+            ['Bisa minta refund kalau nggak suka isi bukunya?', 'Sayang, tidak. Refund hanya untuk alasan teknis (file rusak, halaman kosong, double charge). Pakai preview gratis 8 halaman sebelum beli untuk pastikan cocok.'],
             ['Kapan refund cair?', '3-14 hari kerja setelah disetujui. Dikembalikan via metode pembayaran asal.'],
             ['Saya lupa password, gimana?', 'Klik "Lupa Password?" di halaman login → masukkan email → cek inbox untuk link reset.'],
             ['Bisa hapus akun pembeli saya?', 'Bisa, di Profile → Hapus Akun. Data dihapus permanen dalam 30 hari, kecuali catatan transaksi yang wajib disimpan untuk audit pajak.'],

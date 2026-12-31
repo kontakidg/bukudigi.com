@@ -54,10 +54,11 @@ php artisan view:cache
 echo "→ storage:link (idempotent)"
 php artisan storage:link 2>/dev/null || true
 
-echo "→ restart queue worker (Supervisor)"
-if command -v supervisorctl >/dev/null 2>&1; then
-    sudo supervisorctl restart bukudigi-queue:* 2>/dev/null || \
-        echo "  (Supervisor not configured yet — skip)"
-fi
+# Back online before the worker is touched: a long job must not keep the site in maintenance.
+php artisan up
+
+# The worker finishes its current job, exits, and Supervisor starts it again with the new code.
+echo "→ restart queue worker"
+php artisan queue:restart
 
 echo "✓ deploy done"

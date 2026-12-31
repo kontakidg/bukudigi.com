@@ -51,7 +51,7 @@ class InstagramService
 
         $caption = app(FacebookPageService::class)->bookCaption(
             $book,
-            "📚 Buku baru di bukudigi.com\nBaca 5 halaman pertama gratis, tanpa daftar.\n👉 Link ada di bio.",
+            "📚 Buku baru di bukudigi.com\nBaca 8 halaman pertama gratis, tanpa daftar.\n👉 Link ada di bio.",
             // Instagram membatasi jumlah hashtag per post
             '#ebook #bukudigital #bukudigi #bacaonline #ebookindonesia',
         );
@@ -157,7 +157,7 @@ class InstagramService
         $book->loadMissing('author', 'penName');
         $path = app(InstagramCardGenerator::class)->generate(
             app(InstagramCardGenerator::class)->coverData($book->cover_path), 'BUKU BARU', $book->title,
-            'oleh '.$book->displayAuthor(), 'Baca 5 Halaman Gratis', 'social/buku-'.$book->slug.'.jpg'
+            'oleh '.$book->displayAuthor(), 'Baca 8 Halaman Gratis', 'social/buku-'.$book->slug.'.jpg'
         );
 
         return $path ? Storage::disk('public')->url($path) : null;

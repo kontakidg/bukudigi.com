@@ -155,7 +155,7 @@ class FacebookPageService
                 . ($book->category ? " · {$book->category->name}" : ''),
             $bio ? "Tentang penulis:\n{$bio}" : '',
             $cta ?? "📚 Buku baru di bukudigi.com\n"
-                . "Baca 5 halaman pertama gratis, tanpa daftar.\n"
+                . "Baca 8 halaman pertama gratis, tanpa daftar.\n"
                 . '👉 ' . route('books.show', $book->slug),
             $tags ?? '#ebook #bukudigital #bukudigi'
                 . ($book->category ? ' #' . $this->toHashtag($book->category->name) : '')

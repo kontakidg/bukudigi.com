@@ -112,9 +112,8 @@ class BookPdfBuilder
         $doc = $this->doc;
 
         $this->cover();
-        $this->endpaper();
-        if ($doc->formal) {
-            $this->halfTitle();
+        if ($this->p->isKids()) {
+            $this->endpaper();
         }
         $this->titlePage();
         $this->copyrightPage();
@@ -122,13 +121,11 @@ class BookPdfBuilder
             $this->dedicationPage();
         }
         if ($doc->hasContents()) {
-            $this->recto();
             $first = $this->pdf->getNumPages() + 1;
             $links = $this->contentsPage($known);
             $tocPages = range($first, $this->pdf->getNumPages());
         }
 
-        $this->recto();
         $this->bodyStart = $this->pdf->getNumPages() + 1;
         foreach ($doc->sections as $section) {
             $doc->picture ? $this->scene($section) : $this->chapter($section);
@@ -203,14 +200,6 @@ class BookPdfBuilder
         $this->pages[$this->pdf->getPage()] = $kind;
     }
 
-    /** In longer books the next part starts on a right-hand (odd) page. */
-    private function recto(): void
-    {
-        if ($this->doc->formal && $this->pdf->getNumPages() % 2 === 1) {
-            $this->page('plain');
-        }
-    }
-
     private function cover(): void
     {
         $this->page('plain');
@@ -225,7 +214,7 @@ class BookPdfBuilder
         $this->pdf->setAutoPageBreak(true, self::BOTTOM);
     }
 
-    /** Coloured page behind the cover, in the cover's colours. */
+    /** Picture books only: the "this book belongs to" page, in the cover's colours. */
     private function endpaper(): void
     {
         $this->page('plain');
@@ -237,23 +226,12 @@ class BookPdfBuilder
                 $pdf->Circle($x, $y, 0.75, 0, 360, 'F', [], $dot);
             }
         }
-        if ($this->p->isKids()) {
-            $pdf->RoundedRect($this->m, $this->h * 0.36, $this->w - 2 * $this->m, 56, 6, '1111', 'F', [], [255, 255, 255]);
-            $this->display(20, $this->primary);
-            $pdf->setXY($this->m, $this->h * 0.36 + 10);
-            $pdf->Cell(0, 10, $this->p->label('belongs'), 0, 0, 'C');
-            $pdf->setLineStyle(['width' => 0.5, 'color' => BookArtService::rgb($this->accent)]);
-            $pdf->Line($this->m + 18, $this->h * 0.36 + 42, $this->w - $this->m - 18, $this->h * 0.36 + 42);
-        }
-    }
-
-    private function halfTitle(): void
-    {
-        $this->page('plain');
-        $this->pdf->setY($this->h * 0.30);
+        $pdf->RoundedRect($this->m, $this->h * 0.36, $this->w - 2 * $this->m, 56, 6, '1111', 'F', [], [255, 255, 255]);
         $this->display(20, $this->primary);
-        $this->lines($this->p->displayTitle(), 'C', 1.25);
-        $this->page('plain');
+        $pdf->setXY($this->m, $this->h * 0.36 + 10);
+        $pdf->Cell(0, 10, $this->p->label('belongs'), 0, 0, 'C');
+        $pdf->setLineStyle(['width' => 0.5, 'color' => BookArtService::rgb($this->accent)]);
+        $pdf->Line($this->m + 18, $this->h * 0.36 + 42, $this->w - $this->m - 18, $this->h * 0.36 + 42);
     }
 
     private function titlePage(): void
@@ -288,7 +266,6 @@ class BookPdfBuilder
 
     private function dedicationPage(): void
     {
-        $this->recto();
         $this->page('plain');
         $this->pdf->setY($this->h * 0.32);
         $this->text('I', $this->size * 1.15, '#333333');
@@ -777,7 +754,9 @@ class BookPdfBuilder
     private function furniture(): void
     {
         $pdf = $this->pdf;
-        for ($i = 3, $n = $pdf->getNumPages(); $i <= $n; $i++) {
+        // Front matter is numbered i, ii, … from the page after the cover (and the picture book's name page)
+        $front = $this->p->isKids() ? 3 : 2;
+        for ($i = $front, $n = $pdf->getNumPages(); $i <= $n; $i++) {
             $kind = $this->pages[$i] ?? 'text';
             if ($kind === 'plain') {
                 continue;
@@ -787,7 +766,7 @@ class BookPdfBuilder
             $body = $i >= $this->bodyStart;
             $this->text('', 9, '#555555');
             $pdf->setXY($this->m, $this->h - 17.5);
-            $pdf->Cell($this->width(), 4, $body ? (string) ($i - $this->bodyStart + 1) : $this->roman($i - 2), 0, 0, 'C');
+            $pdf->Cell($this->width(), 4, $body ? (string) ($i - $this->bodyStart + 1) : $this->roman($i - $front + 1), 0, 0, 'C');
             if ($kind === 'text' && $body && ! $this->p->isKids()) {
                 $this->text('I', 8.5, '#777777');
                 $pdf->setXY($this->m, 11.5);

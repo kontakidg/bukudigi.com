@@ -459,7 +459,7 @@
                 @endif
             </div>
 
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
                 @foreach($book->preview_image_paths as $i => $imgRel)
                     <button type="button" @click="lightbox = {{ $i }}"
                             class="group relative overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:border-brand-500 hover:shadow-md">

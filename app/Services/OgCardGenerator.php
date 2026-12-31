@@ -184,7 +184,7 @@ class OgCardGenerator
 
         // Tombol ajakan
         $y += 90;
-        $cta = 'Baca 5 Halaman Gratis';
+        $cta = 'Baca 8 Halaman Gratis';
         $btnW = $this->textWidth($cta, $bold, 46) + 140;
         $this->drawPill($canvas, $x, $y, $x + $btnW, $y + 140, $gold);
         imagettftext($canvas, 46, 0, $x + 70, $y + 94, $ink, $bold, $cta);

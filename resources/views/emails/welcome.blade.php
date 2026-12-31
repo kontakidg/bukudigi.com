@@ -4,7 +4,7 @@
 Akun kamu sudah aktif. Sekarang kamu bisa:
 
 - 🛒 Beli ebook PDF & EPUB pilihan
-- 📖 Akses preview gratis 5 halaman sebelum beli
+- 📖 Akses preview gratis 8 halaman sebelum beli
 - 💾 Download permanen dengan watermark personal
 @if(\App\Support\Marketplace::enabled())
 - ✍️ (Opsional) Jadi penulis dan jual karyamu sendiri

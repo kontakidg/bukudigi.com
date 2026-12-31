@@ -103,7 +103,7 @@
             <li><strong>Bagi link aktif:</strong> share URL buku kamu (mis. <code class="rounded bg-slate-100 px-1.5 py-0.5">bukudigi.com/buku/judul-buku</code>) ke audiens kamu (Instagram, Twitter, blog, milis)</li>
             <li><strong>Aktif di kategori:</strong> upload buku ke-2, ke-3 di kategori yang sama untuk membangun otoritas</li>
             <li><strong>Update deskripsi:</strong> kalau ada feedback dari pembeli awal, refine deskripsi/judul biar lebih on-target</li>
-            <li><strong>Preview yang menggoda:</strong> pastikan 5 halaman pertama buku adalah yang paling kuat — itu yang dipakai untuk preview gratis</li>
+            <li><strong>Preview yang menggoda:</strong> pastikan 8 halaman pertama buku adalah yang paling kuat — itu yang dipakai untuk preview gratis</li>
             <li><strong>Konten gratis sebagai funnel:</strong> tulis artikel/post sosmed yang related, tambahkan link "Versi lengkap di bukudigi.com"</li>
             <li><strong>Bundling natural:</strong> kalau punya 3+ buku di topik sama, kasih hint di deskripsi ("Lihat juga buku saya ttg ...")</li>
         </ul>

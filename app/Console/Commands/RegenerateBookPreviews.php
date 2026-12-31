@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 class RegenerateBookPreviews extends Command
 {
     protected $signature = 'books:regenerate-previews {--missing-only : Hanya generate kalau preview_pdf_path NULL}';
-    protected $description = 'Regenerate preview PDF (5 halaman) untuk semua buku active';
+    protected $description = 'Regenerate preview PDF (8 halaman) untuk semua buku active';
 
     public function handle(): int
     {
