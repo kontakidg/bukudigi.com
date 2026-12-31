@@ -4,26 +4,71 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\BookView;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
 class BookController extends Controller
 {
+    /** Pilihan rentang harga: kunci => [label, minimum, maksimum]. */
+    private const PRICE_RANGES = [
+        'lt20' => ['Di bawah Rp 20.000', null, 19999],
+        '20-50' => ['Rp 20.000 – 50.000', 20000, 50000],
+        'gt50' => ['Di atas Rp 50.000', 50001, null],
+    ];
+
     public function index(Request $request)
     {
-        $sort = $request->input('sort', 'newest');
+        // Parameter dari URL bisa berupa array; anggap kosong.
+        $param = fn (string $key): string => is_string($v = $request->query($key)) ? trim($v) : '';
+
+        $sort = in_array($param('sort'), ['popular', 'price_low', 'price_high']) ? $param('sort') : 'newest';
+        $filters = [
+            'q' => $param('q'),
+            'kategori' => $param('kategori'),
+            'harga' => array_key_exists($param('harga'), self::PRICE_RANGES) ? $param('harga') : '',
+            'format' => $param('format') === 'epub' ? 'epub' : '',
+        ];
+        [, $min, $max] = self::PRICE_RANGES[$filters['harga']] ?? [null, null, null];
 
         $books = Book::active()
             ->with(['author', 'penName', 'category'])
-            ->when($sort === 'popular', fn ($q) => $q->orderByDesc('sales_count'))
-            ->when($sort === 'price_low', fn ($q) => $q->orderBy('price'))
-            ->when($sort === 'price_high', fn ($q) => $q->orderByDesc('price'))
-            ->when($sort === 'newest' || ! in_array($sort, ['popular', 'price_low', 'price_high']),
-                fn ($q) => $q->latest('approved_at'))
+            ->when($filters['q'] !== '', function ($query) use ($filters) {
+                $like = '%'.addcslashes($filters['q'], '%_\\').'%';
+                $query->where(fn ($w) => $w
+                    ->where('title', 'LIKE', $like)
+                    ->orWhere('description', 'LIKE', $like)
+                    ->orWhereHas('penName', fn ($p) => $p->where('name', 'LIKE', $like))
+                    // Nama asli hanya dicari kalau buku tidak memakai nama pena.
+                    ->orWhere(fn ($a) => $a->whereNull('pen_name_id')
+                        ->whereHas('author', fn ($x) => $x->where('display_name', 'LIKE', $like))));
+            })
+            ->when($filters['kategori'] !== '', fn ($query) => $query->whereHas('category',
+                fn ($c) => $c->where('slug', $filters['kategori'])
+                    ->orWhereHas('parent', fn ($p) => $p->where('slug', $filters['kategori']))))
+            ->when($min !== null, fn ($query) => $query->where('price', '>=', $min))
+            ->when($max !== null, fn ($query) => $query->where('price', '<=', $max))
+            ->when($filters['format'] === 'epub', fn ($query) => $query->whereNotNull('epub_master_path'))
+            ->when($sort === 'popular', fn ($query) => $query->orderByDesc('sales_count'))
+            ->when($sort === 'price_low', fn ($query) => $query->orderBy('price'))
+            ->when($sort === 'price_high', fn ($query) => $query->orderByDesc('price'))
+            ->when($sort === 'newest', fn ($query) => $query->latest('approved_at'))
             ->paginate(24)
             ->withQueryString();
 
-        return view('public.books-index', compact('books', 'sort'));
+        // Hanya kategori yang punya buku live (termasuk lewat subkategori).
+        $categories = Category::where('is_active', true)
+            ->where(fn ($w) => $w
+                ->whereHas('books', fn ($query) => $query->active())
+                ->orWhereHas('children.books', fn ($query) => $query->active()))
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        $priceRanges = array_map(fn ($r) => $r[0], self::PRICE_RANGES);
+        $isFiltered = implode('', $filters) !== '';
+
+        return view('public.books-index', compact('books', 'sort', 'filters', 'categories', 'priceRanges', 'isFiltered'));
     }
 
     public function show(Request $request, Book $book)

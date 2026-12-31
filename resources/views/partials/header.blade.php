@@ -9,7 +9,7 @@
         <form action="{{ route('cari') }}" method="get" class="hidden flex-1 max-w-xl md:flex">
             <div class="flex w-full overflow-hidden rounded-lg border border-slate-300 bg-white">
                 <input name="q" type="search" placeholder="Cari judul buku atau kategori…"
-                       value="{{ request('q') }}"
+                       value="{{ is_string(request('q')) ? request('q') : '' }}"
                        class="flex-1 px-3 py-2 text-sm focus:outline-none">
                 <button class="bg-brand-600 px-4 text-white hover:bg-brand-700">Cari</button>
             </div>
@@ -110,7 +110,7 @@
     <div x-show="open" x-cloak class="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
         <form action="{{ route('cari') }}" method="get" class="mb-3 flex">
             <div class="flex w-full overflow-hidden rounded-lg border border-slate-300 bg-white">
-                <input name="q" type="search" placeholder="Cari…" value="{{ request('q') }}"
+                <input name="q" type="search" placeholder="Cari…" value="{{ is_string(request('q')) ? request('q') : '' }}"
                        class="flex-1 px-3 py-2 text-sm focus:outline-none">
                 <button class="bg-brand-600 px-4 text-white">Cari</button>
             </div>
