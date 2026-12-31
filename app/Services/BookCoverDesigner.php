@@ -469,7 +469,8 @@ class BookCoverDesigner
     /** Circle in one colour or filled with a picture. */
     private function disc(float $cx, float $cy, float $d, ?string $hex, ?GdImage $picture = null): void
     {
-        [$cx, $cy, $r] = [$this->x($cx), $this->y($cy), (int) ($this->w * $d / 2)];
+        // Sized for a book page: on a wider cover, such as the shop's 3:4, it would grow into the title
+        [$cx, $cy, $r] = [$this->x($cx), $this->y($cy), (int) ($this->w * min(1, $this->h / $this->w / 1.5) * $d / 2)];
         if (! $picture) {
             imagefilledellipse($this->im, $cx, $cy, 2 * $r, 2 * $r, $this->color($this->im, $hex));
 

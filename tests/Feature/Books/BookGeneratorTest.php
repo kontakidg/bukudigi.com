@@ -158,6 +158,8 @@ class BookGeneratorTest extends TestCase
         $systems = collect($this->requests)->filter(fn ($r) => ! isset($r['output_config']['format']))->map(fn ($r) => $r['system'][0]['text'])->unique();
         $this->assertCount(1, $systems);
         $this->assertGreaterThan(0, $p->usage['usd']);
+        $chapterModels = collect($this->requests)->filter(fn ($r) => ! isset($r['output_config']['format']))->pluck('model')->unique()->values()->all();
+        $this->assertSame(['claude-haiku-5-5'], $chapterModels);
     }
 
     public function test_kids_story_gets_a_picture_for_every_scene_and_stays_a_draft(): void

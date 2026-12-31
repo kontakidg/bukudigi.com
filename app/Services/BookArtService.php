@@ -103,9 +103,34 @@ class BookArtService
 
     private function compose(BookProject $p, GdImage $art, int $w, int $h): GdImage
     {
-        return $this->covers->compose($p->images['style'], $art, $w, $h, $p->plan['palette'], [
+        return $this->covers->compose($p->images['style'], $this->withoutSideBars($art), $w, $h, $p->plan['palette'], [
             'title' => $p->displayTitle(), 'subtitle' => $p->subtitle(), 'author' => $p->authorName(), 'emphasis' => $p->images['emphasis'] ?? '',
         ], BookCatalog::FONTS[$p->design['font']]);
+    }
+
+    /** The image service sometimes paints white bars down both sides; they are cut off. */
+    private function withoutSideBars(GdImage $art): GdImage
+    {
+        [$w, $h] = [imagesx($art), imagesy($art)];
+        $white = function (int $x) use ($art, $h) {
+            for ($y = 0; $y < $h; $y += 8) {
+                $c = imagecolorsforindex($art, imagecolorat($art, $x, $y));
+                if (min($c['red'], $c['green'], $c['blue']) < 244) {
+                    return false;
+                }
+            }
+
+            return true;
+        };
+        $limit = (int) ($w * 0.15);
+        for ($left = 0; $left < $limit && $white($left); $left++);
+        for ($right = 0; $right < $limit && $white($w - 1 - $right); $right++);
+        // One light side can be part of the picture; two bars with a clear edge are a frame
+        if (min($left, $right) < $w * 0.02 || max($left, $right) >= $limit) {
+            return $art;
+        }
+
+        return imagecrop($art, ['x' => $left + 2, 'y' => 0, 'width' => $w - $left - $right - 4, 'height' => $h]);
     }
 
     /** @return array{int,int} */

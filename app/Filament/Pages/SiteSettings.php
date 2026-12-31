@@ -32,6 +32,7 @@ class SiteSettings extends Page implements HasForms
     {
         $this->form->fill([
             'book_ai_model' => Setting::get('book_ai_model', array_key_first(BookCatalog::MODELS)),
+            'book_write_model' => Setting::get('book_write_model', array_key_first(BookCatalog::WRITE_MODELS)),
             'book_image_model' => Setting::get('book_image_model', array_key_first(BookCatalog::IMAGE_MODELS)),
             'hero_tagline_1' => Setting::get('hero_tagline_1'),
             'hero_tagline_2' => Setting::get('hero_tagline_2'),
@@ -87,8 +88,11 @@ class SiteSettings extends Page implements HasForms
                     $this->secretInput('anthropic_api_key', 'Anthropic API key', 'services.anthropic.api_key'),
                     $this->secretInput('kie_api_key', 'KIE API key', 'services.kie.api_key'),
                     Forms\Components\Select::make('book_ai_model')
-                        ->label('Model penulis buku')
+                        ->label('Model perencana & pemeriksa buku')
                         ->options(BookCatalog::MODELS)->required()->selectablePlaceholder(false),
+                    Forms\Components\Select::make('book_write_model')
+                        ->label('Model penulis bab')
+                        ->options(BookCatalog::WRITE_MODELS)->required()->selectablePlaceholder(false),
                     Forms\Components\Select::make('book_image_model')
                         ->label('Model gambar buku')
                         ->options(BookCatalog::IMAGE_MODELS)->required()->selectablePlaceholder(false),
@@ -229,6 +233,7 @@ class SiteSettings extends Page implements HasForms
 
         $groupMap = [
             'book_ai_model' => 'ai',
+            'book_write_model' => 'ai',
             'book_image_model' => 'ai',
             'hero_tagline_1' => 'homepage',
             'hero_tagline_2' => 'homepage',

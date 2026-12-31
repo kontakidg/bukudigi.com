@@ -16,6 +16,12 @@ class BookCatalog
     /** For the web check of copied text: it only searches and compares, and costs a fraction. */
     public const CHECK_MODEL = 'claude-haiku-5-5';
 
+    /** Writing the chapters is a large part of the bill, so it has its own choice. The first is the default. */
+    public const WRITE_MODELS = [
+        'claude-haiku-5-5' => 'Claude Haiku 5.5: paling hemat, bahasa agak kaku (periksa sebelum terbit)',
+        'claude-sonnet-5-6' => 'Claude Sonnet 5.6: bahasa lebih luwes, sekitar 20× lebih mahal per bab',
+    ];
+
     public const IMAGE_MODELS = [
         'nano-banana-2' => 'Nano Banana 2, 2K: kualitas cetak (disarankan)',
         'google/nano-banana' => 'Nano Banana, 1K: lebih murah, kurang tajam',

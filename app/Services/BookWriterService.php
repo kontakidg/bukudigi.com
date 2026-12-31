@@ -279,7 +279,9 @@ class BookWriterService
             .($avoid ? "A first version repeated passages of an earlier book. Use other examples, scenes and wording, and none of these: \"".implode('"; "', $avoid)."\"\n" : '')
             .'Return only the text of this chapter, without its title.'];
 
-        $request = ['effort' => 'medium', 'system' => $this->bible($p)];
+        $model = (string) Setting::get('book_write_model');
+        $model = isset(BookCatalog::WRITE_MODELS[$model]) ? $model : array_key_first(BookCatalog::WRITE_MODELS);
+        $request = ['model' => $model, 'effort' => 'medium', 'system' => $this->bible($p)];
         $text = $this->cleanChapter($this->ask($p, $request + ['content' => $content])['text'], $c->title);
 
         // Clearly short of the length that was asked for: one more try with the draft in view
