@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Models\Setting;
+use App\Support\BookCatalog;
 use App\Services\BookCuration;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
@@ -30,6 +31,8 @@ class SiteSettings extends Page implements HasForms
     public function mount(): void
     {
         $this->form->fill([
+            'book_ai_model' => Setting::get('book_ai_model', array_key_first(BookCatalog::MODELS)),
+            'book_image_model' => Setting::get('book_image_model', array_key_first(BookCatalog::IMAGE_MODELS)),
             'hero_tagline_1' => Setting::get('hero_tagline_1'),
             'hero_tagline_2' => Setting::get('hero_tagline_2'),
             'hero_subtagline' => Setting::get('hero_subtagline'),
@@ -78,11 +81,17 @@ class SiteSettings extends Page implements HasForms
                         ->helperText('Max 160 karakter (rekomendasi Google).'),
                 ]),
 
-            Forms\Components\Section::make('API Key (AI Article Generator)')
+            Forms\Components\Section::make('API Key AI (Artikel & Book Generator)')
                 ->description('Disimpan terenkripsi di database dan menggantikan nilai di .env. Kosongkan field kalau tidak ingin mengubah key yang sekarang.')
                 ->schema([
                     $this->secretInput('anthropic_api_key', 'Anthropic API key', 'services.anthropic.api_key'),
                     $this->secretInput('kie_api_key', 'KIE API key', 'services.kie.api_key'),
+                    Forms\Components\Select::make('book_ai_model')
+                        ->label('Model penulis buku')
+                        ->options(BookCatalog::MODELS)->required()->selectablePlaceholder(false),
+                    Forms\Components\Select::make('book_image_model')
+                        ->label('Model gambar buku')
+                        ->options(BookCatalog::IMAGE_MODELS)->required()->selectablePlaceholder(false),
                 ]),
 
             Forms\Components\Section::make('Auto-post Facebook')
@@ -219,6 +228,8 @@ class SiteSettings extends Page implements HasForms
         $data = $this->form->getState();
 
         $groupMap = [
+            'book_ai_model' => 'ai',
+            'book_image_model' => 'ai',
             'hero_tagline_1' => 'homepage',
             'hero_tagline_2' => 'homepage',
             'hero_subtagline' => 'homepage',

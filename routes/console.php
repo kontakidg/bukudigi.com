@@ -8,6 +8,7 @@ use App\Services\Carousel\CarouselPublisher;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
+use App\Services\BookGeneratorService;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -36,6 +37,14 @@ Artisan::command('articles:publish-scheduled', function (ArticleService $svc) {
 })->purpose('Publish scheduled blog articles whose time has arrived');
 
 Schedule::command('articles:publish-scheduled')->everyFiveMinutes();
+
+// Buku draft berjadwal (Book Generator atau form Buku).
+Artisan::command('books:publish-scheduled', function (BookGeneratorService $svc) {
+    $n = $svc->publishDue();
+    $this->info("Published {$n} scheduled books.");
+})->purpose('Publish draft books whose scheduled time has arrived');
+
+Schedule::command('books:publish-scheduled')->everyFiveMinutes();
 
 // Karusel: tulis & gambar satu yang antre, lalu kirim satu yang jatuh tempo.
 Artisan::command('carousel:generate', function (CarouselGenerator $generator) {

@@ -102,6 +102,8 @@ class BookResource extends Resource
                     ]),
                     Forms\Components\Toggle::make('ai_disclosure')->label('Disclosure: Penulis pakai AI?'),
                     Forms\Components\Textarea::make('rejection_reason')->label('Alasan Penolakan')->rows(2)->columnSpanFull(),
+                    Forms\Components\DateTimePicker::make('scheduled_at')->label('Terbit otomatis pada')
+                        ->helperText('Hanya untuk buku Draft. Kosongkan kalau tidak dijadwalkan.'),
                     Forms\Components\DateTimePicker::make('submitted_at')->label('Disubmit pada'),
                     Forms\Components\DateTimePicker::make('approved_at')->label('Disetujui pada'),
                 ])->columns(2)->collapsed(),
@@ -269,7 +271,7 @@ class BookResource extends Resource
      */
     public static function approveBook(Book $r, bool $notify = true): void
     {
-        $r->update(['status' => 'active', 'approved_at' => now(), 'approved_by' => auth()->id()]);
+        $r->update(['status' => 'active', 'approved_at' => now(), 'approved_by' => auth()->id(), 'scheduled_at' => null]);
 
         ModerationLog::create([
             'book_id' => $r->id,

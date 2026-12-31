@@ -39,12 +39,36 @@ class KieImageService
      */
     public function generateImage(string $prompt, string $aspect = '16:9'): ?string
     {
+        return $this->generate($prompt, $aspect)['bytes'] ?? null;
+    }
+
+    /**
+     * Sama seperti generateImage, tapi mengembalikan juga URL hasil di KIE supaya bisa
+     * dipakai sebagai referensi gambar berikutnya (tokoh & gaya tetap sama).
+     *
+     * @param  string[]  $references  URL gambar referensi (hanya nano-banana-2)
+     * @return array{bytes:string,url:string}|null
+     */
+    public function generate(string $prompt, string $aspect = '16:9', ?string $model = null, array $references = [], int $wait = 120): ?array
+    {
         if (! $this->isActive()) {
             return null;
         }
 
         $token = $this->apiKey();
-        $model = config('services.kie.image_model', 'google/nano-banana');
+        $model ??= config('services.kie.image_model', 'google/nano-banana');
+
+        $input = [
+            'prompt'        => mb_substr($prompt, 0, 5000),
+            'output_format' => 'png',
+            'aspect_ratio'  => $aspect,
+        ];
+        if ($model === 'nano-banana-2') {
+            $input['resolution'] = '2K';
+            if ($references) {
+                $input['image_input'] = array_values($references);
+            }
+        }
 
         // 1. Create task
         try {
@@ -53,11 +77,7 @@ class KieImageService
                 ->asJson()
                 ->post($this->base().'/api/v1/jobs/createTask', [
                     'model' => $model,
-                    'input' => [
-                        'prompt'        => mb_substr($prompt, 0, 5000),
-                        'output_format' => 'png',
-                        'aspect_ratio'  => $aspect,
-                    ],
+                    'input' => $input,
                 ]);
         } catch (\Throwable $e) {
             Log::warning('[KIE] createTask exception', ['error' => $e->getMessage()]);
@@ -78,8 +98,8 @@ class KieImageService
             return null;
         }
 
-        // 2. Poll recordInfo sampai state success/fail (max ~120 dtk)
-        $deadline = time() + 120;
+        // 2. Poll recordInfo sampai state success/fail (max $wait dtk)
+        $deadline = time() + $wait;
         $resultUrl = null;
 
         while (time() < $deadline) {
@@ -124,7 +144,7 @@ class KieImageService
         try {
             $img = Http::timeout(60)->get($resultUrl);
             if ($img->successful()) {
-                return $img->body();
+                return ['bytes' => $img->body(), 'url' => $resultUrl];
             }
             Log::warning('[KIE] download gambar gagal', ['status' => $img->status(), 'url' => $resultUrl]);
         } catch (\Throwable $e) {

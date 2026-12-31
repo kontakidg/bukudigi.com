@@ -7,16 +7,20 @@ use Symfony\Component\Process\Process;
 
 class PdfToImageService
 {
-    private string $binary;
+    private ?string $binary = null;
 
-    public function __construct()
+    /**
+     * Looked up on first use, never in the constructor: web requests may build this
+     * service, but on the server they are not allowed to look at /usr/bin (open_basedir).
+     */
+    public function binary(): string
     {
-        $this->binary = $this->detectBinary();
+        return $this->binary ??= $this->detectBinary();
     }
 
     public function isAvailable(): bool
     {
-        return $this->binary !== '';
+        return $this->binary() !== '';
     }
 
     /**
@@ -51,7 +55,7 @@ class PdfToImageService
         $outPattern = $outDirAbs . DIRECTORY_SEPARATOR . $prefix . '-%d.png';
 
         $process = new Process([
-            $this->binary,
+            $this->binary(),
             '-dNOPAUSE',
             '-dBATCH',
             '-dQUIET',

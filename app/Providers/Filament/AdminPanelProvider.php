@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Controllers\Admin\BookProjectFileController;
+use App\Support\BookCatalog;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -18,6 +20,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
@@ -50,6 +53,13 @@ class AdminPanelProvider extends PanelProvider
             ->pages([
                 \App\Filament\Pages\Dashboard::class,
             ])
+            ->authenticatedRoutes(function () {
+                Route::get('book-project-files/{project}/{file}', BookProjectFileController::class)->name('book-project-file');
+                // Contoh font di Book Generator
+                Route::get('book-fonts/{name}', fn (string $name) => response()->file(
+                    BookCatalog::fontFile($name), ['Content-Type' => 'font/ttf', 'Cache-Control' => 'private, max-age=604800']
+                ))->whereIn('name', array_unique([...array_column(BookCatalog::FONTS, 'body'), ...array_column(BookCatalog::FONTS, 'heading')]))->name('book-font');
+            })
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
                 \App\Filament\Widgets\PlatformStatsOverview::class,

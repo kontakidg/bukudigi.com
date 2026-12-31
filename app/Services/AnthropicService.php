@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\Setting;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -201,6 +203,131 @@ class AnthropicService
         }
 
         return $response->json('content', []);
+    }
+
+    /**
+     * Full Messages API request, used by the Book Generator. Differs from call():
+     * model per request, JSON schema output, web search, refusal fallback, and
+     * retries for overload and rate limits.
+     *
+     * @param  array{model:string,system:string,content:array|string,max_tokens?:int,effort?:string,schema?:array,searches?:int,timeout?:int}  $o
+     * @return array{text:string,json:?array,usage:array,urls:string[]}
+     */
+    public function message(array $o): array
+    {
+        if (! $this->isActive()) {
+            throw new RuntimeException('API key Anthropic belum diisi. Isi di Site Settings.');
+        }
+
+        $body = [
+            'model' => $o['model'],
+            'max_tokens' => $o['max_tokens'] ?? 16000,
+            'system' => [['type' => 'text', 'text' => $o['system'], 'cache_control' => ['type' => 'ephemeral']]],
+            'messages' => [['role' => 'user', 'content' => $o['content']]],
+            'output_config' => ['effort' => $o['effort'] ?? 'medium'],
+            // If a safety classifier wrongly declines, the API retries on another Claude model
+            'fallbacks' => 'default',
+        ];
+        if (isset($o['schema'])) {
+            $body['output_config']['format'] = ['type' => 'json_schema', 'schema' => $o['schema']];
+        }
+        if (! empty($o['searches'])) {
+            $body['tools'] = [['type' => 'web_search_20260318', 'name' => 'web_search', 'max_uses' => $o['searches']]];
+        }
+
+        $usage = ['input' => 0, 'output' => 0, 'cache_read' => 0, 'cache_write' => 0, 'searches' => 0];
+        $urls = [];
+        $resends = 0;
+
+        for ($turn = 0; $turn < 8; $turn++) {
+            $response = $this->post($body, $o['timeout'] ?? 600);
+            $r = $response->json() ?? [];
+
+            $u = $r['usage'] ?? [];
+            $usage['input'] += $u['input_tokens'] ?? 0;
+            $usage['output'] += $u['output_tokens'] ?? 0;
+            $usage['cache_read'] += $u['cache_read_input_tokens'] ?? 0;
+            $usage['cache_write'] += $u['cache_creation_input_tokens'] ?? 0;
+            $usage['searches'] += $u['server_tool_use']['web_search_requests'] ?? 0;
+
+            foreach ($r['content'] ?? [] as $block) {
+                // On an error, content is one object instead of a list
+                if (($block['type'] ?? '') === 'web_search_tool_result' && array_is_list($block['content'] ?? [])) {
+                    foreach ($block['content'] as $hit) {
+                        $urls[] = $hit['url'] ?? '';
+                    }
+                }
+            }
+
+            $stop = $r['stop_reason'] ?? '';
+            if ($stop === 'pause_turn') {
+                // Sent back exactly as received: as arrays, an empty {} would turn into []
+                $body['messages'][] = ['role' => 'assistant', 'content' => json_decode($response->body())->content];
+                if (isset($r['container']['id'])) {
+                    $body['container'] = $r['container']['id'];
+                }
+
+                continue;
+            }
+            if ($stop === 'schema_enforcement_failed' && $resends++ < 1) {
+                continue;
+            }
+            if ($stop !== 'end_turn') {
+                throw new RuntimeException(match ($stop) {
+                    'refusal' => 'Claude menolak permintaan ini'.(isset($r['stop_details']['category']) ? " ({$r['stop_details']['category']})" : '').'. Ubah topik atau kalimatnya lalu coba lagi.',
+                    'max_tokens' => 'Jawaban terlalu panjang sehingga terpotong.',
+                    default => "Claude berhenti sebelum selesai ({$stop}).",
+                });
+            }
+
+            $texts = array_values(array_filter($r['content'] ?? [], fn ($b) => ($b['type'] ?? '') === 'text'));
+            // With a schema the JSON is the last text block; earlier ones are remarks around searches
+            $text = trim(isset($o['schema']) ? (end($texts)['text'] ?? '') : implode('', array_column($texts, 'text')));
+            $json = isset($o['schema']) ? json_decode($text, true) : null;
+            if ($text === '' || (isset($o['schema']) && ! is_array($json))) {
+                throw new RuntimeException('Claude mengembalikan jawaban kosong atau tidak terbaca.');
+            }
+
+            return ['text' => $text, 'json' => $json, 'usage' => $usage, 'urls' => array_values(array_unique(array_filter($urls)))];
+        }
+
+        throw new RuntimeException('Claude belum selesai riset di web. Coba lagi.');
+    }
+
+    /** One POST, repeated for overload and rate limits. A request that timed out is not repeated: it may have been billed. */
+    private function post(array $body, int $timeout): Response
+    {
+        foreach ([5, 20, 0] as $pause) {
+            $started = time();
+            try {
+                $response = Http::timeout($timeout)->connectTimeout(20)->withHeaders([
+                    'x-api-key' => $this->apiKey(),
+                    'anthropic-version' => self::VERSION,
+                    'anthropic-beta' => 'server-side-fallback-2026-07-01',
+                ])->post(self::ENDPOINT, $body);
+            } catch (ConnectionException $e) {
+                if ($pause && time() - $started < 60) {
+                    sleep($pause);
+
+                    continue;
+                }
+                throw new RuntimeException('Anthropic tidak bisa dihubungi atau terlalu lama menjawab.');
+            }
+
+            if ($response->successful()) {
+                return $response;
+            }
+            if ($pause && ($response->status() === 429 || $response->status() >= 500)) {
+                sleep(min(60, max($pause, (int) $response->header('retry-after'))));
+
+                continue;
+            }
+
+            Log::warning('[Anthropic] request failed', ['status' => $response->status(), 'body' => $response->json() ?? $response->body()]);
+            throw new RuntimeException('Anthropic: '.($response->json('error.message') ?? 'HTTP '.$response->status()));
+        }
+
+        throw new RuntimeException('Anthropic sedang penuh. Coba lagi beberapa menit.');
     }
 
     /**
