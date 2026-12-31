@@ -31,6 +31,9 @@ class BookGeneratorService
     /** Rounds of corrections one press of a Fix button may take. */
     private const MAX_REPAIRS = 3;
 
+    /** Seconds to wait before a step that failed is tried again. */
+    private const RETRY_AFTER = [60, 300, 900];
+
     public function __construct(
         private BookWriterService $writer,
         private BookArtService $art,
@@ -83,6 +86,22 @@ class BookGeneratorService
     {
         BookProject::whereKey($id)->where('run_id', $run)->whereIn('status', ['queued', 'running'])
             ->update(['status' => 'failed', 'error' => Str::limit($message, 1000), 'updated_at' => now()]);
+    }
+
+    /** A passing fault (network, overload, a cut-off answer, a restarted worker) does not stop the book. */
+    public function retryOrFail(int $id, string $run, int $retry, string $message): void
+    {
+        $p = BookProject::whereKey($id)->where('run_id', $run)->whereIn('status', ['queued', 'running'])->first();
+        if (! $p) {
+            return;
+        }
+        if ($retry >= count(self::RETRY_AFTER)) {
+            $this->fail($id, $run, $message);
+
+            return;
+        }
+        $p->touch();
+        RunBookStepJob::dispatch($id, $run, $p->run_seq, $retry + 1)->delay(now()->addSeconds(self::RETRY_AFTER[$retry]));
     }
 
     public function nextStep(BookProject $p): string
@@ -351,6 +370,14 @@ class BookGeneratorService
     private function publish(BookProject $p): void
     {
         $blocked = BookQualityService::blocked($p->checks);
+        // What the Fix button can do is done once without being asked; after that a person decides
+        $fixable = BookQualityService::fixable($p->checks);
+        if ($fixable && empty($p->usage['autofix'])) {
+            $p->update(['usage' => ['autofix' => true] + ($p->usage ?? [])]);
+            $this->fix($p, $fixable);
+
+            return;
+        }
         // A live book keeps its old files until the new ones pass
         if (! $blocked || $p->book?->status !== 'active') {
             $this->submit($p);
@@ -370,8 +397,13 @@ class BookGeneratorService
 
         PrivateStorage::putFromLocal($p->filePath('pdf'), "{$dir}/master.pdf");
         PrivateStorage::putFromLocal($p->filePath('epub'), "{$dir}/master.epub");
-        $cover = "book-covers/{$p->author_id}/{$slug}.jpg";
-        Storage::disk('public')->put($cover, $this->shopCover($p->path('cover.jpg')));
+        // Named after its content, so browsers and social networks never keep showing an old one
+        $picture = $this->art->shopCover($p);
+        $cover = "book-covers/{$p->author_id}/{$slug}-".substr(md5($picture), 0, 8).'.jpg';
+        Storage::disk('public')->put($cover, $picture);
+        if ($book?->cover_path && $book->cover_path !== $cover) {
+            Storage::disk('public')->delete($book->cover_path);
+        }
 
         $contents = array_map(fn ($e) => $e['title'], $p->output['layout']['toc']);
         $data = [
@@ -407,11 +439,12 @@ class BookGeneratorService
             'ai_platforms_used' => ['Claude', 'Nano Banana'],
             'submitted_at' => now(),
         ]);
+        // Noted at once, so a repeated step updates this book and never makes a second one
+        $p->update(['book_id' => $book->id]);
         $book->tags()->sync(collect($p->metadata['tags'])->take(7)
             ->map(fn ($t) => Str::limit(trim(Str::lower($t)), 50, ''))
             ->filter(fn ($t) => Str::slug($t) !== '')->unique(fn ($t) => Str::slug($t))
             ->map(fn ($t) => Tag::firstOrCreate(['slug' => Str::slug($t)], ['name' => $t])->id)->all());
-        $p->update(['book_id' => $book->id]);
         $p->setRelation('book', $book);
 
         return $book;
@@ -566,15 +599,5 @@ class BookGeneratorService
         $c = $p->chapters->firstWhere('position', $position);
         $c->update(['brief' => ['illustration_prompt' => trim($scene)] + $c->brief]);
         $this->redraw($p, 'some', positions: [$position]);
-    }
-
-    /** The print cover is several megabytes; the shop needs a light one. */
-    private function shopCover(string $file): string
-    {
-        $im = imagescale(imagecreatefromjpeg($file), 1000);
-        ob_start();
-        imagejpeg($im, null, 85);
-
-        return ob_get_clean();
     }
 }

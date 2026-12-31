@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\PermanentAiException;
 use App\Models\Setting;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
@@ -216,7 +217,7 @@ class AnthropicService
     public function message(array $o): array
     {
         if (! $this->isActive()) {
-            throw new RuntimeException('API key Anthropic belum diisi. Isi di Site Settings.');
+            throw new PermanentAiException('API key Anthropic belum diisi. Isi di Site Settings.');
         }
 
         $body = [
@@ -228,6 +229,10 @@ class AnthropicService
             // If a safety classifier wrongly declines, the API retries on another Claude model
             'fallbacks' => 'default',
         ];
+        // Haiku has no server-side fallback
+        if (str_starts_with($o['model'], 'claude-haiku')) {
+            unset($body['fallbacks']);
+        }
         if (isset($o['schema'])) {
             $body['output_config']['format'] = ['type' => 'json_schema', 'schema' => $o['schema']];
         }
@@ -273,8 +278,10 @@ class AnthropicService
                 continue;
             }
             if ($stop !== 'end_turn') {
+                if ($stop === 'refusal') {
+                    throw new PermanentAiException('Claude menolak permintaan ini'.(isset($r['stop_details']['category']) ? " ({$r['stop_details']['category']})" : '').'. Ubah topik atau kalimatnya lalu coba lagi.');
+                }
                 throw new RuntimeException(match ($stop) {
-                    'refusal' => 'Claude menolak permintaan ini'.(isset($r['stop_details']['category']) ? " ({$r['stop_details']['category']})" : '').'. Ubah topik atau kalimatnya lalu coba lagi.',
                     'max_tokens' => 'Jawaban terlalu panjang sehingga terpotong.',
                     default => "Claude berhenti sebelum selesai ({$stop}).",
                 });
@@ -324,7 +331,8 @@ class AnthropicService
             }
 
             Log::warning('[Anthropic] request failed', ['status' => $response->status(), 'body' => $response->json() ?? $response->body()]);
-            throw new RuntimeException('Anthropic: '.($response->json('error.message') ?? 'HTTP '.$response->status()));
+            $error = in_array($response->status(), [400, 401, 402, 403, 404, 413], true) ? PermanentAiException::class : RuntimeException::class;
+            throw new $error('Anthropic: '.($response->json('error.message') ?? 'HTTP '.$response->status()));
         }
 
         throw new RuntimeException('Anthropic sedang penuh. Coba lagi beberapa menit.');

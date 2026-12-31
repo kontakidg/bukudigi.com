@@ -22,7 +22,10 @@ use ZipArchive;
  */
 class BookQualityService
 {
-    private const PLACEHOLDERS = '/lorem ipsum|\bas an ai (?:language )?(?:model|assistant)\b|\bsebagai (?:model|asisten) (?:bahasa )?ai\b|\bTODO\b|\bTBD\b|\[(?:insert|your|nama|isi|masukkan)\b[^\]]*\]|<\/?(?:draft|chapter)\b/iu';
+    private const PLACEHOLDERS = '/lorem ipsum|\bas an ai (?:language )?(?:model|assistant)\b|\bsebagai (?:model|asisten) (?:bahasa )?ai\b|\bTODO\b|\bTBD\b|<\/?(?:draft|chapter)\b/iu';
+
+    /** Only a fault in fiction: a guide has blanks for the reader to fill in, such as [NAMA MENU] in a sample prompt. */
+    private const BLANKS = '/\[(?:insert|your|nama|isi|masukkan)\b[^\]]*\]/iu';
 
     private const SHINGLE = 10;
 
@@ -51,6 +54,12 @@ class BookQualityService
         }
 
         return self::FIXES[$check['key']] ?? null;
+    }
+
+    /** @return string[] keys of failed checks a fix exists for */
+    public static function fixable(?array $checks): array
+    {
+        return array_column(array_filter($checks ?? [], fn ($c) => $c['level'] === 'fail' && self::fixLabel($c)), 'key');
     }
 
     public function __construct(private PdfToImageService $ghostscript, private BookHistoryService $history) {}
@@ -347,7 +356,7 @@ class BookQualityService
 
                 continue;
             }
-            if (preg_match(self::PLACEHOLDERS, $text, $m)) {
+            if (preg_match(self::PLACEHOLDERS, $text, $m) || ($p->isFiction() && preg_match(self::BLANKS, $text, $m))) {
                 $bad[] = "Bab {$c->position}: \"{$m[0]}\"";
             }
             if (! preg_match('/[.!?…"”\'’)\]*`:]$/u', $text)) {

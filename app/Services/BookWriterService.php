@@ -69,12 +69,12 @@ class BookWriterService
         $used = $this->history->related($p)->flatMap(fn ($o) => array_column($o->research['sources'] ?? [], 'title'))->unique()->take(40)->implode('; ');
         $r = $this->ask($p, [
             'effort' => 'medium',
-            'searches' => 12,
+            'searches' => 8,
             'system' => 'You are a careful research editor. You only write down what a page you found actually says. You never invent a number, a study or a source.',
             'content' => 'Today is '.now()->format('j F Y').". Research for a book.\nKind: {$p->type()['label']}\nTopic and brief: {$p->topic}\n\n"
                 .($retelling
                     ? 'Find the traditional tale this is based on: its oldest known written versions, origin, core plot and traditional names, and whether it is in the public domain. Note which well-known elements come from modern films or novels and must be avoided. Put each point in facts.'
-                    : 'Find 10 to 20 solid, checkable facts that this book needs: definitions, figures, dates, proven methods, common mistakes, opposing findings. Prefer primary and official sources, and recent ones for anything that changes. Include a few sets of comparable figures (3 to 7 values each, same unit, same source) that would make a useful chart, in datasets. Leave datasets empty if you find none.')
+                    : 'Find 10 to 15 solid, checkable facts that this book needs: definitions, figures, dates, proven methods, common mistakes, opposing findings. Prefer primary and official sources, and recent ones for anything that changes. Include a few sets of comparable figures (3 to 7 values each, same unit, same source) that would make a useful chart, in datasets. Leave datasets empty if you find none.')
                 .($used !== '' ? "\nEarlier books on this topic already used these pages: {$used}. Look for other facts and other figures, and return to these pages only for something the book cannot do without." : '')
                 ."\nfact: the finding in your own words, never copied sentences.",
             'schema' => $this->object([
@@ -357,6 +357,7 @@ class BookWriterService
         $title = $p->fullTitle();
 
         $r = $this->ask($p, [
+            'model' => BookCatalog::CHECK_MODEL,
             'effort' => 'medium',
             'searches' => 15,
             'system' => 'You check manuscripts for plagiarism before publication. You report only matches you saw in a search result in this conversation, with its address. Finding nothing is a normal result.',
@@ -515,15 +516,22 @@ class BookWriterService
 
     private function ask(BookProject $p, array $request): array
     {
-        $model = $this->model();
+        $model = $request['model'] ?? $this->model();
         $r = $this->ai->message(['model' => $model] + $request);
 
         $usage = $p->usage ?? [];
         [$in, $out, $read, $write] = BookCatalog::PRICES[$model];
         $u = $r['usage'];
+        // Haiku costs five times as much once a prompt passes 100K tokens
+        if (str_starts_with($model, 'claude-haiku') && $u['input'] + $u['cache_read'] + $u['cache_write'] > 100000) {
+            [$in, $out, $read, $write] = [$in * 5, $out * 5, $read * 5, $write * 5];
+        }
+        $cost = ($u['input'] * $in + $u['output'] * $out + $u['cache_read'] * $read + $u['cache_write'] * $write) / 1e6 + $u['searches'] * 0.01;
+        $step = explode(':', (string) $p->step)[0] ?: 'other';
+        $usage['steps'][$step] = round(($usage['steps'][$step] ?? 0) + $cost, 4);
         $usage['tokens'] = ($usage['tokens'] ?? 0) + $u['input'] + $u['output'] + $u['cache_read'] + $u['cache_write'];
         $usage['searches'] = ($usage['searches'] ?? 0) + $u['searches'];
-        $usage['usd'] = round(($usage['usd'] ?? 0) + ($u['input'] * $in + $u['output'] * $out + $u['cache_read'] * $read + $u['cache_write'] * $write) / 1e6 + $u['searches'] * 0.01, 4);
+        $usage['usd'] = round(($usage['usd'] ?? 0) + $cost, 4);
         $p->update(['usage' => $usage]);
 
         return $r;

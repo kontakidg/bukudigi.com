@@ -13,6 +13,9 @@ class BookCatalog
         'claude-sonnet-5-6' => 'Claude Sonnet 5.6: kira-kira setengah harga',
     ];
 
+    /** For the web check of copied text: it only searches and compares, and costs a fraction. */
+    public const CHECK_MODEL = 'claude-haiku-5-5';
+
     public const IMAGE_MODELS = [
         'nano-banana-2' => 'Nano Banana 2, 2K: kualitas cetak (disarankan)',
         'google/nano-banana' => 'Nano Banana, 1K: lebih murah, kurang tajam',
@@ -22,6 +25,7 @@ class BookCatalog
     public const PRICES = [
         'claude-opus-5-6' => [4.0, 20.0, 0.20, 5.0],
         'claude-sonnet-5-6' => [2.0, 10.0, 0.10, 2.5],
+        'claude-haiku-5-5' => [0.10, 0.50, 0.01, 0.125],
     ];
 
     public const MAIN = [

@@ -183,7 +183,7 @@ class BookProjectView extends Page
     /** @return string[] failed checks a fix exists for */
     private function fixable(BookProject $p): array
     {
-        return array_column(array_filter($p->checks ?? [], fn ($c) => $c['level'] === 'fail' && BookQualityService::fixLabel($c)), 'key');
+        return BookQualityService::fixable($p->checks);
     }
 
     private function fix(array $keys): void

@@ -77,12 +77,35 @@ class BookArtService
     {
         [$w, $h] = $this->coverSize($p);
         $this->save($this->backdrop($p, $this->fit($art, $w, $h)), $p->path('back.jpg'), 86);
-        $cover = $this->covers->compose($p->images['style'], $art, $w, $h, $p->plan['palette'], [
-            'title' => $p->displayTitle(), 'subtitle' => $p->subtitle(), 'author' => $p->authorName(), 'emphasis' => $p->images['emphasis'] ?? '',
-        ], BookCatalog::FONTS[$p->design['font']]);
+        $cover = $this->compose($p, $art, $w, $h);
         $this->save($cover, $p->path('cover.jpg'), 92);
         $this->save($this->fit($cover, 360, (int) round(360 * $h / $w)), $p->path('thumb.jpg'), 84);
         $this->remember($p, ['text' => $p->coverText()]);
+    }
+
+    /**
+     * The cover for the shop, which shows covers at 3:4. A book page is taller, so cropping
+     * the print cover would cut off the title and the author: it is laid out again instead.
+     */
+    public function shopCover(BookProject $p): string
+    {
+        $raw = $p->path(self::RAW);
+        if (is_file($raw)) {
+            $im = imagescale($this->compose($p, $this->open(file_get_contents($raw)), 1500, 2000), 1000);
+        } else {
+            $im = imagescale($this->open(file_get_contents($p->path('cover.jpg'))), 1000);
+        }
+        ob_start();
+        imagejpeg($im, null, 85);
+
+        return ob_get_clean();
+    }
+
+    private function compose(BookProject $p, GdImage $art, int $w, int $h): GdImage
+    {
+        return $this->covers->compose($p->images['style'], $art, $w, $h, $p->plan['palette'], [
+            'title' => $p->displayTitle(), 'subtitle' => $p->subtitle(), 'author' => $p->authorName(), 'emphasis' => $p->images['emphasis'] ?? '',
+        ], BookCatalog::FONTS[$p->design['font']]);
     }
 
     /** @return array{int,int} */

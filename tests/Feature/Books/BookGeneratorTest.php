@@ -149,6 +149,8 @@ class BookGeneratorTest extends TestCase
         $this->assertTrue(PrivateStorage::exists($book->pdf_master_path));
         $this->assertTrue(PrivateStorage::exists($book->epub_master_path));
         Storage::disk('public')->assertExists($book->cover_path);
+        [$cw, $ch] = getimagesizefromstring(Storage::disk('public')->get($book->cover_path));
+        $this->assertSame([1000, 1333], [$cw, $ch], 'The shop shows covers at 3:4 and must not crop the words');
         $this->assertCount(2, $book->tags);
         Bus::assertDispatched(PostBookToFacebookJob::class);
 
@@ -552,6 +554,48 @@ class BookGeneratorTest extends TestCase
         Livewire::test(SiteSettings::class)->assertSet('data.book_ai_model', array_key_first(BookCatalog::MODELS))
             ->set('data.book_ai_model', 'claude-sonnet-5-6')->call('save')->assertHasNoErrors()->assertDontSee('dari-settings');
         $this->assertSame('claude-sonnet-5-6', app(BookWriterService::class)->model());
+    }
+
+    public function test_a_passing_fault_is_tried_again_by_itself(): void
+    {
+        $tries = 0;
+        $this->answers['description'] = function () use (&$tries) {
+            if ($tries++ < 2) {
+                throw new \RuntimeException('network hiccup');
+            }
+
+            return ['description' => 'A practical book.', 'back_cover' => 'Back.', 'tags' => ['habits'], 'glossary' => []];
+        };
+
+        $p = $this->run_();
+
+        $this->assertSame(['done', 3], [$p->status, $tries], (string) $p->error);
+    }
+
+    public function test_a_fault_that_cannot_pass_stops_at_once(): void
+    {
+        $tries = 0;
+        $this->answers['description'] = function () use (&$tries) {
+            $tries++;
+            throw new \App\Exceptions\PermanentAiException('no credit');
+        };
+
+        $p = $this->run_();
+
+        $this->assertSame(['failed', 1, 'no credit'], [$p->status, $tries, $p->error]);
+    }
+
+    public function test_blanks_for_the_reader_are_fine_in_a_guide_but_not_in_fiction(): void
+    {
+        $this->nextChapters = [$this->chapterText().' Write a caption for [NAMA MENU] today.'];
+        $guide = $this->run_();
+        $this->assertSame(['done', 'pass'], [$guide->status, collect($guide->checks)->firstWhere('key', 'leftovers')['level']]);
+
+        $this->nextChapters = [$this->chapterText().' She met [nama tokoh] at noon.'];
+        $novel = $this->run_(['content_type' => 'novel', 'main_category' => 'fiction']);
+        $this->assertSame('fail', collect($novel->checks)->firstWhere('key', 'leftovers')['level']);
+        $this->assertTrue($novel->usage['autofix'], 'Fixed once by itself, then left to a person');
+        $this->assertSame('review', $novel->status);
     }
 
     // ── Stand-ins ───────────────────────────────────────────────────────
