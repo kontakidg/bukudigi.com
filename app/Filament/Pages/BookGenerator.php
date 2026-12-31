@@ -48,8 +48,6 @@ class BookGenerator extends Page
 
     public string $dedication = '';
 
-    public ?string $author_id = null;
-
     public string $pen_name_id = '';
 
     public string $new_pen_name = '';
@@ -99,9 +97,7 @@ class BookGenerator extends Page
 
     public function mount(): void
     {
-        // With one author account there is nothing to choose
-        $authors = Author::pluck('id');
-        $this->author_id = $authors->count() === 1 ? (string) $authors->first() : null;
+        Author::house(); // buku buatan generator selalu dijual akun admin
     }
 
     /** Ideas on a page that was opened before the library existed are saved with its next click. */
@@ -122,8 +118,8 @@ class BookGenerator extends Page
         return [
             'types' => $this->main ? BookCatalog::typesFor($this->main) : [],
             'fonts' => $this->type ? array_intersect_key(BookCatalog::FONTS, array_flip(BookCatalog::type($this->type)['fonts'])) : [],
-            'authors' => Author::orderBy('display_name')->pluck('display_name', 'id'),
-            'penNames' => $this->author_id ? PenName::where('author_id', $this->author_id)->orderByDesc('is_default')->pluck('name', 'id') : collect(),
+            'seller' => $seller = Author::house(),
+            'penNames' => PenName::where('author_id', $seller->id)->orderByDesc('is_default')->orderBy('name')->pluck('name', 'id'),
             'missing' => array_filter(['anthropic' => ! ApiKeys::get('anthropic'), 'kie' => ! ApiKeys::get('kie')]),
             'ideaTypes' => BookIdea::selectRaw('content_type, count(*) as n')->groupBy('content_type')->pluck('n', 'content_type'),
             'library' => $this->libraryOpen ? $this->libraryIdeas() : collect(),
@@ -158,9 +154,15 @@ class BookGenerator extends Page
         $this->illustration_style = $design['illustration_style'];
     }
 
-    public function updatedAuthorId(): void
+    /** Simpan nama sampul supaya bisa dipilih lagi, tanpa harus membuat buku dulu. */
+    public function savePenName(): void
     {
-        $this->pen_name_id = '';
+        $this->new_pen_name = trim($this->new_pen_name);
+        $this->validate(['new_pen_name' => 'required|string|max:100'], ['new_pen_name.required' => 'Ketik nama pena baru.']);
+        $pen = PenName::firstOrCreate(['author_id' => Author::house()->id, 'name' => $this->new_pen_name]);
+        $this->pen_name_id = (string) $pen->id;
+        $this->new_pen_name = '';
+        Notification::make()->title("Nama sampul \"{$pen->name}\" tersimpan")->success()->send();
     }
 
     // ── Topic ideas ─────────────────────────────────────────────────────
@@ -274,14 +276,14 @@ class BookGenerator extends Page
 
     public function generate(BookGeneratorService $books): void
     {
+        $seller = Author::house();
         $data = $this->validate([
             'main' => ['required', Rule::in(array_keys(BookCatalog::MAIN))],
             'type' => ['required', Rule::in(array_keys($this->main ? BookCatalog::typesFor($this->main) : []))],
             'topic' => 'required|string|min:15|max:5000',
             'title_text' => 'nullable|string|max:200',
             'dedication' => 'nullable|string|max:300',
-            'author_id' => 'required|exists:authors,id',
-            'pen_name_id' => ['nullable', Rule::when($this->pen_name_id !== 'new', [Rule::exists('pen_names', 'id')->where('author_id', $this->author_id)])],
+            'pen_name_id' => ['nullable', Rule::when($this->pen_name_id !== 'new', [Rule::exists('pen_names', 'id')->where('author_id', $seller->id)])],
             'new_pen_name' => ['nullable', 'string', 'max:100', Rule::requiredIf($this->pen_name_id === 'new')],
             'language' => Rule::in(array_keys(BookCatalog::LANGUAGES)),
             'word_target' => Rule::in(array_keys(BookCatalog::LENGTHS)),
@@ -299,7 +301,6 @@ class BookGenerator extends Page
             'type.required' => 'Pilih jenis konten.',
             'topic.required' => 'Tulis topiknya, atau pilih salah satu ide AI.',
             'topic.min' => 'Ceritakan topiknya sedikit lebih panjang.',
-            'author_id.required' => 'Pilih akun penulis yang menjual buku ini.',
             'new_pen_name.required' => 'Ketik nama pena baru.',
             'publish_at.required' => 'Pilih kapan buku terbit.',
         ]);
@@ -326,12 +327,12 @@ class BookGenerator extends Page
 
         $pen = $data['pen_name_id'] ?: null;
         if ($pen === 'new') {
-            $pen = PenName::firstOrCreate(['author_id' => $data['author_id'], 'name' => trim($data['new_pen_name'])])->id;
+            $pen = PenName::firstOrCreate(['author_id' => $seller->id, 'name' => trim($data['new_pen_name'])])->id;
         }
 
         $project = BookProject::create([
             'user_id' => auth()->id(),
-            'author_id' => $data['author_id'],
+            'author_id' => $seller->id,
             'pen_name_id' => $pen,
             'main_category' => $data['main'],
             'content_type' => $data['type'],

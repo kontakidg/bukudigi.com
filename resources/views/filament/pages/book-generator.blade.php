@@ -14,7 +14,7 @@
             ['s1', 'Mulai di sini: Fiksi atau Non-Fiksi. Semua pilihan di bawah mengikutinya.'],
             ['s2', 'Jenis konten menentukan cara buku ditulis dan bagian apa saja yang ada: pendahuluan, latihan, glosarium, daftar pustaka.'],
             ['s3', 'Tulis ide Anda, atau tekan Saran Ide AI. Claude mencari tren enam bulan terakhir dan memberi tiga ide beserta sumbernya. Ide disimpan di Pustaka Ide dan bisa dipakai lagi tanpa biaya.'],
-            ['s4', 'Pilih akun penjual dan nama di sampul. Judul boleh dikosongkan supaya AI yang mencarikan.'],
+            ['s4', 'Pilih nama di sampul (buku dijual akun admin). Judul boleh dikosongkan supaya AI yang mencarikan.'],
             ['s5', 'Makin panjang buku, makin lama dan mahal. Coba Mikro dulu.'],
             ['s6', 'Font dan ukuran halaman sudah disesuaikan. Ubah bila perlu, dan pilih jumlah ilustrasi.'],
             ['s7', 'Draft menunggu Anda, Terbit langsung live setelah semua pemeriksaan lolos, Jadwal terbit pada waktu pilihan. Buku yang gagal periksa selalu tetap draft.'],
@@ -154,23 +154,15 @@
         <h2 class="bg-h"><span class="bg-n">4</span>Penulis, Judul &amp; Bahasa</h2>
         <div class="bg-sub">
             <div>
-                <label class="t" for="author_id">Akun penulis <span class="bg-req">*</span></label>
-                <select id="author_id" class="bg-in" wire:model.live="author_id">
-                    <option value="">Pilih…</option>
-                    @foreach($authors as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
-                </select>
-                @if($authors->isEmpty())<p class="bg-help">Belum ada akun penulis. Buat dulu di menu Authors / daftar penulis.</p>@endif
-                @error('author_id')<p class="bg-err">{{ $message }}</p>@enderror
-            </div>
-            <div>
                 <label class="t" for="pen_name_id">Nama di sampul</label>
                 <select id="pen_name_id" class="bg-in" wire:model.live="pen_name_id">
-                    <option value="">{{ $authors[$author_id] ?? 'Nama akun penulis' }} (nama akun)</option>
+                    <option value="">{{ $seller->display_name }} (akun admin)</option>
                     @foreach($penNames as $id => $name)<option value="{{ $id }}">{{ $name }} (nama pena)</option>@endforeach
                     <option value="new">➕ Nama pena baru…</option>
                 </select>
                 @if($pen_name_id === 'new')
-                    <input class="bg-in" style="margin-top:.5rem" wire:model="new_pen_name" maxlength="100" placeholder="Nama pena baru" aria-label="Nama pena baru">
+                    <input class="bg-in" style="margin-top:.5rem" wire:model="new_pen_name" wire:keydown.enter="savePenName" maxlength="100" placeholder="Nama pena baru" aria-label="Nama pena baru">
+                    <button type="button" class="bg-btn" style="margin-top:.5rem" wire:click="savePenName">💾 Simpan nama</button>
                     @error('new_pen_name')<p class="bg-err">{{ $message }}</p>@enderror
                 @endif
                 @error('pen_name_id')<p class="bg-err">{{ $message }}</p>@enderror

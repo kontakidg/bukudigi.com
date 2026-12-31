@@ -47,6 +47,14 @@ class Author extends Model
         ];
     }
 
+    /** Akun penulis toko (milik admin pertama), dipakai Book Generator. Dibuat kalau belum ada. */
+    public static function house(): self
+    {
+        $admin = User::where('role', 'admin')->orderBy('id')->firstOrFail();
+
+        return self::firstOrCreate(['user_id' => $admin->id], ['display_name' => 'bukudigi', 'status' => 'verified', 'verified_at' => now()]);
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

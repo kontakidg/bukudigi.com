@@ -284,6 +284,13 @@ class BookGeneratorTest extends TestCase
             ->call('generate')->assertHasNoErrors()->assertRedirect();
 
         $p = BookProject::sole();
+        $this->assertTrue($p->author->is(Author::house()), 'Selalu akun admin, bukan penulis lain');
+        $this->assertSame('bukudigi', $p->author->display_name);
+
+        // Nama sampul tersimpan sendiri dan bisa dipilih lagi
+        Livewire::test(BookGenerator::class)->set('pen_name_id', 'new')->set('new_pen_name', '  Rara Senja ')
+            ->call('savePenName')->assertHasNoErrors()->assertSee('Rara Senja (nama pena)')->assertDontSee('Mara Ellison');
+        $this->assertSame(1, Author::house()->penNames()->where('name', 'Rara Senja')->count());
         $this->assertSame('June Hale', $p->authorName());
         $this->assertSame(65000, $p->price);
         $this->assertTrue(\Illuminate\Support\Carbon::parse("{$year}-01-01 10:00", 'Asia/Jakarta')->equalTo($p->publish_at));
