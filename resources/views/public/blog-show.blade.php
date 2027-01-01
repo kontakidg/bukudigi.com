@@ -91,7 +91,7 @@
                 @foreach($relevantBooks as $book)
                     <a href="{{ route('books.show', $book->slug) }}" class="group">
                         <div class="aspect-[3/4] overflow-hidden rounded-lg bg-slate-100">
-                            <img src="{{ $book->cover_thumb_path ? asset('storage/' . $book->cover_thumb_path) : asset('storage/' . $book->cover_path) }}" alt="{{ $book->title }}" class="h-full w-full object-cover transition group-hover:scale-105" loading="lazy">
+                            <x-book-cover :src="$book->cover_thumb_path ? asset('storage/' . $book->cover_thumb_path) : asset('storage/' . $book->cover_path)" :alt="$book->title" />
                         </div>
                         <h3 class="mt-2 text-xs font-semibold leading-snug text-slate-800 group-hover:text-brand-700 line-clamp-2">{{ $book->title }}</h3>
                         <p class="mt-1 text-xs text-slate-500">{{ $book->displayAuthor() }}</p>

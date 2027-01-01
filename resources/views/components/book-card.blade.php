@@ -3,10 +3,7 @@
 <a href="{{ route('books.show', $book) }}" class="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-brand-500 hover:shadow-md">
     <div class="relative aspect-[3/4] overflow-hidden bg-slate-100">
         @if($book->cover_path)
-            <img src="{{ \Illuminate\Support\Str::startsWith($book->cover_path, ['http://', 'https://']) ? $book->cover_path : asset('storage/'.$book->cover_path) }}"
-                 alt="{{ $book->title }}"
-                 loading="lazy"
-                 class="h-full w-full object-cover transition group-hover:scale-105">
+            <x-book-cover :src="\Illuminate\Support\Str::startsWith($book->cover_path, ['http://', 'https://']) ? $book->cover_path : asset('storage/'.$book->cover_path)" :alt="$book->title" />
         @else
             <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-100 to-brand-300 text-brand-700">
                 <svg class="h-16 w-16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
@@ -14,18 +11,23 @@
                 </svg>
             </div>
         @endif
-        @if($book->category)
-            <span class="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-slate-700 shadow">
-                {{ $book->category->name }}
-            </span>
-        @endif
-        @if($book->epub_master_path)
-            <span class="absolute right-2 top-2 rounded-full bg-indigo-600/95 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow" title="Tersedia format PDF + EPUB">
-                📖 EPUB
-            </span>
-        @endif
     </div>
     <div class="flex flex-1 flex-col p-3">
+        {{-- Label ditaruh di bawah gambar supaya tidak menutupi judul di sampul --}}
+        @if($book->category || $book->epub_master_path)
+            <div class="mb-2 flex flex-wrap items-center gap-1">
+                @if($book->category)
+                    <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                        {{ $book->category->name }}
+                    </span>
+                @endif
+                @if($book->epub_master_path)
+                    <span class="rounded-full bg-indigo-600/95 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white" title="Tersedia format PDF + EPUB">
+                        📖 EPUB
+                    </span>
+                @endif
+            </div>
+        @endif
         <h3 class="line-clamp-2 text-sm font-semibold text-slate-900 group-hover:text-brand-600">
             {{ $book->title }}
         </h3>

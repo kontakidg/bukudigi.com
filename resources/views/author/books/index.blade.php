@@ -158,8 +158,7 @@
                                         <div class="flex items-center gap-3">
                                             <div class="h-14 w-10 flex-shrink-0 overflow-hidden rounded bg-slate-100">
                                                 @if($book->cover_path)
-                                                    <img src="{{ \Illuminate\Support\Str::startsWith($book->cover_path, ['http://','https://']) ? $book->cover_path : asset('storage/'.$book->cover_path) }}"
-                                                         alt="" class="h-full w-full object-cover">
+                                                    <x-book-cover :src="\Illuminate\Support\Str::startsWith($book->cover_path, ['http://','https://']) ? $book->cover_path : asset('storage/'.$book->cover_path)" alt="" />
                                                 @endif
                                             </div>
                                             <div>
