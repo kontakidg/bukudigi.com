@@ -14,6 +14,8 @@ class Carousel extends Model
         'prompt' => 'Prompt AI',
     ];
 
+    public const PLATFORMS = ['instagram' => 'Instagram', 'facebook' => 'Facebook', 'threads' => 'Threads'];
+
     public const STATUSES = [
         'waiting' => 'Menunggu dibuat',
         'writing' => 'Sedang dibuat',

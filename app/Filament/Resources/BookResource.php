@@ -315,6 +315,11 @@ class BookResource extends Resource
             \App\Jobs\PostBookToInstagramJob::dispatch($r->id)->delay(now()->addSeconds(30));
         }
 
+        // Auto-post ke Threads (kalau toggle di Site Settings menyala)
+        if (app(\App\Services\ThreadsService::class)->enabled()) {
+            \App\Jobs\PostBookToThreadsJob::dispatch($r->id)->delay(now()->addSeconds(45));
+        }
+
         if ($notify) {
             Notification::make()->title('Buku disetujui & author dinotifikasi')->success()->send();
         }

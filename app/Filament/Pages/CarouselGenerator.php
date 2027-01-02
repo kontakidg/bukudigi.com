@@ -40,7 +40,7 @@ class CarouselGenerator extends Page implements HasForms, HasTable
 
     protected static ?int $navigationSort = 3;
 
-    protected static ?string $title = 'Generator Carousel Instagram';
+    protected static ?string $title = 'Generator Carousel';
 
     protected static ?string $slug = 'generator-carousel';
 
@@ -57,7 +57,7 @@ class CarouselGenerator extends Page implements HasForms, HasTable
         $this->form->fill([
             'count' => 7, 'every_days' => 2, 'start_date' => now()->addDay()->toDateString(), 'time' => '19:00',
             'slide_count' => 7, 'pillar' => 'campur', 'picked' => [], 'topics' => '',
-            'platforms' => ['instagram', 'facebook'], 'review' => true,
+            'platforms' => array_keys(Carousel::PLATFORMS), 'review' => true,
         ]);
     }
 
@@ -81,7 +81,7 @@ class CarouselGenerator extends Page implements HasForms, HasTable
                     Forms\Components\CheckboxList::make('picked')->label('Saran topik (centang yang dipakai)')->options(fn () => $this->ideaOptions())->columns(2)->columnSpanFull(),
                     Forms\Components\Textarea::make('topics')->label('Topik sendiri (opsional, satu per baris)')->rows(3)->maxLength(2000)->columnSpanFull()
                         ->helperText('Bila topik yang dipilih lebih sedikit dari jumlah carousel, sisanya dipilih AI.'),
-                    Forms\Components\CheckboxList::make('platforms')->label('Posting ke')->options(['instagram' => 'Instagram', 'facebook' => 'Facebook'])->required()->columns(2),
+                    Forms\Components\CheckboxList::make('platforms')->label('Posting ke')->options(Carousel::PLATFORMS)->required()->columns(3),
                     Forms\Components\Toggle::make('review')->label('Saya periksa dulu sebelum diposting')->helperText('Carousel menunggu tombol Setujui.'),
                 ]),
         ]);
@@ -172,8 +172,8 @@ class CarouselGenerator extends Page implements HasForms, HasTable
     public function notice(): ?string
     {
         $publisher = app(CarouselPublisher::class);
-        if (! $publisher->connected('instagram') && ! $publisher->connected('facebook')) {
-            return '⚠️ Instagram dan Facebook belum tersambung. Carousel tetap dibuat, tetapi tidak dikirim. Cek Site Settings.';
+        if (! collect(array_keys(Carousel::PLATFORMS))->contains(fn ($p) => $publisher->connected($p))) {
+            return '⚠️ Instagram, Facebook, dan Threads belum tersambung. Carousel tetap dibuat, tetapi tidak dikirim. Cek Site Settings.';
         }
         $left = Carousel::whereIn('status', ['waiting', 'writing'])->count();
 
@@ -213,16 +213,17 @@ class CarouselGenerator extends Page implements HasForms, HasTable
             ->filters([
                 Tables\Filters\SelectFilter::make('status')->options(Carousel::STATUSES)->multiple(),
                 Tables\Filters\SelectFilter::make('pillar')->label('Jenis konten')->options(Carousel::PILLARS)->multiple(),
-                Tables\Filters\SelectFilter::make('tujuan')->label('Tujuan posting')->options(['instagram' => 'Instagram', 'facebook' => 'Facebook'])
+                Tables\Filters\SelectFilter::make('tujuan')->label('Tujuan posting')->options(Carousel::PLATFORMS)
                     ->query(fn (Builder $query, array $data) => $query->when($data['value'] ?? null, fn ($q, $p) => $q->whereJsonContains('platforms', $p))),
                 Tables\Filters\SelectFilter::make('terkirim')->label('Terkirim ke')
                     ->options([
-                        'instagram' => 'Sudah di Instagram', 'facebook' => 'Sudah di Facebook',
-                        'belum-instagram' => 'Belum di Instagram', 'belum-facebook' => 'Belum di Facebook',
+                        'instagram' => 'Sudah di Instagram', 'facebook' => 'Sudah di Facebook', 'threads' => 'Sudah di Threads',
+                        'belum-instagram' => 'Belum di Instagram', 'belum-facebook' => 'Belum di Facebook', 'belum-threads' => 'Belum di Threads',
                     ])
                     ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
-                        'instagram', 'facebook' => $query->whereNotNull('results->'.$data['value']),
+                        'instagram', 'facebook', 'threads' => $query->whereNotNull('results->'.$data['value']),
                         'belum-instagram' => $query->whereNull('results->instagram'),
+                        'belum-threads' => $query->whereNull('results->threads'),
                         'belum-facebook' => $query->whereNull('results->facebook'),
                         default => $query,
                     }),

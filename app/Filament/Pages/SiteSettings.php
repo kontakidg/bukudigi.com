@@ -41,6 +41,7 @@ class SiteSettings extends Page implements HasForms
             'marketplace_enabled' => (bool) Setting::get('marketplace_enabled'),
             'resend_enabled' => (bool) Setting::get('resend_enabled'),
             'instagram_autopost_enabled' => (bool) Setting::get('instagram_autopost_enabled'),
+            'threads_autopost_enabled' => (bool) Setting::get('threads_autopost_enabled'),
             'mail_from_address' => Setting::get('mail_from_address') ?: 'noreply@bukudigi.com',
             'author_verification_level' => Setting::get('author_verification_level', '1'),
             'curation_min_score' => BookCuration::minScore(),
@@ -106,6 +107,10 @@ class SiteSettings extends Page implements HasForms
                     Forms\Components\Toggle::make('instagram_autopost_enabled')
                         ->label('Posting juga ke Instagram')
                         ->helperText('Nyalakan setelah token Instagram diisi. Berlaku untuk buku & artikel yang terbit sesudahnya.'),
+                    $this->secretInput('threads_access_token', 'Threads Access Token', 'services.threads.access_token'),
+                    Forms\Components\Toggle::make('threads_autopost_enabled')
+                        ->label('Posting juga ke Threads')
+                        ->helperText('Nyalakan setelah token Threads diisi. Token diperpanjang otomatis tiap minggu.'),
                 ]),
 
             Forms\Components\Section::make('Email (Resend)')
@@ -242,6 +247,7 @@ class SiteSettings extends Page implements HasForms
             'marketplace_enabled' => 'marketplace',
             'resend_enabled' => 'mail',
             'instagram_autopost_enabled' => 'social',
+            'threads_autopost_enabled' => 'social',
             'mail_from_address' => 'mail',
             'author_verification_level' => 'author',
             'curation_min_score' => 'curation',
@@ -252,7 +258,7 @@ class SiteSettings extends Page implements HasForms
             'maintenance_show_contact' => 'maintenance',
         ];
 
-        foreach (['anthropic_api_key', 'kie_api_key', 'facebook_page_access_token', 'instagram_access_token', 'resend_api_key'] as $key) {
+        foreach (['anthropic_api_key', 'kie_api_key', 'facebook_page_access_token', 'instagram_access_token', 'threads_access_token', 'resend_api_key'] as $key) {
             if (filled($secret = trim((string) ($data[$key] ?? '')))) {
                 Setting::setSecret($key, $secret);
             }

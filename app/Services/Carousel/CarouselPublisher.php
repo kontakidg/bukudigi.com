@@ -5,16 +5,21 @@ namespace App\Services\Carousel;
 use App\Models\Carousel;
 use App\Services\FacebookPageService;
 use App\Services\InstagramService;
+use App\Services\ThreadsService;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 class CarouselPublisher
 {
-    public function __construct(private InstagramService $instagram, private FacebookPageService $facebook) {}
+    public function __construct(private InstagramService $instagram, private FacebookPageService $facebook, private ThreadsService $threads) {}
 
     public function connected(string $platform): bool
     {
-        return $platform === 'instagram' ? $this->instagram->enabled() : $this->facebook->isActive();
+        return match ($platform) {
+            'instagram' => $this->instagram->enabled(),
+            'threads' => $this->threads->enabled(),
+            default => $this->facebook->isActive(),
+        };
     }
 
     /** Kirim paling banyak satu carousel yang jatuh tempo. */
@@ -22,7 +27,7 @@ class CarouselPublisher
     {
         // Proses yang mati di tengah pengiriman: jangan diulang otomatis, bisa jadi sudah tayang.
         Carousel::where('status', 'posting')->where('updated_at', '<', now()->subMinutes(15))
-            ->update(['status' => 'failed', 'error' => 'Pengiriman terhenti. Cek di Facebook/Instagram sebelum mengirim ulang.']);
+            ->update(['status' => 'failed', 'error' => 'Pengiriman terhenti. Cek di media sosial sebelum mengirim ulang.']);
 
         // Antrean yang menumpuk tetap diberi jarak.
         if (Carousel::where('posted_at', '>', now()->subMinutes(25))->exists()) {
@@ -55,16 +60,18 @@ class CarouselPublisher
             }
             $targets = array_filter($carousel->platforms, fn ($p) => $this->connected($p));
             if (! $targets) {
-                throw new RuntimeException('Facebook/Instagram belum tersambung atau tombolnya mati di Site Settings.');
+                throw new RuntimeException('Tujuan posting belum tersambung atau tombolnya mati di Site Settings.');
             }
             $results = $carousel->results ?? [];
             foreach ($targets as $platform) {
                 if (isset($results[$platform])) {
                     continue;
                 }
-                $results[$platform] = $platform === 'instagram'
-                    ? $this->instagram->postCarousel($urls, $carousel->caption)
-                    : $this->facebook->postAlbum($urls, $carousel->caption);
+                $results[$platform] = match ($platform) {
+                    'instagram' => $this->instagram->postCarousel($urls, $carousel->caption),
+                    'threads' => $this->threads->postCarousel($urls, $carousel->caption),
+                    default => $this->facebook->postAlbum($urls, $carousel->caption),
+                };
                 $carousel->update(['results' => $results]);
             }
         } catch (\Throwable $e) {

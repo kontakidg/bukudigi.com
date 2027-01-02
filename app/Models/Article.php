@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Jobs\PostArticleToInstagramJob;
+use App\Jobs\PostArticleToThreadsJob;
 use App\Services\InstagramService;
+use App\Services\ThreadsService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -37,6 +39,7 @@ class Article extends Model
         return [
             'published_at' => 'datetime',
             'fb_posted_at' => 'datetime',
+            'threads_posted_at' => 'datetime',
             'ig_posted_at' => 'datetime',
             'views_count'  => 'integer',
             'ai_generated' => 'boolean',
@@ -58,6 +61,12 @@ class Article extends Model
                 && $article->ig_posted_at === null
                 && app(InstagramService::class)->enabled()) {
                 PostArticleToInstagramJob::dispatch($article->id)->delay(now()->addSeconds(30));
+            }
+            if ($article->status === 'published'
+                && ($article->wasRecentlyCreated || $article->wasChanged('status'))
+                && $article->threads_posted_at === null
+                && app(ThreadsService::class)->enabled()) {
+                PostArticleToThreadsJob::dispatch($article->id)->delay(now()->addSeconds(45));
             }
         });
     }

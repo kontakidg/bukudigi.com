@@ -5,6 +5,7 @@ use App\Services\ArticleService;
 use App\Services\AuthorService;
 use App\Services\Carousel\CarouselGenerator;
 use App\Services\Carousel\CarouselPublisher;
+use App\Services\ThreadsService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -59,3 +60,10 @@ Artisan::command('carousel:publish', function (CarouselPublisher $publisher) {
 
 Schedule::command('carousel:generate')->everyMinute()->withoutOverlapping(20)->runInBackground();
 Schedule::command('carousel:publish')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground();
+
+// Token Threads berumur 60 hari: perpanjang tiap minggu.
+Artisan::command('threads:refresh-token', function (ThreadsService $threads) {
+    $this->info($threads->refreshToken() ? 'Token Threads aman.' : 'Perpanjang token Threads gagal, cek log.');
+})->purpose('Extend the Threads access token');
+
+Schedule::command('threads:refresh-token')->weeklyOn(1, '03:00');

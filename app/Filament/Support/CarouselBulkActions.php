@@ -57,7 +57,7 @@ class CarouselBulkActions
                     }),
                 self::action('platform', 'Ubah tujuan posting', 'heroicon-o-share')
                     ->form([Forms\Components\CheckboxList::make('platforms')->label('Posting ke')
-                        ->options(['instagram' => 'Instagram', 'facebook' => 'Facebook'])->default(['instagram', 'facebook'])->required()])
+                        ->options(Carousel::PLATFORMS)->default(array_keys(Carousel::PLATFORMS))->required()])
                     ->action(fn (Collection $records, array $data) => self::apply($records, ['waiting', 'draft', 'scheduled', 'failed'],
                         fn () => ['platforms' => json_encode(array_values(array_unique($data['platforms'])))],
                         'tujuan posting diubah', 'sudah terkirim atau sedang diproses.')),
