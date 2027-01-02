@@ -4,8 +4,9 @@ const V = new URL(location.href).searchParams.get('v') || '0';
 const SHELL = `bd-shell-${V}`;
 const q = `?v=${V}`;
 const FILES = [
-  ...['store', 'voice', 'ui', 'epub', 'textview', 'pdf', 'own', 'reader', 'app'].map((m) => `/reader-app/${m}.js${q}`),
+  ...['store', 'voice', 'narator', 'ui', 'epub', 'textview', 'pdf', 'own', 'reader', 'app'].map((m) => `/reader-app/${m}.js${q}`),
   `/reader-app/style.css${q}`, '/app.webmanifest', '/reader-app/icon-192.png',
+  ...['pekerja.js', 'ort.js', 'ort-benang.js'].map((f) => `/reader-app/suara/${f}`),
   '/reader-app/pdfjs/pdf.min.js', '/reader-app/pdfjs/pdf.worker.min.js',
 ];
 addEventListener('install', (e) => e.waitUntil((async () => {
@@ -41,6 +42,9 @@ addEventListener('fetch', (e) => {
         } catch { return (await saved()) || Response.error(); }
       })());
     }
+  } else if (own && u.pathname.startsWith('/reader-app/suara/') && !u.pathname.endsWith('.js')) {
+    // Berkas suara disimpan aplikasi sendiri dan bertahan saat versi aplikasi berganti.
+    e.respondWith((async () => (await caches.match(r, { cacheName: 'bd-suara-1' })) || fetch(r))());
   } else if (own && (u.pathname.startsWith('/reader-app/') || u.pathname === '/app.webmanifest')) e.respondWith(keep(SHELL, r));
   else if (r.destination === 'image') e.respondWith(keep('bd-covers', r));
 });

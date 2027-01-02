@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(ReaderKeysPlugin.class);
+        registerPlugin(NaratorPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

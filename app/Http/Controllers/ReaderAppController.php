@@ -24,7 +24,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** Aplikasi Reader (PWA Android & iPhone) di /app: cangkang, daftar buku, file, sinkronisasi. */
 class ReaderAppController extends DownloadController
 {
-    private const MODULES = ['store', 'voice', 'ui', 'epub', 'textview', 'pdf', 'own', 'reader', 'app'];
+    private const MODULES = ['store', 'voice', 'narator', 'ui', 'epub', 'textview', 'pdf', 'own', 'reader', 'app'];
 
     /** Cangkang statis tanpa data pembeli, supaya aman disimpan service worker untuk offline. */
     public function shell(): Response
@@ -32,6 +32,7 @@ class ReaderAppController extends DownloadController
         $files = array_map(fn ($m) => public_path("reader-app/$m.js"), self::MODULES);
         $files[] = public_path('reader-app/style.css');
         $files[] = public_path('app-sw.js');
+        $files[] = public_path('reader-app/suara/pekerja.js');
         $version = substr(md5(implode('', array_map('md5_file', $files))), 0, 10);
 
         $imports = [];
@@ -42,16 +43,19 @@ class ReaderAppController extends DownloadController
         $hash = base64_encode(hash('sha256', $map, true));
 
         // Naskah penulis ditampilkan di asal yang sama dengan sesi pembeli: skrip sisipan dilarang total.
-        $csp = "default-src 'none'; script-src 'self' 'sha256-$hash'; worker-src 'self'; "
+        $csp = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-$hash'; worker-src 'self'; "
             ."style-src 'self' 'unsafe-inline'; img-src 'self' https: blob: data:; font-src 'self' blob: data:; "
-            ."connect-src 'self'; manifest-src 'self'; "
+            ."media-src blob: data:; connect-src 'self'; manifest-src 'self'; "
             ."base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
         return response()->view('reader.app', compact('version', 'map'))->withHeaders([
             'Content-Security-Policy' => $csp,
             'X-Robots-Tag' => 'noindex',
             'Cache-Control' => 'no-cache, private',
-        ]);
+        ] + (config('reader.isolated') ? [
+            'Cross-Origin-Opener-Policy' => 'same-origin',
+            'Cross-Origin-Embedder-Policy' => 'credentialless',
+        ] : []));
     }
 
     /** Status login; sekaligus memasang cookie XSRF-TOKEN yang segar. */

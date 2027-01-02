@@ -31,3 +31,7 @@ yarn-error.log
 /storage/app/private/author-docs
 NEXT-STEPS.md
 *.bak
+
+# Suara narator: besar, diunggah terpisah (docs/APLIKASI.md)
+/public/reader-app/suara/*.onnx
+/public/reader-app/suara/*.wasm

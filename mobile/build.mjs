@@ -11,11 +11,11 @@ await cp('../public/reader-app', 'www/reader-app', { recursive: true });
 await writeFile('www/flavor.js', 'window.BD_SHOP=false;\n');
 await copyFile('node_modules/@capacitor/core/dist/capacitor.js', 'www/capacitor.js');
 
-const mods = ['store', 'voice', 'ui', 'epub', 'textview', 'pdf', 'own', 'reader', 'app'];
+const mods = ['store', 'voice', 'narator', 'ui', 'epub', 'textview', 'pdf', 'own', 'reader', 'app'];
 const map = JSON.stringify({ imports: Object.fromEntries(mods.map((m) => [`bd/${m}`, `/reader-app/${m}.js`])) });
 const boot = `window.BD_SITE=${JSON.stringify(site)};`;
 const sha = (s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`;
-const csp = `default-src 'self'; script-src 'self' ${sha(map)} ${sha(boot)}; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: blob: data: ${site}; font-src 'self' blob: data:; connect-src 'self' ${site}; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'`;
+const csp = `default-src 'self'; script-src 'self' 'wasm-unsafe-eval' ${sha(map)} ${sha(boot)}; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: blob: data: ${site}; font-src 'self' blob: data:; media-src blob: data:; connect-src 'self' ${site}; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'`;
 await writeFile('www/index.html', `<!DOCTYPE html>
 <html lang="id" data-app="dark">
 <head>

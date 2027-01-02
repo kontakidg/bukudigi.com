@@ -70,20 +70,28 @@
             selama pemeriksaan.
         </p>
 
-        <h2>9. Batasan Tanggung Jawab</h2>
+        <h2 id="narator">9. Narator di Aplikasi</h2>
+        <p>
+            Suara narator dibuat oleh komputer, bukan rekaman manusia, dengan model Supertonic 3 dari Supertone Inc.
+            (lisensi Open RAIL-M). Dengan memakai narator kamu wajib mematuhi
+            <a href="/reader-app/suara/LISENSI.txt" class="text-brand-600 font-semibold">batasan pemakaian di paragraf 5 dan Lampiran A lisensinya</a>,
+            antara lain tidak memakainya untuk melanggar hukum, menipu, meniru orang lain tanpa izin, atau merugikan orang lain.
+        </p>
+
+        <h2>10. Batasan Tanggung Jawab</h2>
         <p>
             Isi buku bersifat informasi atau hiburan, bukan nasihat profesional. Sejauh diizinkan hukum, tanggung jawab
             kami terbatas pada nilai transaksi yang kamu bayarkan. Ketentuan ini tidak mengurangi hak konsumen menurut
             undang-undang.
         </p>
 
-        <h2>10. Hukum yang Berlaku</h2>
+        <h2>11. Hukum yang Berlaku</h2>
         <p>
             Syarat ini tunduk pada hukum Republik Indonesia. Sengketa diselesaikan lebih dulu secara musyawarah; konsumen
             tetap berhak memakai jalur perlindungan konsumen yang tersedia.
         </p>
 
-        <h2>11. Kontak</h2>
+        <h2>12. Kontak</h2>
         <p>
             Email <a href="mailto:hello@bukudigi.com" class="text-brand-600 font-semibold">hello@bukudigi.com</a> atau lihat
             <a href="{{ route('kontak') }}" class="text-brand-600">halaman kontak</a> untuk alamat dan WhatsApp.

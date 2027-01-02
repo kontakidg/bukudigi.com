@@ -36,7 +36,7 @@ export const files = {
 // ── Keadaan aplikasi ───────────────────────────────────────────────────
 export const DEFAULTS = {
   appTheme: 'dark', theme: 'dark', darkFirst: true, font: 'serif', size: 19, line: 1.6, margin: 22, align: 'auto', flow: 'page',
-  dim: 0, awake: true, onehand: false, volume: true, goal: 15, rate: 1, narrator: 'auto', cpm: 1000, remind: '', sort: 'recent', guest: false,
+  dim: 0, awake: true, onehand: false, volume: true, goal: 15, rate: 1, narrator: 'auto', voiceId: 'wanita', voiceEn: 'wanita', cpm: 1000, remind: '', sort: 'recent', guest: false,
 };
 export const db0 = { user: null, books: [], own: [], states: {}, marks: {}, days: {}, otherDays: {}, settings: { ...DEFAULTS }, offline: {}, dirty: { states: [], marks: [], days: [] }, device: '' };
 export const S = structuredClone(db0);

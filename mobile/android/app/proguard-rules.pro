@@ -23,3 +23,6 @@
 -keep class com.bukudigi.reader.** { *; }
 -keep class com.getcapacitor.** { *; }
 -keep @com.getcapacitor.annotation.CapacitorPlugin public class * { *; }
+
+# ONNX Runtime dipanggil dari kode asli (JNI).
+-keep class ai.onnxruntime.** { *; }

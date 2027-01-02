@@ -1,5 +1,6 @@
 // Layar baca: bilah alat, tampilan, pencarian, sorotan, suara, dan catatan waktu baca.
-import { wanted, findVoice, langName, installSteps } from 'bd/voice';
+import { wanted, langName } from 'bd/voice';
+import * as Narator from 'bd/narator';
 import { S, save, native, plugin, keys, paint, bookFile, hasFile, setState, putMark, dropMark, marksOf, addSeconds, sync } from 'bd/store';
 import { h, icon, ib, sheet, closeSheet, sheetOpen, toast, seg, toggle, range, minutes, debounce } from 'bd/ui';
 import { EpubBook } from 'bd/epub';
@@ -9,7 +10,7 @@ import { PdfView, PdfTextBook, openPdf, outline } from 'bd/pdf';
 export const COLORS = ['kuning', 'hijau', 'biru', 'merah'];
 export const THEMES = [['light', 'Putih'], ['paper', 'Kertas'], ['sepia', 'Sepia'], ['dark', 'Malam'], ['black', 'Hitam']];
 const FONTS = [['serif', 'Serif'], ['sans', 'Sans'], ['round', 'Bulat'], ['mono', 'Mesin tik'], ['book', 'Asli buku']];
-const Awake = plugin('KeepAwake'), Tts = plugin('TextToSpeech'), Share = plugin('Share'), Keys = keys, Bar = plugin('StatusBar');
+const Awake = plugin('KeepAwake'), Share = plugin('Share'), Keys = keys, Bar = plugin('StatusBar');
 
 export async function shareText(text, title) {
   try {
@@ -64,6 +65,7 @@ export class Reader {
     on(this.el, 'pointerdown', () => { this.lastAct = Date.now(); }, { passive: true });
     let wheel = 0;
     on(this.host, 'wheel', (e) => { if (this.view instanceof TextView && S.settings.flow === 'page' && Date.now() - wheel > 350 && Math.abs(e.deltaY) > 8) { wheel = Date.now(); this.turn(e.deltaY > 0); } }, { passive: true });
+    this.offs.push(Narator.onInterrupt(() => this.stopTts()));
     if (Keys) Keys.addListener('volume', (e) => this.turn(e.down)).then((l) => this.offs.push(() => l.remove()));
     this.clock = setInterval(() => {
       if (!document.hidden && this.view && (this.speaking || Date.now() - this.lastAct < 180000)) addSeconds(10);
@@ -133,7 +135,7 @@ export class Reader {
     this.modeBtn.textContent = mode === 'pdf' ? 'Teks' : 'PDF';
     this.modeBtn.setAttribute('aria-label', mode === 'pdf' ? 'Pindah ke tampilan teks' : 'Lihat halaman PDF asli');
     this.setBtn.hidden = false;
-    this.ttsBtn.hidden = mode === 'pdf' || !(Tts || 'speechSynthesis' in window);
+    this.ttsBtn.hidden = mode === 'pdf';
     this.load.hidden = true;
     this.moved();
   }
@@ -273,7 +275,7 @@ export class Reader {
       text && seg('Jarak baris', [[1.4, 'Rapat'], [1.6, 'Sedang'], [1.85, 'Lega']], s.line, (v) => this.look('line', v)),
       text && seg('Tepi halaman', [[14, 'Tipis'], [22, 'Sedang'], [36, 'Lebar']], s.margin, (v) => this.look('margin', v)),
       text && seg('Perataan', [['auto', 'Kiri'], ['justify', 'Kiri-kanan']], s.align, (v) => this.look('align', v)),
-      !this.ttsBtn.hidden && seg('Bahasa narator', [['auto', 'Ikuti buku'], ['id', 'Indonesia'], ['en', 'English']], s.narrator, (v) => { this.look('narrator', v, false); if (this.speaking) this.startTts(this.spot?.a); }),
+      ...(this.ttsBtn.hidden ? [] : this.narratorFields()),
       toggle('Layar tetap menyala', s.awake, (v) => { this.look('awake', v, false); this.awake(true); }),
       text && toggle('Mode satu tangan', s.onehand, (v) => this.look('onehand', v, false), 'Ketuk sisi mana pun untuk maju'),
       native && Keys && toggle('Tombol volume untuk pindah halaman', s.volume, (v) => this.look('volume', v, false)),
@@ -410,76 +412,83 @@ export class Reader {
   async startTts(from) {
     if (this.mode === 'pdf' || !this.view) return;
     this.stopTts();
+    Narator.unlock(this.book.title);
     const run = (this.speaking = Symbol('suara'));
+    this.waiting = true;
     this.applyLook();
     this.drawTts(true);
     const v = this.view;
     let c = from ?? v.at ?? 0, s = v.s;
-    this.voice = undefined;
     this.spot = { s, a: c };
     try {
+      if (!(await Narator.ready())) { if (this.speaking === run) { this.stopTts(); this.voiceSheet(c); } return; }
       while (this.speaking === run) {
         const text = await v.book.text(s);
-        if (!(await this.pickVoice(text, run))) return;
-        for (const [a, b] of sentences(text, c, blockStarts(await v.book.element(s)))) {
+        this.lang = await wanted(v.book, text);
+        if (this.speaking !== run) return;
+        this.voice = S.settings[this.lang === 'id' ? 'voiceId' : 'voiceEn'];
+        this.drawTts(true);
+        const all = [...sentences(text, c, blockStarts(await v.book.element(s)))];
+        for (const [i, [a, b]] of all.entries()) {
           if (this.speaking !== run) return;
           v.flash(a, b);
           if (!v.visible(a)) v.jump(a, true);
           this.spot = { s, a };
-          await this.say(text.slice(a, b));
+          const said = this.say(text.slice(a, b), run);
+          for (const [x, y] of all.slice(i + 1, i + 3)) if (this.speaking === run) Narator.prepare(text.slice(x, y), this.lang, this.voice);
+          await said;
         }
         if (this.speaking !== run) return;
         if (this.sleepAt === 'bab' || s >= v.book.sections.length - 1) break;
         s++; c = 0;
         await v.show(s);
       }
-    } catch (e) { console.warn(e); if (this.speaking === run) toast('Suara tidak tersedia di perangkat ini.'); }
+    } catch (e) { console.warn(e); if (this.speaking === run) toast('Narator gagal dijalankan. Coba tutup aplikasi lain, lalu ulangi.'); }
     if (this.speaking === run) this.stopTts();
   }
-  say(text) {
+  say(text, run) {
     if (this.sleepAt && this.sleepAt !== 'bab' && Date.now() > this.sleepAt) { this.stopTts(); return Promise.resolve(); }
-    const v = this.voice; // null = pembaca memilih tetap memakai suara bawaan perangkat
-    const lang = v?.tag || (Tts ? 'en-US' : this.lang); // plugin menolak bahasa yang tidak dipunyai perangkat
-    if (Tts) return Tts.speak({ text, lang, voice: v?.index ?? -1, rate: S.settings.rate, category: 'playback' });
-    return new Promise((ok, no) => {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang;
-      u.rate = S.settings.rate;
-      if (v) u.voice = v.voice;
-      u.onend = ok;
-      u.onerror = (e) => (/interrupted|canceled/.test(e.error) ? ok() : no(e.error));
-      this.utter = u; // tanpa acuan, sebagian browser membuang ucapan di tengah jalan
-      speechSynthesis.speak(u);
-    });
+    return Narator.say(text, this.lang, this.voice, () => { if (this.waiting && this.speaking === run) { this.waiting = false; this.drawTts(true); } });
   }
-  /** Pilih suara untuk bagian ini. False = tidak ada suara yang cocok, pembaca diberi tahu dan tidak dibacakan. */
-  async pickVoice(text, run) {
-    const lang = await wanted(this.view.book, text);
-    if (this.speaking !== run) return false;
-    if (lang === this.lang && this.voice !== undefined) return true;
-    const v = await findVoice(lang);
-    if (this.speaking !== run) return false;
-    if (!v && this.anyVoice !== lang) { const at = this.spot?.a; this.stopTts(); this.noVoice(lang, at); return false; }
-    this.lang = lang;
-    this.voice = v;
-    this.drawTts(true);
-    return true;
+  /** Web: suara diunduh sekali. APK sudah membawanya sendiri. */
+  async voiceSheet(from) {
+    const size = await Narator.size().catch(() => 0);
+    if (!size) return toast('Perlu internet sekali untuk memasang suara narator.');
+    const stop = new AbortController();
+    const bar = h('i', { style: 'width:0' }), note = h('p', { class: 'lead', role: 'status' }, `Suara wanita dan pria, Indonesia dan English. Ukurannya ${Math.round(size / 1e6)} MB, cukup sekali. Setelah itu narator jalan tanpa internet.`);
+    const track = h('div', { class: 'track', hidden: true, style: 'margin-top:14px' }, bar);
+    const go = h('button', { class: 'btn', style: 'margin-top:18px', onclick: async () => {
+      go.hidden = true; track.hidden = false;
+      try {
+        await Narator.download((p) => { bar.style.width = `${p * 100}%`; note.textContent = `Memasang suara narator… ${Math.floor(p * 100)}%`; }, stop.signal);
+        if (stop.signal.aborted) return;
+        closeSheet();
+        if (!this.closed) this.startTts(from);
+      } catch (e) {
+        if (stop.signal.aborted) return;
+        console.warn(e);
+        note.textContent = e.name === 'QuotaExceededError' ? 'Ruang penyimpanan tidak cukup. Kosongkan sedikit, lalu coba lagi.' : 'Unduhan terputus. Yang sudah masuk tidak diulang.';
+        go.textContent = 'Coba lagi'; go.hidden = false;
+      }
+    } }, 'Pasang suara');
+    sheet('Pasang suara narator', [note, track, go], { onclose: () => stop.abort() });
   }
-  noVoice(lang, at) {
-    sheet(`Suara ${langName(lang)} belum ada`, [
-      h('p', { class: 'lead' }, `Perangkat ini belum punya suara ${langName(lang)}. Kalau dipaksakan, bukunya dibaca dengan logat bahasa lain.`),
-      h('ol', { class: 'steps' }, installSteps().map((t) => h('li', {}, t))),
-      Keys && h('button', { class: 'btn', onclick: () => { closeSheet(); Keys.voiceSettings().catch(() => toast('Buka Setelan HP, lalu cari text-to-speech.')); } }, 'Buka pengaturan suara'),
-      h('button', { class: 'btn soft', onclick: () => { closeSheet(); this.anyVoice = lang; this.startTts(at); } }, 'Tetap bacakan'),
-    ]);
+  narratorFields() {
+    const again = () => { if (this.speaking) this.startTts(this.spot?.a); };
+    const pick = (k) => (v) => { this.look(k, v, false); again(); };
+    const sex = [['wanita', 'Wanita'], ['pria', 'Pria']], s = S.settings;
+    return [
+      seg('Bahasa narator', [['auto', 'Ikuti buku'], ['id', 'Indonesia'], ['en', 'English']], s.narrator, pick('narrator')),
+      seg('Narator Indonesia', sex, s.voiceId, pick('voiceId')),
+      seg('Narator English', sex, s.voiceEn, pick('voiceEn')),
+    ];
   }
   drawTts(on) {
     this.ttsBar.hidden = !on;
     this.ttsBtn.classList.toggle('on', on);
     if (!on) return;
-    const rate = h('button', { class: 'chip', 'aria-label': 'Kecepatan suara', onclick: () => { const r = [0.8, 1, 1.2, 1.5, 1.8]; S.settings.rate = r[(r.indexOf(S.settings.rate) + 1) % r.length]; save('settings'); rate.textContent = `${String(S.settings.rate).replace('.', ',')}×`; this.startTts(this.spot?.a); } }, `${String(S.settings.rate).replace('.', ',')}×`);
-    const N = ['auto', 'id', 'en'], now = S.settings.narrator;
-    const narrator = h('button', { class: 'chip lang', 'aria-label': 'Bahasa narator', onclick: () => { S.settings.narrator = N[(N.indexOf(now) + 1) % N.length]; save('settings'); this.startTts(this.spot?.a); } }, now === 'auto' ? (this.voice === undefined ? 'Otomatis' : `Otomatis: ${langName(this.lang)}`) : langName(now));
+    const rate = h('button', { class: 'chip', 'aria-label': 'Kecepatan suara', onclick: () => { const r = [0.8, 1, 1.2, 1.5, 1.8]; S.settings.rate = r[(r.indexOf(S.settings.rate) + 1) % r.length]; save('settings'); rate.textContent = `${String(S.settings.rate).replace('.', ',')}×`; Narator.setRate(S.settings.rate); } }, `${String(S.settings.rate).replace('.', ',')}×`);
+    const narrator = h('button', { class: 'chip lang', 'aria-label': 'Pilih narator', onclick: () => sheet('Narator', [...this.narratorFields(), h('p', { class: 'lead', style: 'margin-top:14px' }, 'Suara dibuat oleh komputer di perangkat ini.')], { clear: true }) }, this.waiting ? 'Menyiapkan suara…' : `${langName(this.lang)} · ${this.voice === 'pria' ? 'Pria' : 'Wanita'}`);
     const opts = [[0, 'Timer'], [15, '15 mnt'], [30, '30 mnt'], [60, '60 mnt'], ['bab', 'Akhir bab']];
     const cur = Math.max(0, opts.findIndex(([k]) => k === this.sleepSet));
     const timer = h('button', { class: 'chip', 'aria-label': 'Berhenti otomatis', onclick: () => { const i = (opts.findIndex(([k]) => k === (this.sleepSet || 0)) + 1) % opts.length; const [k, t] = opts[i]; this.sleepSet = k; this.sleepAt = typeof k === 'number' ? (k ? Date.now() + k * 60000 : 0) : k; timer.textContent = t; } }, opts[cur][1]);
@@ -488,7 +497,7 @@ export class Reader {
   stopTts() {
     if (!this.speaking) return;
     this.speaking = null;
-    if (Tts) Tts.stop().catch(() => {}); else speechSynthesis.cancel();
+    Narator.hush();
     this.view?.clearFlash?.();
     this.drawTts(false);
     this.applyLook();

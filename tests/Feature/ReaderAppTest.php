@@ -48,7 +48,7 @@ class ReaderAppTest extends TestCase
         $r = $this->actingAs($user)->get('/app')->assertOk()->assertDontSee('Nama Rahasia');
         $csp = $r->headers->get('Content-Security-Policy');
         $script = Str::betweenFirst($csp, 'script-src', ';');
-        $this->assertStringNotContainsString('unsafe', $script);
+        $this->assertStringNotContainsString("'unsafe-", $script); // 'wasm-unsafe-eval' (mesin narator) boleh, eval dan skrip sisipan tidak
         preg_match('#<script type="importmap">(.*?)</script>#s', $r->getContent(), $m);
         $this->assertStringContainsString(base64_encode(hash('sha256', $m[1], true)), $script);
     }
@@ -202,5 +202,21 @@ class ReaderAppTest extends TestCase
         $this->postJson('/api/reader/logout', [], $h)->assertOk();
         $this->app['auth']->forgetGuards();
         $this->getJson('/api/reader/library', $h)->assertUnauthorized();
+    }
+
+    public function test_isolasi_halaman_hanya_kalau_dinyalakan(): void
+    {
+        config(['reader.isolated' => false]);
+        $this->get('/app')->assertOk()->assertHeaderMissing('Cross-Origin-Embedder-Policy');
+        config(['reader.isolated' => true]);
+        $this->get('/app')->assertHeader('Cross-Origin-Embedder-Policy', 'credentialless')->assertHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    }
+
+    public function test_berkas_suara_narator_lengkap_dan_berlisensi(): void
+    {
+        $dir = public_path('reader-app/suara/');
+        $this->assertSame(['durasi.onnx', 'huruf.json', 'ort.wasm', 'pria.bin', 'teks.onnx', 'vektor.onnx', 'vokoder.onnx', 'wanita.bin'], array_keys(json_decode(file_get_contents($dir.'daftar.json'), true)));
+        $this->assertStringContainsString('Attachment A', file_get_contents($dir.'LISENSI.txt'));
+        $this->get('/info/syarat')->assertSee('/reader-app/suara/LISENSI.txt', false);
     }
 }

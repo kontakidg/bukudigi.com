@@ -253,7 +253,7 @@ function settings() {
     S.user && h('div', { class: 'field line' }, h('span', {}, 'Sinkronisasi', h('small', {}, 'Posisi baca, sorotan, dan statistik')), h('button', { class: 'chip', onclick: async (e) => { const b = e.currentTarget; b.textContent = 'Menyinkronkan…'; await refresh(true); render(); } }, 'Sinkronkan')),
     !S.user ? h('div', { class: 'account' }, h('b', {}, 'Belum masuk'), h('p', {}, 'Masuk supaya buku bukudigi, posisi baca, dan sorotanmu ikut di semua perangkat.'), h('a', { class: 'btn', style: 'margin-top:16px', href: '#/masuk' }, 'Masuk')) : h('div', { class: 'account' }, h('b', {}, S.user.name), h('p', {}, S.user.email),
       h('div', { class: 'row2' }, h('button', { class: 'btn soft', onclick: () => visit('/profile') }, 'Kelola akun'), h('button', { class: 'btn soft', onclick: () => confirmSheet('Keluar dari aplikasi?', 'Buku bukudigi di HP ini dihapus dan bisa diunduh lagi setelah masuk. Buku yang kamu tambahkan sendiri tetap ada.', 'Keluar', async () => { await sync().catch(() => {}); await api.logout(); location.hash = '#/'; render(); }) }, 'Keluar'))),
-    h('p', { class: 'links' }, h('button', { onclick: () => visit('/info/bantuan') }, 'Bantuan'), h('button', { onclick: () => visit('/info/privasi') }, 'Privasi'), h('button', { onclick: () => visit('/kontak') }, 'Kontak')));
+    h('p', { class: 'links' }, h('button', { onclick: () => visit('/info/bantuan') }, 'Bantuan'), h('button', { onclick: () => visit('/info/privasi') }, 'Privasi'), h('button', { onclick: () => visit('/kontak') }, 'Kontak'), h('button', { onclick: () => visit('/reader-app/suara/LISENSI.txt') }, 'Lisensi suara')));
 }
 
 // ── Jalan ──────────────────────────────────────────────────────────────

@@ -90,8 +90,17 @@ Di Mac dengan Xcode: `npm install && node build.mjs && npx cap sync ios && npx c
 
 ## Narator, tema, dan tombol kembali
 
-- **Narator** (`public/reader-app/voice.js`) mengenali bahasa dari isi bab yang dibaca, bukan hanya dari label di berkas. Pembaca bisa
-  memilih Ikuti buku, Indonesia, atau English. Kalau perangkat tidak punya suaranya, aplikasi memberi petunjuk memasangnya.
+- **Narator** memakai suara sendiri, bukan mesin suara HP: model Supertonic 3 (Open RAIL-M) yang diperkecil ke 8-bit, sekitar 103 MB.
+  `voice.js` mengenali bahasa dari isi bab dan mengubah angka menjadi kata. `narator.js` menyiapkan dan memutar suaranya.
+  Pilihannya: bahasa (Ikuti buku, Indonesia, English) dan wanita/pria untuk tiap bahasa.
+  - **APK**: suara ikut di dalam APK. `NaratorPlugin.java` membuat dan memutarnya, `NaratorService.java` menjaganya saat layar mati.
+  - **Web**: `suara/pekerja.js` (ONNX Runtime Web). Pembaca mengunduh sekali, disimpan di cache `bd-suara-1`.
+  - **Berkas besar tidak masuk git**: `public/reader-app/suara/*.onnx` dan `*.wasm` diunggah ke server dengan `scp`.
+    Cara membuat ulang: `mobile/suara/kecilkan.py`, lalu `pasang.py`. Salinan kerjanya di `C:\Users\LEGION\devtools\suara`.
+    Kalau isinya berganti, ganti juga nama cache di `narator.js` dan `app-sw.js`, sebab pembaca lama tidak mengunduh ulang.
+  - **Mode banyak inti di web**: `READER_ISOLATED=true` di `.env` **dan** nginx mengirim `Cross-Origin-Embedder-Policy: credentialless`
+    untuk `/reader-app/` (`/www/server/panel/vhost/nginx/extension/bukudigi.com/reader-app.conf`). Tanpa nginx, pembuka PDF diblokir.
+  - Lisensinya mewajibkan `LISENSI.txt` ikut dibagikan dan batasan pemakaian tercantum di Syarat (bagian 9). Jangan dihapus.
 - **Tema gelap** adalah bawaan. Pilihan terang, kertas, dan lainnya ada di Setelan dan di tombol Aa.
 - **Kembali ke aplikasi**: aplikasi membuka situs dengan `?dari=situs|play|ios|web`, lalu
   `resources/views/partials/kembali-ke-aplikasi.blade.php` menampilkan tombolnya selama tab itu terbuka. Di Android tombolnya memanggil

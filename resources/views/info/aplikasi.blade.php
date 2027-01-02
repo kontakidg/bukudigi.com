@@ -77,7 +77,7 @@
     <div id="apk">
         <h2 class="mt-10 text-xl font-bold">Unduh APK Android</h2>
         <div class="card mt-4 p-6" id="kartu-apk">
-            <p class="text-sm text-slate-700">Versi APK punya dua tambahan: membalik halaman dengan tombol volume dan pengingat membaca harian.</p>
+            <p class="text-sm text-slate-700">Versi APK sudah membawa suara narator, jadi ukurannya lebih besar tetapi bisa langsung dipakai tanpa internet. Tambahan lain: narator tetap membaca saat layar mati, balik halaman dengan tombol volume, dan pengingat membaca harian.</p>
             <a href="{{ route('aplikasi.apk') }}" class="btn-outline mt-4" rel="nofollow" id="unduh-apk">⬇ Unduh APK ({{ $apkMb }} MB)</a>
             <div class="pasang-bar" aria-hidden="true"><i></i></div>
             <p class="mt-3 text-sm font-semibold" id="apk-info" role="status" style="display: none"></p>
@@ -98,7 +98,7 @@
         <li><strong>Atur sesukamu.</strong> Ukuran huruf, jarak, tema terang, sepia, dan gelap.</li>
         <li><strong>Mode teks untuk PDF.</strong> Isi PDF disusun ulang supaya pas di layar kecil.</li>
         <li><strong>Sorot dan catat.</strong> Tandai kalimat penting, lalu buka lagi dari perangkat lain.</li>
-        <li><strong>Dengarkan bukunya.</strong> Teks dibacakan dengan suara dari perangkatmu.</li>
+        <li><strong>Dengarkan bukunya.</strong> Narator wanita atau pria, berbahasa Indonesia dan Inggris, mengikuti bahasa bukunya.</li>
     </ul>
 
     <p class="mt-10 text-sm text-slate-500">
