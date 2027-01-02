@@ -38,6 +38,7 @@
             <li>Riwayat transaksi: ID order, buku yang dibeli, jumlah, waktu, metode pembayaran;</li>
             <li>Data pembayaran <em>tidak disimpan oleh kami</em> — diproses sepenuhnya oleh penyedia pembayaran (Duitku atau Mayar). Kami hanya menerima konfirmasi sukses/gagal + ID transaksi;</li>
             <li>IP address dan user agent saat download (untuk log keamanan &amp; deteksi penyalahgunaan).</li>
+            <li>Jika memakai aplikasi baca bukudigi: posisi baca, penanda, sorotan, catatan, dan lama membaca per hari, disimpan di akunmu supaya sama di semua perangkat.</li>
         </ul>
 
         <h3>2.3 Saat kamu mendaftar sebagai penulis</h3>

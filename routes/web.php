@@ -75,6 +75,22 @@ Route::view('/kontak', 'info.kontak')->name('kontak');
 Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('auth.google');
 Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('auth.google.callback');
 
+// === Aplikasi Reader versi web (PWA); aplikasi Android/iPhone memakai routes/api.php ===
+Route::controller(\App\Http\Controllers\ReaderAppController::class)->prefix('app')->group(function () {
+    Route::get('/', 'shell')->name('app');
+    Route::get('/masuk/google', 'google')->name('app.google');
+    Route::get('/api/session', 'session')->name('app.session');
+    Route::post('/api/login', 'login')->middleware('throttle:20,1')->name('app.login');
+    Route::middleware('auth')->group(function () {
+        Route::get('/masuk/selesai', 'nativeConfirm')->name('app.native.confirm');
+        Route::post('/masuk/selesai', 'nativeCode')->name('app.native.code');
+        Route::post('/api/logout', 'logout')->name('app.logout');
+        Route::get('/api/library', 'library')->name('app.library');
+        Route::get('/api/file/{orderCode}/{format}', 'file')->whereIn('format', ['epub', 'pdf'])->middleware('throttle:60,1')->name('app.file');
+        Route::post('/api/sync', 'sync')->middleware('throttle:60,1')->name('app.sync');
+    });
+});
+
 // === Authenticated user ===
 Route::middleware('auth')->group(function () {
     Route::get('/library', [LibraryController::class, 'index'])->name('library');

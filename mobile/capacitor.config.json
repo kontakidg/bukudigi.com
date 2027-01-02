@@ -1,0 +1,11 @@
+{
+  "appId": "com.bukudigi.reader",
+  "appName": "bukudigi",
+  "webDir": "www",
+  "backgroundColor": "#f6f5f2",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 1500, "backgroundColor": "#4f46e5" }
+  }
+}

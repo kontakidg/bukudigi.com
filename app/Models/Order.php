@@ -131,6 +131,12 @@ class Order extends Model
         return 'order_code';
     }
 
+    /** Boleh ambil file lewat aplikasi Reader (lihat config/reader.php). */
+    public function canReadInApp(): bool
+    {
+        return config('reader.lifetime_access') ? $this->status === 'ready' : $this->canDownload();
+    }
+
     public function canDownload(): bool
     {
         if ($this->status !== 'ready') {

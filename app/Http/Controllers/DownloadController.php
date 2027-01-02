@@ -93,7 +93,7 @@ class DownloadController extends Controller
      * Stream file dari private disk (works for both local and S3).
      * Pakai readStream + manual pipe karena Storage->download() bermasalah dengan S3 (R2).
      */
-    private function streamFile(string $relPath, ?string $filename, string $contentType, string $disposition = 'attachment'): StreamedResponse
+    protected function streamFile(string $relPath, ?string $filename, string $contentType, string $disposition = 'attachment'): StreamedResponse
     {
         $size = PrivateStorage::size($relPath);
 

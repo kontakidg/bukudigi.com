@@ -1,0 +1,18 @@
+{
+    "id": "/app",
+    "name": "bukudigi Reader",
+    "short_name": "bukudigi",
+    "description": "Baca ebook bukudigi.com dengan nyaman, juga saat offline.",
+    "start_url": "/app",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#f6f5f2",
+    "theme_color": "#f6f5f2",
+    "lang": "id",
+    "categories": ["books", "education"],
+    "icons": [
+        { "src": "/reader-app/icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "/reader-app/icon-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "/reader-app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}
