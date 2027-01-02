@@ -14,8 +14,8 @@ Satu kode untuk semuanya: `public/reader-app/`.
   `pdf.js` halaman PDF & Mode teks. `reader.js` layar baca. `app.js` layar utama. `ui.js` komponen.
 - `public/app-sw.js` mode offline versi web.
 - `app/Http/Controllers/ReaderAppController.php`, tes di `tests/Feature/ReaderAppTest.php`.
-- `config/reader.php`: `READER_LIFETIME_ACCESS=true` di `.env` membuat pembeli bisa mengunduh ulang di aplikasi kapan saja.
-  Bawaan `false`, mengikuti aturan toko 30 hari / 10 download. Membaca di aplikasi tidak memotong kuota download.
+- `config/reader.php`: pembeli bisa membuka bukunya di aplikasi tanpa batas waktu (bawaan `true`).
+  `READER_LIFETIME_ACCESS=false` di `.env` mengembalikannya ke aturan 30 hari / 10 download. Membaca di aplikasi tidak memotong kuota download.
 
 ## Urutan rilis
 

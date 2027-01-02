@@ -97,8 +97,23 @@ class ReaderAppTest extends TestCase
         $this->getJson("/api/reader/file/{$order->order_code}/epub", $this->token($a))->assertNotFound();
     }
 
+    public function test_buku_lama_tetap_terbuka_di_aplikasi_tapi_tidak_lewat_unduhan_situs(): void
+    {
+        $user = User::factory()->create();
+        Storage::fake('private');
+        $lama = $this->order($user, ['download_expires_at' => now()->subYear(), 'download_count' => 10]);
+        Storage::disk('private')->put($lama->watermarked_pdf_path, '%PDF-uji');
+        $h = $this->token($user);
+
+        $this->getJson('/api/reader/library', $h)->assertJsonPath('books.0.can_fetch', true)->assertJsonPath('books.0.fetch_until', null);
+        $this->get("/api/reader/file/{$lama->order_code}/pdf", $h)->assertOk();
+        $this->actingAs($user)->get(route('download.show', $lama->order_code))->assertForbidden();
+        $this->get('/library')->assertOk()->assertSee('/app#/buku/'.$lama->book_id, false)->assertDontSee('Link expired');
+    }
+
     public function test_masa_unduh_habis_dan_refund(): void
     {
+        config(['reader.lifetime_access' => false]);
         $user = User::factory()->create();
         $habis = $this->order($user, ['download_expires_at' => now()->subDay()]);
         $refund = $this->order($user, ['status' => 'refunded']);
@@ -115,6 +130,7 @@ class ReaderAppTest extends TestCase
 
     public function test_buku_dibeli_dua_kali_memakai_order_yang_masih_bisa_diunduh(): void
     {
+        config(['reader.lifetime_access' => false]);
         $user = User::factory()->create();
         $aktif = $this->order($user);
         $this->order($user, ['download_expires_at' => now()->subDay()], $aktif->book);

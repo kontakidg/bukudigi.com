@@ -56,7 +56,7 @@
                     <li>Pilih buku yang ingin dibeli, klik <strong>🛒 Beli Sekarang</strong></li>
                     <li>Bayar via QRIS, Virtual Account, GoPay, OVO, DANA, atau ShopeePay</li>
                     <li>Setelah bayar sukses, buku otomatis muncul di Perpustakaan Saya</li>
-                    <li>Klik <strong>⬇ Download PDF</strong> untuk unduh (maks 10x dalam 30 hari)</li>
+                    <li>Klik <strong>⬇ Download PDF</strong> untuk unduh (maks 10x dalam 30 hari), atau baca tanpa batas waktu di <a href="{{ route('aplikasi') }}" class="font-semibold text-brand-600 hover:underline">aplikasi bukudigi</a></li>
                 </ol>
             </div>
 
@@ -90,7 +90,9 @@
                 <h3 class="font-bold">Link download tidak jalan / sudah expired</h3>
                 <p class="mt-2 text-sm text-slate-700">
                     Link download berlaku 30 hari sejak pembelian, maks 10 kali download. Setelah itu link
-                    expired — hubungi kami via WA/email dengan kode order kamu untuk reset.
+                    expired, tetapi bukunya tetap bisa dibaca tanpa batas waktu di
+                    <a href="{{ route('aplikasi') }}" class="font-semibold text-brand-600 hover:underline">aplikasi bukudigi</a>.
+                    Kalau perlu mengunduh filenya lagi, hubungi kami via WA/email dengan kode order kamu.
                 </p>
             </div>
         </div>

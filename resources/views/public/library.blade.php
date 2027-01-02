@@ -5,7 +5,7 @@
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
             <h1 class="text-2xl font-bold">📚 Perpustakaan Saya</h1>
-            <p class="mt-1 text-sm text-slate-500">Buku yang sudah kamu beli. Re-download kapan saja (maks 10x dalam 30 hari per buku).</p>
+            <p class="mt-1 text-sm text-slate-500">Buku yang sudah kamu beli. Baca tanpa batas waktu di aplikasi. Unduh file maks 10x dalam 30 hari per buku.</p>
         </div>
         <div class="flex gap-2">
             <a href="{{ route('app') }}" class="btn-primary !py-2 !text-sm">📱 Baca di Aplikasi</a>
@@ -66,6 +66,9 @@
                                     </form>
                                 @elseif($order->status === 'pending')
                                     <span class="block rounded-lg bg-slate-50 px-3 py-2 text-center text-xs font-medium text-slate-500">⌛ Menunggu pembayaran</span>
+                                @elseif($order->canReadInApp() && $order->watermarked_pdf_path)
+                                    <a href="{{ route('app') }}#/buku/{{ $order->book_id }}" class="btn-primary w-full !py-2 !text-xs">📱 Baca di Aplikasi</a>
+                                    <p class="mt-1 text-center text-xs text-slate-500">Masa unduh file sudah habis</p>
                                 @else
                                     <span class="block rounded-lg bg-slate-50 px-3 py-2 text-center text-xs font-medium text-slate-500">Link expired</span>
                                 @endif
