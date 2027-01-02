@@ -10,6 +10,31 @@
             <p class="mt-3 text-sm text-slate-400">
                 Toko buku digital: ebook PDF &amp; EPUB pilihan. Beli, baca online, atau download — instan setelah bayar.
             </p>
+            @php($mayarPay = app(\App\Services\MayarService::class))
+            {{-- QRIS dibayar lewat Mayar; di akun Duitku QRIS belum aktif. --}}
+            @if($mayarPay->isOffered() && ! $mayarPay->isSandbox())
+            <p class="mt-5 text-xs font-semibold text-slate-300">QRIS</p>
+            <div class="mt-2 rounded bg-white" style="padding: 4px 3px; width: 66px">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/a/a2/Logo_QRIS.svg" alt="QRIS" title="QRIS"
+                     loading="lazy" decoding="async" width="60" height="25" style="display: block; width: 100%; height: 25px; object-fit: contain">
+            </div>
+            @endif
+            {{-- Bank yang aktif di akun Duitku (dicek 2027-01-01). Daftar tetap, supaya footer tidak menunggu Duitku. --}}
+            @if(app(\App\Services\DuitkuService::class)->isActive() && ! config('services.duitku.sandbox'))
+            <p class="mt-5 text-xs font-semibold text-slate-300">Transfer bank (Virtual Account)</p>
+            <ul class="mt-2 grid gap-2" style="grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 18rem">
+                @foreach([
+                    'Mandiri' => 'MV.PNG', 'BRI' => 'BR.PNG', 'BNI' => 'I1.PNG', 'BSI' => 'BSI.PNG',
+                    'CIMB Niaga' => 'B1.PNG', 'Permata' => 'PERMATA.PNG', 'Danamon' => 'DM.PNG', 'Maybank' => 'VA.PNG',
+                    'Bank Neo Commerce' => 'NC.PNG', 'Bank Sampoerna' => 'S1.JPG', 'Bank Artha Graha' => 'AG.JPG', 'ATM Bersama' => 'A1.PNG',
+                ] as $bank => $logo)
+                    <li class="rounded bg-white" style="padding: 4px 3px">
+                        <img src="https://images.duitku.com/hotlink-ok/{{ $logo }}" alt="{{ $bank }}" title="{{ $bank }}"
+                             loading="lazy" decoding="async" width="48" height="25" style="display: block; width: 100%; height: 25px; object-fit: contain">
+                    </li>
+                @endforeach
+            </ul>
+            @endif
         </div>
         <div>
             <h4 class="mb-3 text-sm font-semibold uppercase tracking-wide text-white">Jelajahi</h4>
