@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 Route::controller(ReaderAppController::class)->prefix('reader')->name('reader.')->group(function () {
     Route::post('/login', 'tokenLogin')->middleware('throttle:20,1')->name('login');
     Route::post('/exchange', 'tokenExchange')->middleware('throttle:20,1')->name('exchange');
+    Route::get('/tawaran', 'offers')->middleware('throttle:60,1')->name('offers');
     Route::middleware('reader.token')->group(function () {
         Route::post('/logout', 'tokenLogout')->name('logout');
         Route::get('/library', 'library')->name('library');

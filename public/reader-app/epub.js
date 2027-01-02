@@ -79,12 +79,20 @@ export class EpubBook {
     const opf = all(xml(await zip.text('META-INF/container.xml')), 'rootfile')[0]?.getAttribute('full-path');
     if (!opf) throw new Error('Isi EPUB tidak lengkap.');
     const doc = xml(await zip.text(opf));
+    if (zip.has('META-INF/encryption.xml')) {
+      // Font yang disamarkan masih boleh; isi yang dienkripsi berarti buku berkunci DRM.
+      const locked = all(xml(await zip.text('META-INF/encryption.xml')), 'EncryptionMethod').some((m) => !/idpf\.org\/2008\/embedding|ns\.adobe\.com\/pdf\/enc/.test(m.getAttribute('Algorithm') || ''));
+      if (locked) throw new Error('Buku ini dikunci (DRM) oleh penjualnya, jadi hanya bisa dibuka di aplikasi penjual itu.');
+    }
     this.lang = (all(doc, 'language')[0]?.textContent || 'id').trim();
     this.title = all(doc, 'title')[0]?.textContent.trim() || '';
+    this.author = all(doc, 'creator').map((x) => x.textContent.trim()).filter(Boolean).join(', ');
     const items = new Map();
     for (const it of all(doc, 'item')) items.set(it.getAttribute('id'), { path: join(opf, it.getAttribute('href') || ''), type: it.getAttribute('media-type') || '', props: it.getAttribute('properties') || '' });
     this.sections = all(doc, 'itemref').map((r) => items.get(r.getAttribute('idref'))).filter((i) => i && zip.has(i.path)).map((i) => ({ path: i.path, title: '', len: 0 }));
     if (!this.sections.length) throw new Error('EPUB ini tidak punya isi.');
+    const named = items.get(all(doc, 'meta').find((m) => m.getAttribute('name') === 'cover')?.getAttribute('content'));
+    this.coverItem = [[...items.values()].find((i) => /\bcover-image\b/.test(i.props)), named, [...items.entries()].find(([k, i]) => /cover|sampul/i.test(k + i.path) && i.type.startsWith('image/'))?.[1]].find((i) => i?.type.startsWith('image/') && zip.has(i.path)) || null;
     this.css = [...items.values()].filter((i) => i.type === 'text/css' && zip.has(i.path)).map((i) => i.path);
 
     const nav = [...items.values()].find((i) => /\bnav\b/.test(i.props));

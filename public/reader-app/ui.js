@@ -13,7 +13,7 @@ export function h(tag, props = {}, ...kids) {
   return e;
 }
 const P = {
-  back: 'M15 5l-7 7 7 7', list: 'M4 6h16M4 12h16M4 18h10', search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', mark: 'M7 4h10v16l-5-4-5 4z',
+  plus: 'M12 5v14M5 12h14',   back: 'M15 5l-7 7 7 7', list: 'M4 6h16M4 12h16M4 18h10', search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', mark: 'M7 4h10v16l-5-4-5 4z',
   play: 'M8 5l11 7-11 7z', pause: 'M8 5v14M16 5v14', stop: 'M6 6h12v12H6z', ear: 'M4 13v-1a8 8 0 0 1 16 0v1M4 13h3v6H5a1 1 0 0 1-1-1zM20 13h-3v6h2a1 1 0 0 0 1-1z',
   shelf: 'M5 4v16M9 4v16M13 5l5 15M3 20h18', note: 'M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 13h4', chart: 'M5 20v-7M12 20V5M19 20v-10', gear: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
   close: 'M6 6l12 12M18 6L6 18', down: 'M12 4v11M7 11l5 5 5-5M5 20h14', check: 'M5 12l5 5 9-10', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', share: 'M12 15V4M8 7l4-4 4 4M6 12H5v8h14v-8h-1', page: 'M6 3h9l4 4v14H6zM9 12h6M9 16h6', more: 'M5 12h.01M12 12h.01M19 12h.01', book: 'M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14', next: 'M9 5l7 7-7 7', out: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',

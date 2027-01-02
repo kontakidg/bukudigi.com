@@ -347,7 +347,7 @@ export class Reader {
       h('div', { class: 'acts' },
         act('note', 'Catatan', (x) => this.markSheet(this.addHighlight(x, 'kuning'))),
         act('copy', 'Salin', (x) => copyText(x.text)),
-        act('share', 'Bagikan', (x) => shareText(`“${x.text}”\n— ${this.book.title}, ${this.book.author}`, this.book.title)),
+        act('share', 'Bagikan', (x) => shareText(`“${x.text}”\n— ${[this.book.title, this.book.author].filter(Boolean).join(', ')}`, this.book.title)),
         !this.ttsBtn.hidden && act('ear', 'Dengar', (x) => this.startTts(x.a)),
         sel.text.length < 40 && act('search', 'Arti', (x) => window.open(`https://www.google.com/search?q=${encodeURIComponent(`arti kata ${x.text}`)}`, '_blank', 'noopener'))));
   }

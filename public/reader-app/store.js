@@ -36,11 +36,14 @@ export const files = {
 // ── Keadaan aplikasi ───────────────────────────────────────────────────
 export const DEFAULTS = {
   appTheme: 'dark', theme: 'dark', darkFirst: true, font: 'serif', size: 19, line: 1.6, margin: 22, align: 'auto', flow: 'page',
-  dim: 0, awake: true, onehand: false, volume: true, goal: 15, rate: 1, narrator: 'auto', cpm: 1000, remind: '', sort: 'recent',
+  dim: 0, awake: true, onehand: false, volume: true, goal: 15, rate: 1, narrator: 'auto', cpm: 1000, remind: '', sort: 'recent', guest: false,
 };
-export const db0 = { user: null, books: [], states: {}, marks: {}, days: {}, otherDays: {}, settings: { ...DEFAULTS }, offline: {}, dirty: { states: [], marks: [], days: [] }, device: '' };
+export const db0 = { user: null, books: [], own: [], states: {}, marks: {}, days: {}, otherDays: {}, settings: { ...DEFAULTS }, offline: {}, dirty: { states: [], marks: [], days: [] }, device: '' };
 export const S = structuredClone(db0);
 const KEYS = Object.keys(db0);
+// Buku milik pembaca sendiri ber-id negatif: hanya di perangkat, tidak disinkronkan, dan bertahan saat keluar akun.
+const isOwn = (id) => String(id).startsWith('-');
+export const shelf = () => [...S.own, ...S.books];
 
 export const uuid = () => crypto.randomUUID?.() ?? '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
 export const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -55,12 +58,16 @@ export async function load() {
   // Cocokkan catatan offline dengan berkas yang benar-benar ada.
   const have = new Set(await files.keys());
   for (const k of Object.keys(S.offline)) if (!have.has(k)) delete S.offline[k];
+  const own = new Set(S.own.map((b) => String(b.id)));
+  for (const k of have) if (isOwn(k) && !own.has(String(k).split(':')[0])) await files.del(k);
 }
 export const save = (...keys) => Promise.all(keys.map((k) => kvSet(k, S[k]))).catch((e) => console.warn('simpan gagal', e));
 export async function wipe() {
-  const { settings, device } = S;
-  await tx('files', 'readwrite', (s) => s.clear());
-  Object.assign(S, structuredClone(db0), { settings, device });
+  const { settings, device, own } = S;
+  const mine = (o, id) => Object.fromEntries(Object.entries(o).filter(([k, v]) => isOwn(id(k, v))));
+  const kept = { states: mine(S.states, (k) => k), marks: mine(S.marks, (k, m) => m.book_id), offline: mine(S.offline, (k) => k) };
+  for (const k of await files.keys()) if (!isOwn(k)) await files.del(k);
+  Object.assign(S, structuredClone(db0), { settings, device, own, ...kept });
   await save(...KEYS);
   if ('caches' in window) await caches.delete('bd-covers');
 }
@@ -118,9 +125,10 @@ export const api = {
     S.books = d.books;
     // Order yang direfund hilang dari daftar: salinan offline ikut dihapus.
     const ids = new Set(d.books.map((b) => String(b.id)));
-    for (const k of await files.keys()) if (!ids.has(String(k).split(':')[0])) { await files.del(k); delete S.offline[k]; }
+    for (const k of await files.keys()) if (!isOwn(k) && !ids.has(String(k).split(':')[0])) { await files.del(k); delete S.offline[k]; }
     await save('books', 'offline');
   },
+  offers: async () => (await call('tawaran')).books,
 };
 
 // ── Unduh buku ─────────────────────────────────────────────────────────
@@ -134,12 +142,14 @@ export async function bookFile(b, format, onProgress) {
     // Salinan bisa rusak, misalnya HP mati saat menyimpan: buang, lalu unduh lagi.
     const f = await files.get(key).catch((e) => { console.warn('salinan tidak terbaca', key, e); return null; });
     if (f) return f;
+    if (b.own) throw new ApiError(0, 'File buku ini tidak terbaca lagi. Hapus dari rak, lalu tambahkan ulang dari HP.');
     await files.del(key).catch(() => {});
     delete S.offline[key];
     await save('offline');
   }
   if (running.has(key)) return running.get(key);
   const job = (async () => {
+    if (b.own) throw new ApiError(0, 'File buku ini tidak ada lagi di perangkat. Hapus dari rak, lalu tambahkan ulang dari HP.');
     if (!b.can_fetch) throw new ApiError(403, 'Masa unduh buku ini sudah habis dan salinannya tidak ada di perangkat ini. Hubungi kami lewat halaman Kontak.');
     const r = await call(`file/${b.order}/${format}`, { raw: true });
     const total = +r.headers.get('Content-Length') || 0;
@@ -181,13 +191,13 @@ const mark = (kind, id) => { if (!S.dirty[kind].includes(id)) S.dirty[kind].push
 export function setState(bookId, v) {
   const old = S.states[bookId];
   S.states[bookId] = { finished: false, ...old, ...v, book_id: bookId, at: Date.now() };
-  mark('states', bookId);
+  if (!isOwn(bookId)) mark('states', bookId);
   save('states', 'dirty');
 }
 export function putMark(m) {
   const v = { uuid: uuid(), excerpt: null, note: null, color: null, deleted: false, created: Date.now(), ...m, at: Date.now() };
   S.marks[v.uuid] = v;
-  mark('marks', v.uuid);
+  if (!isOwn(v.book_id)) mark('marks', v.uuid);
   save('marks', 'dirty');
   return v;
 }

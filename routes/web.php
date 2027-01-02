@@ -86,6 +86,7 @@ Route::controller(\App\Http\Controllers\ReaderAppController::class)->prefix('app
     Route::get('/', 'shell')->name('app');
     Route::get('/masuk/google', 'google')->name('app.google');
     Route::get('/api/session', 'session')->name('app.session');
+    Route::get('/api/tawaran', 'offers')->middleware('throttle:60,1')->name('app.offers');
     Route::post('/api/login', 'login')->middleware('throttle:20,1')->name('app.login');
     Route::middleware('auth')->group(function () {
         Route::get('/masuk/selesai', 'nativeConfirm')->name('app.native.confirm');

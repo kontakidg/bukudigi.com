@@ -53,6 +53,19 @@ class ReaderAppTest extends TestCase
         $this->assertStringContainsString(base64_encode(hash('sha256', $m[1], true)), $script);
     }
 
+    public function test_tawaran_toko_publik_dan_hanya_buku_aktif(): void
+    {
+        $user = User::factory()->create();
+        $aktif = $this->order($user)->book;
+        $draf = $this->order($user)->book;
+        $draf->update(['status' => 'draft']);
+        foreach (['/app/api/tawaran', '/api/reader/tawaran'] as $url) {
+            $this->getJson($url)->assertOk()->assertJsonCount(1, 'books')
+                ->assertJsonPath('books.0.slug', $aktif->slug)->assertJsonPath('books.0.price', 'Rp 25.000')
+                ->assertJsonMissingPath('books.0.pdf_master_path');
+        }
+    }
+
     public function test_halaman_pasang_memakai_manifest_aplikasi(): void
     {
         $this->get('/aplikasi')->assertOk()->assertSee('href="/app.webmanifest"', false)->assertSee('Tambah ke Layar Utama');

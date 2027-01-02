@@ -11,7 +11,7 @@ await cp('../public/reader-app', 'www/reader-app', { recursive: true });
 await writeFile('www/flavor.js', 'window.BD_SHOP=false;\n');
 await copyFile('node_modules/@capacitor/core/dist/capacitor.js', 'www/capacitor.js');
 
-const mods = ['store', 'voice', 'ui', 'epub', 'textview', 'pdf', 'reader', 'app'];
+const mods = ['store', 'voice', 'ui', 'epub', 'textview', 'pdf', 'own', 'reader', 'app'];
 const map = JSON.stringify({ imports: Object.fromEntries(mods.map((m) => [`bd/${m}`, `/reader-app/${m}.js`])) });
 const boot = `window.BD_SITE=${JSON.stringify(site)};`;
 const sha = (s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`;

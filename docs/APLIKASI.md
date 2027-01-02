@@ -96,3 +96,12 @@ Di Mac dengan Xcode: `npm install && node build.mjs && npx cap sync ios && npx c
 - **Kembali ke aplikasi**: aplikasi membuka situs dengan `?dari=situs|play|ios|web`, lalu
   `resources/views/partials/kembali-ke-aplikasi.blade.php` menampilkan tombolnya selama tab itu terbuka. Di Android tombolnya memanggil
   `bukudigi://kembali`, jadi hanya bekerja mulai APK 1.1.
+
+## Buku dari HP (mulai APK 1.2)
+
+- `public/reader-app/own.js` menambahkan EPUB dan PDF milik pembaca, maksimal 200 MB per file, juga tanpa akun (mode tamu).
+- File, posisi baca, dan sorotannya hanya ada di perangkat. Id-nya negatif; `store.js` tidak pernah menyinkronkan id negatif dan
+  tidak menghapusnya saat keluar akun. Yang ikut tersinkron hanya jumlah menit baca per hari.
+- EPUB ber-DRM dan PDF berkata sandi ditolak dengan pesan.
+- "Pilihan dari bukudigi" di bawah rak memakai `/app/api/tawaran` dan `/api/reader/tawaran`. Hanya tampil di web dan APK situs,
+  tidak di versi Play Store dan iPhone (aturan pembayaran toko).

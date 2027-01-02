@@ -78,6 +78,7 @@
     <h2 class="mt-10 text-xl font-bold">Yang bisa kamu lakukan</h2>
     <ul class="mt-4 space-y-2 text-sm text-slate-700" style="list-style: disc; padding-left: 1.25rem">
         <li><strong>Baca tanpa internet.</strong> Buku yang sudah dibuka tersimpan di perangkatmu.</li>
+        <li><strong>Baca bukumu yang lain.</strong> Tambahkan file EPUB dan PDF dari HP, tanpa perlu akun. Filenya tidak diunggah ke mana pun.</li>
         <li><strong>Atur sesukamu.</strong> Ukuran huruf, jarak, tema terang, sepia, dan gelap.</li>
         <li><strong>Mode teks untuk PDF.</strong> Isi PDF disusun ulang supaya pas di layar kecil.</li>
         <li><strong>Sorot dan catat.</strong> Tandai kalimat penting, lalu buka lagi dari perangkat lain.</li>

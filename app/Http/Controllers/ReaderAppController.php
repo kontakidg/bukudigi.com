@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\Book;
 use App\Models\DownloadLog;
 use App\Models\Order;
 use App\Models\User;
@@ -23,7 +24,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** Aplikasi Reader (PWA Android & iPhone) di /app: cangkang, daftar buku, file, sinkronisasi. */
 class ReaderAppController extends DownloadController
 {
-    private const MODULES = ['store', 'voice', 'ui', 'epub', 'textview', 'pdf', 'reader', 'app'];
+    private const MODULES = ['store', 'voice', 'ui', 'epub', 'textview', 'pdf', 'own', 'reader', 'app'];
 
     /** Cangkang statis tanpa data pembeli, supaya aman disimpan service worker untuk offline. */
     public function shell(): Response
@@ -194,6 +195,28 @@ class ReaderAppController extends DownloadController
             ]);
 
         return $this->json(['user' => $this->userData($request), 'books' => $books]);
+    }
+
+    /** Buku toko untuk ditawarkan di bawah rak. Publik dan sama untuk semua orang; aplikasi yang menyaringnya. */
+    public function offers(): JsonResponse
+    {
+        $books = Cache::remember('reader-offers', 600, function () {
+            $query = fn () => Book::active()->with('category');
+
+            return $query()->orderByDesc('sales_count')->latest('id')->take(20)->get()
+                ->concat($query()->latest('approved_at')->take(20)->get())
+                ->unique('id')->values()
+                ->map(fn (Book $b) => [
+                    'id' => $b->id,
+                    'slug' => $b->slug,
+                    'title' => $b->title,
+                    'category' => $b->category?->name,
+                    'cover' => $this->coverUrl($b->cover_path),
+                    'price' => $b->price > 0 ? $b->formattedPrice() : 'Gratis',
+                ])->all();
+        });
+
+        return $this->json(['books' => $books]);
     }
 
     public function file(Request $request, string $orderCode, string $format): StreamedResponse
