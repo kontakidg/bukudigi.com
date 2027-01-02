@@ -32,15 +32,29 @@
     'lead' => 'Semua ebook yang kamu beli, dalam satu aplikasi yang nyaman dibaca. Gratis untuk Android, iPhone, dan komputer.',
 ])
 
+<style>
+    .pasang-ikon { position: relative; flex: none; width: 72px; height: 72px; }
+    .pasang-ikon::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 4px solid #e0e7ff; border-top-color: #4f46e5; opacity: 0; }
+    .proses .pasang-ikon::after { opacity: 1; animation: pasang-putar 1s linear infinite; }
+    .selesai .pasang-ikon::after { opacity: 1; border-color: #16a34a; animation: pasang-muncul .35s ease-out; }
+    .pasang-bar { display: none; height: 6px; margin-top: 1rem; border-radius: 6px; background: #e0e7ff; overflow: hidden; }
+    .proses .pasang-bar { display: block; }
+    .pasang-bar i { display: block; width: 35%; height: 100%; border-radius: 6px; background: #4f46e5; animation: pasang-geser 1.2s ease-in-out infinite; }
+    @keyframes pasang-putar { to { transform: rotate(360deg); } }
+    @keyframes pasang-geser { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+    @keyframes pasang-muncul { from { transform: scale(.7); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .pasang-ikon::after, .pasang-bar i { animation-duration: 4s !important; } }
+</style>
 <section class="mx-auto max-w-4xl px-4 py-10">
-    <div class="card p-6">
+    <div class="card p-6" id="kartu-pasang">
         <div class="flex items-center gap-4">
-            <img src="/reader-app/icon-192.png" alt="" width="72" height="72" style="width: 72px; height: 72px">
+            <span class="pasang-ikon"><img src="/reader-app/icon-192.png" alt="" width="72" height="72" style="width: 72px; height: 72px"></span>
             <div>
-                <h2 class="text-xl font-bold">Pasang di perangkatmu</h2>
-                <p class="mt-1 text-sm text-slate-500" id="pasang-info">Ukurannya kecil dan tidak perlu lewat toko aplikasi.</p>
+                <h2 class="text-xl font-bold" id="pasang-judul">Pasang di perangkatmu</h2>
+                <p class="mt-1 text-sm text-slate-500" id="pasang-info" role="status">Ukurannya kecil dan tidak perlu lewat toko aplikasi.</p>
             </div>
         </div>
+        <div class="pasang-bar" aria-hidden="true"><i></i></div>
         <div class="mt-6 flex flex-wrap gap-2">
             <button type="button" id="pasang" class="btn-primary" style="display: none">Pasang aplikasi</button>
             <a href="{{ route('app') }}" id="buka" class="btn-outline">Buka tanpa memasang</a>
@@ -62,9 +76,11 @@
     @if($apkMb)
     <div id="apk">
         <h2 class="mt-10 text-xl font-bold">Unduh APK Android</h2>
-        <div class="card mt-4 p-6">
+        <div class="card mt-4 p-6" id="kartu-apk">
             <p class="text-sm text-slate-700">Versi APK punya dua tambahan: membalik halaman dengan tombol volume dan pengingat membaca harian.</p>
-            <a href="{{ route('aplikasi.apk') }}" class="btn-outline mt-4" rel="nofollow">⬇ Unduh APK ({{ $apkMb }} MB)</a>
+            <a href="{{ route('aplikasi.apk') }}" class="btn-outline mt-4" rel="nofollow" id="unduh-apk">⬇ Unduh APK ({{ $apkMb }} MB)</a>
+            <div class="pasang-bar" aria-hidden="true"><i></i></div>
+            <p class="mt-3 text-sm font-semibold" id="apk-info" role="status" style="display: none"></p>
             <ol class="mt-4 space-y-2 text-sm text-slate-700" style="list-style: decimal; padding-left: 1.25rem">
                 <li>Ketuk <strong>Unduh APK</strong>, lalu buka berkas <strong>bukudigi.apk</strong> dari notifikasi atau folder Download.</li>
                 <li>Kalau Android meminta izin, aktifkan <strong>Izinkan dari sumber ini</strong> untuk browsermu, lalu kembali.</li>
@@ -106,16 +122,42 @@
     if (/FBAN|FBAV|Instagram|Barcelona|musical_ly|TikTok|Line\/|; wv\)/.test(ua)) {
         $('pasang-info').textContent = `Halaman ini terbuka di dalam aplikasi lain. Ketuk menunya, lalu pilih buka di ${ios ? 'Safari' : 'Chrome'} supaya bisa dipasang.`;
     }
-    const done = () => { $('pasang').style.display = 'none'; $('buka').textContent = 'Buka aplikasi'; $('pasang-info').textContent = 'Aplikasi terpasang. Cari ikon bukudigi di layar utama.'; };
-    let ask = null;
-    addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ask = e; $('pasang').style.display = ''; });
+    const say = (state, title, text) => { $('kartu-pasang').classList.remove('proses', 'selesai'); if (state) $('kartu-pasang').classList.add(state); $('pasang-judul').textContent = title; $('pasang-info').textContent = text; };
+    let ask = null, began = 0, slow, installed = false;
+    const busy = () => {
+        began = Date.now();
+        $('pasang').style.display = 'none';
+        say('proses', 'Sedang memasang…', 'Tunggu sebentar, jangan tutup halaman ini.');
+        // Sebagian browser tidak memberi kabar selesai: jangan berputar selamanya.
+        slow = setTimeout(() => say('', 'Hampir selesai', 'Pemasangan dilanjutkan oleh perangkatmu. Cek ikon bukudigi di layar utama sebentar lagi.'), 60000);
+    };
+    const done = () => {
+        installed = true;
+        clearTimeout(slow);
+        // Di HP cepat prosesnya sekejap; animasinya tetap sempat terlihat.
+        setTimeout(() => { $('pasang').style.display = 'none'; $('buka').textContent = 'Buka aplikasi'; say('selesai', 'Aplikasi terpasang', 'Cari ikon bukudigi di layar utama.'); }, began ? Math.max(0, 1500 - (Date.now() - began)) : 0);
+    };
+    addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ask = e; if (!began) $('pasang').style.display = ''; });
     addEventListener('appinstalled', done);
     $('pasang').addEventListener('click', async () => {
         if (!ask) return;
-        ask.prompt();
-        await ask.userChoice;
+        const now = ask;
         ask = null; // satu permintaan hanya bisa dipakai sekali
-        $('pasang').style.display = 'none';
+        now.prompt();
+        const { outcome } = await now.userChoice;
+        if (installed) return;
+        if (outcome === 'accepted') return busy();
+        if (!ask) $('pasang').style.display = 'none';
+        say('', 'Pasang di perangkatmu', 'Pemasangan dibatalkan. Kamu bisa memasangnya kapan saja lewat menu browser, lihat caranya di bawah.');
+    });
+    $('unduh-apk')?.addEventListener('click', () => {
+        // Browser tidak memberi tahu halaman kapan unduhannya selesai, jadi pesannya tidak mengaku selesai.
+        const info = $('apk-info');
+        info.style.display = '';
+        info.textContent = 'Mengunduh bukudigi.apk…';
+        $('kartu-apk').classList.add('proses');
+        clearTimeout(slow);
+        slow = setTimeout(() => { $('kartu-apk').classList.remove('proses'); info.textContent = 'Langkah berikutnya: buka bukudigi.apk dari notifikasi unduhan, lalu ketuk Instal.'; }, 6000);
     });
 })();
 </script>
