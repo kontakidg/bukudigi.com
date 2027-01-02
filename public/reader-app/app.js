@@ -238,7 +238,18 @@ async function remind(time) {
 }
 let installEvent = null, installing = '';
 const installState = (s) => { installing = s; if (!reader && !sheetOpen() && route()[0] === 'setelan') render(); };
-addEventListener('appinstalled', () => { installEvent = null; setTimeout(() => installState('done'), installing ? 1500 : 0); });
+// Android memberi kabar "appinstalled" sebelum ikonnya muncul, jadi keberadaan aplikasinya diperiksa sendiri.
+const canCheck = /Android/.test(navigator.userAgent) && 'getInstalledRelatedApps' in navigator;
+async function watchInstall() {
+  installState('busy');
+  const began = Date.now();
+  while (installing === 'busy' && Date.now() - began < 120000) {
+    await new Promise((r) => setTimeout(r, 1500));
+    if (canCheck && (await navigator.getInstalledRelatedApps().catch(() => [])).some((a) => a.platform === 'webapp')) return installState('done');
+  }
+  if (installing === 'busy') installState('');
+}
+addEventListener('appinstalled', () => { installEvent = null; if (installing !== 'busy') watchInstall(); setTimeout(() => installing === 'busy' && installState('done'), canCheck ? 30000 : 1500); });
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; if (!reader && route()[0] === 'setelan') render(); });
 function settings() {
   const used = Object.values(S.offline).reduce((a, b) => a + b, 0);
@@ -246,7 +257,7 @@ function settings() {
   const time = h('input', { type: 'time', value: S.settings.remind || '20:00', 'aria-label': 'Jam pengingat', hidden: !S.settings.remind, onchange: (e) => remind(e.target.value) });
   return h('section', {}, h('header', { class: 'head' }, h('h1', {}, 'Setelan')),
     installing && h('div', { class: 'install', role: 'status' }, h('h2', {}, installing === 'done' ? 'Aplikasi terpasang' : 'Sedang memasang…'), h('p', {}, installing === 'done' ? 'Cari ikon bukudigi di layar utama.' : 'Tunggu sebentar, jangan tutup halaman ini.'), installing !== 'done' && h('div', { class: 'track wait' }, h('i'))),
-    !installing && !native && !installed() && (installEvent || ios) && h('div', { class: 'install' }, h('h2', {}, 'Pasang di HP'), h('p', {}, ios ? 'Di Safari, ketuk tombol Bagikan, lalu pilih “Tambah ke Layar Utama”.' : 'Buka langsung dari layar utama, layar penuh, dan tetap jalan saat offline.'), installEvent && h('button', { class: 'btn', onclick: async () => { const e = installEvent; installEvent = null; e.prompt(); if ((await e.userChoice).outcome !== 'accepted') return render(); if (installing !== 'done') installState('busy'); setTimeout(() => installing === 'busy' && installState(''), 60000); } }, 'Pasang aplikasi')),
+    !installing && !native && !installed() && (installEvent || ios) && h('div', { class: 'install' }, h('h2', {}, 'Pasang di HP'), h('p', {}, ios ? 'Di Safari, ketuk tombol Bagikan, lalu pilih “Tambah ke Layar Utama”.' : 'Buka langsung dari layar utama, layar penuh, dan tetap jalan saat offline.'), installEvent && h('button', { class: 'btn', onclick: async () => { const e = installEvent; installEvent = null; e.prompt(); if ((await e.userChoice).outcome !== 'accepted') return render(); if (!installing) watchInstall(); } }, 'Pasang aplikasi')),
     seg('Warna aplikasi', [['auto', 'Ikuti HP'], ['light', 'Terang'], ['dark', 'Gelap']], S.settings.appTheme, (v) => { S.settings.appTheme = v; save('settings'); theme(); }),
     native && h('div', {}, toggle('Pengingat membaca harian', !!S.settings.remind, async (v) => { const ok = await remind(v ? time.value : ''); if (!ok) render(); else time.hidden = !v; }), time),
     h('div', { class: 'field line' }, h('span', {}, 'Buku tersimpan di HP ini', h('b', {}, `${(used / 1048576).toFixed(1).replace('.', ',')} MB`))),

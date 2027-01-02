@@ -215,7 +215,7 @@ class ReaderAppTest extends TestCase
     public function test_berkas_suara_narator_lengkap_dan_berlisensi(): void
     {
         $dir = public_path('reader-app/suara/');
-        $this->assertSame(['durasi.onnx', 'huruf.json', 'ort.wasm', 'pria.bin', 'teks.onnx', 'vektor.onnx', 'vokoder.onnx', 'wanita.bin'], array_keys(json_decode(file_get_contents($dir.'daftar.json'), true)));
+        $this->assertSame(['durasi.onnx', 'huruf.json', 'ort.wasm', 'pria.bin', 'teks.onnx', 'vektor.onnx', 'vokoder2.onnx', 'wanita.bin'], array_keys(json_decode(file_get_contents($dir.'daftar2.json'), true)));
         $this->assertStringContainsString('Attachment A', file_get_contents($dir.'LISENSI.txt'));
         $this->get('/info/syarat')->assertSee('/reader-app/suara/LISENSI.txt', false);
     }

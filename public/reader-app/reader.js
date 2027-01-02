@@ -435,7 +435,8 @@ export class Reader {
           if (!v.visible(a)) v.jump(a, true);
           this.spot = { s, a };
           const said = this.say(text.slice(a, b), run);
-          for (const [x, y] of all.slice(i + 1, i + 3)) if (this.speaking === run) Narator.prepare(text.slice(x, y), this.lang, this.voice);
+          for (const [x, y] of all.slice(i + 1, i + 9)) if (this.speaking === run) Narator.prepare(text.slice(x, y), this.lang, this.voice);
+          if (i === Math.max(0, all.length - 5) && this.sleepAt !== 'bab') this.nextPart(s + 1, run).catch(() => {});
           await said;
         }
         if (this.speaking !== run) return;
@@ -446,16 +447,28 @@ export class Reader {
     } catch (e) { console.warn(e); if (this.speaking === run) toast('Narator gagal dijalankan. Coba tutup aplikasi lain, lalu ulangi.'); }
     if (this.speaking === run) this.stopTts();
   }
+  /** Kalimat pertama bagian berikutnya disiapkan lebih dulu supaya pergantian bab tidak hening lama. */
+  async nextPart(s, run) {
+    const { book } = this.view;
+    if (s >= book.sections.length) return;
+    const text = await book.text(s), lang = await wanted(book, text), cuts = blockStarts(await book.element(s));
+    if (this.speaking !== run) return;
+    for (const [a, b] of sentences(text, 0, cuts).slice(0, 4)) Narator.prepare(text.slice(a, b), lang, S.settings[lang === 'id' ? 'voiceId' : 'voiceEn']);
+  }
   say(text, run) {
     if (this.sleepAt && this.sleepAt !== 'bab' && Date.now() > this.sleepAt) { this.stopTts(); return Promise.resolve(); }
-    return Narator.say(text, this.lang, this.voice, () => { if (this.waiting && this.speaking === run) { this.waiting = false; this.drawTts(true); } });
+    return Narator.say(text, this.lang, this.voice, () => { if (this.waiting && this.speaking === run) { this.waiting = false; this.drawTts(true); } }, () => {
+      if (this.speaking !== run) return;
+      if (!this.waiting) { this.waiting = true; this.drawTts(true); }
+      if (Narator.struggling() && !this.hinted) { this.hinted = true; toast('Suara lebih lancar lewat aplikasi APK.', { label: 'Lihat', run: () => open('/aplikasi#apk') }); }
+    });
   }
   /** Web: suara diunduh sekali. APK sudah membawanya sendiri. */
   async voiceSheet(from) {
     const size = await Narator.size().catch(() => 0);
     if (!size) return toast('Perlu internet sekali untuk memasang suara narator.');
     const stop = new AbortController();
-    const bar = h('i', { style: 'width:0' }), note = h('p', { class: 'lead', role: 'status' }, `Suara wanita dan pria, Indonesia dan English. Ukurannya ${Math.round(size / 1e6)} MB, cukup sekali. Setelah itu narator jalan tanpa internet.`);
+    const bar = h('i', { style: 'width:0' }), note = h('p', { class: 'lead', role: 'status' }, size < 5e7 ? `Perbaikan suara: lebih jernih dan jedanya lebih pendek. Ukurannya ${Math.round(size / 1e6)} MB.` : `Suara wanita dan pria, Indonesia dan English. Ukurannya ${Math.round(size / 1e6)} MB, cukup sekali. Setelah itu narator jalan tanpa internet.`);
     const track = h('div', { class: 'track', hidden: true, style: 'margin-top:14px' }, bar);
     const go = h('button', { class: 'btn', style: 'margin-top:18px', onclick: async () => {
       go.hidden = true; track.hidden = false;
@@ -470,8 +483,8 @@ export class Reader {
         note.textContent = e.name === 'QuotaExceededError' ? 'Ruang penyimpanan tidak cukup. Kosongkan sedikit, lalu coba lagi.' : 'Unduhan terputus. Yang sudah masuk tidak diulang.';
         go.textContent = 'Coba lagi'; go.hidden = false;
       }
-    } }, 'Pasang suara');
-    sheet('Pasang suara narator', [note, track, go], { onclose: () => stop.abort() });
+    } }, size < 5e7 ? 'Perbarui suara' : 'Pasang suara');
+    sheet(size < 5e7 ? 'Perbarui suara narator' : 'Pasang suara narator', [note, track, go], { onclose: () => stop.abort() });
   }
   narratorFields() {
     const again = () => { if (this.speaking) this.startTts(this.spot?.a); };

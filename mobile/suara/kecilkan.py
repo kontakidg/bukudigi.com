@@ -28,16 +28,14 @@ def jalan(n):
     onnx.save(m,f'int8/{n}.fp.onnx')
     quantize_dynamic(f'int8/{n}.fp.onnx',f'int8/{n}.onnx',op_types_to_quantize=['MatMul','Gather'],per_channel=True,weight_type=QuantType.QInt8)
     print(n,'titik',k,'sisa conv besar',sisa,round(os.path.getsize(f'int8/{n}.onnx')/1e6,1),'MB',flush=True)
-for n in sys.argv[1:]: jalan(n)
-# Konvolusi besar yang tersisa disimpan int8 dan dikembalikan ke float saat dipakai: unduhan lebih kecil, suara sama.
-for n in sys.argv[1:]:
-    p=f'int8/{n}.onnx'; m=onnx.load(p); g=m.graph; w={i.name:i for i in g.initializer}; baru=[]
-    for x in list(g.node):
-        if x.op_type=='Conv' and x.input[1] in w and w[x.input[1]].data_type==1:
-            W=nh.to_array(w[x.input[1]])
-            if W.nbytes<2e5: continue
-            s=np.maximum(np.abs(W).reshape(W.shape[0],-1).max(1),1e-9)/127; q=np.clip(np.round(W/s.reshape(-1,1,1)),-127,127).astype(np.int8); a=x.input[1]
-            g.initializer.remove(w[a]); g.initializer.extend([nh.from_array(q,a+'_i8'),nh.from_array(s.astype(np.float32),a+'_s'),nh.from_array(np.zeros(W.shape[0],np.int8),a+'_z')])
-            baru.append(H.make_node('DequantizeLinear',[a+'_i8',a+'_s',a+'_z'],[a],axis=0))
-    if baru:
-        semua=baru+list(g.node); del g.node[:]; g.node.extend(semua); onnx.save(m,p); print(n,'akhir',round(os.path.getsize(p)/1e6,1),'MB')
+for n in ['duration_predictor','text_encoder','vector_estimator']: jalan(n)
+# Vokoder: hanya bobotnya yang 8-bit, hitungannya tetap float. Hitungan 8-bit menimbulkan desis.
+m=onnx.load('asli/vocoder.onnx');g=m.graph;w={i.name:i for i in g.initializer};baru=[]
+for x in g.node:
+    if x.op_type=='Conv' and x.input[1] in w:
+        a=x.input[1];W=nh.to_array(w[a])
+        if W.nbytes<4e4: continue
+        s=np.maximum(np.abs(W).reshape(W.shape[0],-1).max(1),1e-9)/127;q=np.clip(np.round(W/s.reshape(-1,1,1)),-127,127).astype(np.int8)
+        g.initializer.remove(w[a]);g.initializer.extend([nh.from_array(q,a+'_i8'),nh.from_array(s.astype(np.float32),a+'_s'),nh.from_array(np.zeros(W.shape[0],np.int8),a+'_z')])
+        baru.append(H.make_node('DequantizeLinear',[a+'_i8',a+'_s',a+'_z'],[a],axis=0))
+n=baru+list(g.node);del g.node[:];g.node.extend(n);os.makedirs('bobot8',exist_ok=True);onnx.save(m,'bobot8/vocoder.onnx');print(os.path.getsize('bobot8/vocoder.onnx')/1e6,'MB')

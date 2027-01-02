@@ -48,7 +48,7 @@ public class NaratorPlugin extends Plugin {
     private int keep(byte[] wav) {
         synchronized (clips) {
             clips.put(++lastClip, wav);
-            if (clips.size() > 14) clips.remove(clips.keySet().iterator().next());
+            if (clips.size() > 32) clips.remove(clips.keySet().iterator().next());
             return lastClip;
         }
     }
@@ -175,7 +175,7 @@ public class NaratorPlugin extends Plugin {
                 for (int i = 0; i < text.length; i++) text[i] = ids.getLong(i);
                 JSObject out = new JSObject();
                 if (mesin == null) mesin = NaratorMesin.open(getContext());
-                byte[] wav = mesin.make(text, "pria".equals(call.getString("voice")) ? "pria" : "wanita", call.getInt("steps", 5));
+                byte[] wav = mesin.make(text, "pria".equals(call.getString("voice")) ? "pria" : "wanita", call.getInt("steps", 5), call.getFloat("tail", 0.2f));
                 out.put("clip", keep(wav));
                 out.put("sec", (wav.length - 44) / 88200.0);
                 call.resolve(out);

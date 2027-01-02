@@ -124,29 +124,42 @@
     }
     const say = (state, title, text) => { $('kartu-pasang').classList.remove('proses', 'selesai'); if (state) $('kartu-pasang').classList.add(state); $('pasang-judul').textContent = title; $('pasang-info').textContent = text; };
     let ask = null, began = 0, slow, installed = false;
-    const busy = () => {
-        began = Date.now();
-        $('pasang').style.display = 'none';
-        say('proses', 'Sedang memasang…', 'Tunggu sebentar, jangan tutup halaman ini.');
-        // Sebagian browser tidak memberi kabar selesai: jangan berputar selamanya.
-        slow = setTimeout(() => say('', 'Hampir selesai', 'Pemasangan dilanjutkan oleh perangkatmu. Cek ikon bukudigi di layar utama sebentar lagi.'), 60000);
-    };
+    // Android memberi kabar "appinstalled" sebelum ikonnya muncul. Ini memastikan aplikasinya benar-benar sudah ada di HP.
+    const canCheck = os === 'android' && 'getInstalledRelatedApps' in navigator;
+    const present = async () => canCheck && (await navigator.getInstalledRelatedApps().catch(() => [])).some((a) => a.platform === 'webapp');
     const done = () => {
+        if (installed) return;
         installed = true;
         clearTimeout(slow);
-        // Di HP cepat prosesnya sekejap; animasinya tetap sempat terlihat.
-        setTimeout(() => { $('pasang').style.display = 'none'; $('buka').textContent = 'Buka aplikasi'; say('selesai', 'Aplikasi terpasang', 'Cari ikon bukudigi di layar utama.'); }, began ? Math.max(0, 1500 - (Date.now() - began)) : 0);
+        $('pasang').style.display = 'none';
+        $('buka').style.display = '';
+        $('buka').textContent = 'Buka aplikasi';
+        say('selesai', 'Aplikasi terpasang', 'Cari ikon bukudigi di layar utama.');
     };
+    const busy = async () => {
+        began = Date.now();
+        $('pasang').style.display = $('buka').style.display = 'none';
+        say('proses', 'Sedang memasang…', 'Tunggu sampai ikon bukudigi muncul di HP. Jangan tutup halaman ini.');
+        // Sebagian browser tidak memberi kabar selesai: jangan berputar selamanya.
+        slow = setTimeout(() => { if (installed) return; $('buka').style.display = ''; say('', 'Hampir selesai', 'Pemasangan dilanjutkan oleh perangkatmu. Cek ikon bukudigi di layar utama sebentar lagi.'); }, 120000);
+        while (canCheck && !installed && Date.now() - began < 300000) {
+            await new Promise((r) => setTimeout(r, 1500));
+            if (await present()) done();
+        }
+    };
+    // Tanpa pemeriksaan di atas, kabar dari browser satu-satunya pegangan. Dengan pemeriksaan, kabar ini hanya cadangan.
+    const told = () => setTimeout(done, canCheck ? 30000 : Math.max(0, 1500 - (Date.now() - began)));
+    present().then((yes) => yes && done());
     addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ask = e; if (!began) $('pasang').style.display = ''; });
-    addEventListener('appinstalled', done);
+    addEventListener('appinstalled', () => { if (!began) busy(); told(); });
     $('pasang').addEventListener('click', async () => {
         if (!ask) return;
         const now = ask;
         ask = null; // satu permintaan hanya bisa dipakai sekali
         now.prompt();
         const { outcome } = await now.userChoice;
-        if (installed) return;
-        if (outcome === 'accepted') return busy();
+        if (installed || began) return;
+        if (outcome === 'accepted') return void busy();
         if (!ask) $('pasang').style.display = 'none';
         say('', 'Pasang di perangkatmu', 'Pemasangan dibatalkan. Kamu bisa memasangnya kapan saja lewat menu browser, lihat caranya di bawah.');
     });

@@ -27,7 +27,6 @@ final class NaratorMesin {
     private final Context context;
     private final Map<String, OrtSession> model = new HashMap<>();
     private final Map<String, FloatBuffer> styles = new HashMap<>();
-    private final Random random = new Random();
     private OrtEnvironment env;
 
     private NaratorMesin(Context context) {
@@ -42,7 +41,7 @@ final class NaratorMesin {
         if (failed >= 2) throw new IllegalStateException("tidak didukung perangkat ini");
         note.edit().putInt(key, failed + 1).commit();
         NaratorMesin m = new NaratorMesin(context);
-        for (String p : new String[] { "durasi", "teks", "vektor", "vokoder" }) m.part(p);
+        for (String p : new String[] { "durasi", "teks", "vektor", "vokoder2" }) m.part(p);
         note.edit().remove(key).commit();
         return m;
     }
@@ -88,7 +87,41 @@ final class NaratorMesin {
         return a;
     }
 
-    byte[] make(long[] ids, String voice, int steps) throws Exception {
+    /** Buang hening di kedua ujung, samakan volumenya, dan haluskan tepinya. Sama dengan tidy() di pekerja.js. */
+    private static float[] tidy(float[] pcm, int length, float tail) {
+        final int frame = 441;
+        int n = length / frame;
+        if (n == 0) return Arrays.copyOf(pcm, length);
+        double[] loud = new double[n];
+        double top = 0;
+        for (int i = 0; i < n; i++) {
+            double e = 0;
+            for (int j = i * frame; j < (i + 1) * frame; j++) e += pcm[j] * pcm[j];
+            loud[i] = Math.sqrt(e / frame);
+            top = Math.max(top, loud[i]);
+        }
+        int a = 0;
+        int b = n - 1;
+        while (a < b && loud[a] < top * 0.008) a++;
+        while (b > a && loud[b] < top * 0.008) b--;
+        double sum = 0;
+        int count = 0;
+        for (int i = a; i <= b; i++) if (loud[i] > top * 0.1) {
+            sum += loud[i] * loud[i];
+            count++;
+        }
+        int from = Math.max(0, a * frame - 1764);
+        int size = Math.min(length, (b + 1) * frame + 882) - from;
+        float peak = 0.0001f;
+        for (int i = 0; i < size; i++) peak = Math.max(peak, Math.abs(pcm[from + i]));
+        double level = count == 0 ? 1 : Math.sqrt(sum / count);
+        double gain = Math.min(Math.min(0.09 / level, 0.95 / peak), 3);
+        float[] out = new float[size + Math.round(tail * RATE)];
+        for (int i = 0; i < size; i++) out[i] = (float) (pcm[from + i] * gain * Math.min(1, Math.min(i, size - i) / 441.0));
+        return out;
+    }
+
+    byte[] make(long[] ids, String voice, int steps, float tail) throws Exception {
         if (!styles.containsKey(voice)) styles.put(voice, asset(voice + ".bin").asFloatBuffer());
         FloatBuffer style = styles.get(voice).duplicate();
         float[] ttl = new float[12800];
@@ -108,6 +141,7 @@ final class NaratorMesin {
             }
             int len = (int) Math.ceil((sec * RATE) / CHUNK);
             float[] x = new float[DIM * len];
+            Random random = new Random(7); // acakan tetap: karakter suara sama di setiap kalimat
             for (int i = 0; i < x.length; i++) x[i] = (float) random.nextGaussian();
             try (
                 OrtSession.Result emb = part("teks").run(Map.of("text_ids", text, "style_ttl", styleText, "text_mask", mask));
@@ -130,11 +164,12 @@ final class NaratorMesin {
                     }
                 }
             }
-            try (OnnxTensor latent = floats(x, 1, DIM, len); OrtSession.Result r = part("vokoder").run(Map.of("latent", latent))) {
+            try (OnnxTensor latent = floats(x, 1, DIM, len); OrtSession.Result r = part("vokoder2").run(Map.of("latent", latent))) {
                 wave = read(r);
             }
         }
-        int size = Math.min(wave.length, (int) (sec * RATE));
+        wave = tidy(wave, Math.min(wave.length, (int) (sec * RATE)), tail);
+        int size = wave.length;
         ByteBuffer wav = ByteBuffer.allocate(44 + size * 2).order(ByteOrder.LITTLE_ENDIAN);
         for (int v : new int[] { 0x46464952, 36 + size * 2, 0x45564157, 0x20746d66, 16, 0x10001, RATE, RATE * 2, 0x100002, 0x61746164, size * 2 }) wav.putInt(v);
         for (int i = 0; i < size; i++) wav.putShort((short) (Math.max(-1f, Math.min(1f, wave[i])) * 32767));

@@ -9,6 +9,7 @@
     "background_color": "#15141d",
     "theme_color": "#15141d",
     "lang": "id",
+    "related_applications": [{ "platform": "webapp", "url": "https://bukudigi.com/app.webmanifest", "id": "https://bukudigi.com/app" }],
     "categories": ["books", "education"],
     "icons": [
         { "src": "/reader-app/icon-192.png", "sizes": "192x192", "type": "image/png" },
