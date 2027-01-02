@@ -54,8 +54,9 @@ class GoogleController extends Controller
                 'email' => $googleUser->getEmail(),
                 'google_id' => $googleUser->getId(),
                 'password' => bcrypt(Str::random(32)),
-                'email_verified_at' => now(),
             ]);
+            // Google sudah memverifikasi emailnya (kolom ini tidak fillable)
+            $user->forceFill(['email_verified_at' => now()])->save();
             $isNewUser = true;
         } elseif (! $user->google_id) {
             $user->update(['google_id' => $googleUser->getId()]);

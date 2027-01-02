@@ -5,8 +5,8 @@
         <h2>1. Tentang Toko</h2>
         <p>
             bukudigi.com adalah <strong>toko ebook perorangan</strong> yang dikelola langsung oleh pemiliknya di Bandung.
-            Buku yang dijual adalah karya pemilik toko (dengan beberapa nama pena), serta sebagian kecil karya pihak lain
-            yang dijual dengan izin pemiliknya. Toko saat ini belum membuka pendaftaran penulis baru.
+            Buku yang dijual adalah karya pemilik toko (dengan beberapa nama pena) dan karya pihak lain yang dijual
+            dengan izin mereka. Syarat ini mengatur hubungan antara bukudigi.com dan kamu sebagai pembeli atau pembaca.
         </p>
         <p>
             "Kami" berarti pengelola toko, "Pembeli" berarti siapa pun yang membeli ebook, dan "Pengguna" berarti siapa
@@ -22,7 +22,8 @@
 
         <h2>3. Akun</h2>
         <ul>
-            <li>Berikan data yang benar saat mendaftar.</li>
+            <li>Berikan data yang benar saat mendaftar, dengan email aktif milikmu sendiri.</li>
+            <li>Pendaftaran dengan email memerlukan kode verifikasi yang kami kirim ke email itu. Jangan berikan kodenya kepada siapa pun.</li>
             <li>Jaga kerahasiaan password; aktivitas dari akunmu menjadi tanggung jawabmu.</li>
             <li>Pembeli di bawah 17 tahun harus didampingi orang tua/wali.</li>
         </ul>

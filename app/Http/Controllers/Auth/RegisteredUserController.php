@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Mail\WelcomeMail;
 use App\Models\User;
+use App\Services\RegistrationOtp;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\RedirectResponse;
@@ -24,7 +25,7 @@ class RegisteredUserController extends Controller
         return view('auth.register');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, RegistrationOtp $otp): RedirectResponse
     {
         $this->rejectBots($request);
 
@@ -43,12 +44,55 @@ class RegisteredUserController extends Controller
             'name.not_regex' => 'Nama tidak boleh berisi alamat situs.',
         ]);
 
-        $user = User::create([
+        $otp->start([
             'name' => $request->name,
             'email' => $request->email,
             'phone' => $request->phone ?: null,
             'password' => Hash::make($request->password),
+            'redirect' => $request->input('redirect'),
         ]);
+
+        return redirect()->route('register.verify');
+    }
+
+    public function showVerify(RegistrationOtp $otp): View|RedirectResponse
+    {
+        $pending = $otp->pending();
+
+        return $pending
+            ? view('auth.register-verify', ['email' => $pending['data']['email'], 'minutes' => RegistrationOtp::MINUTES])
+            : redirect()->route('register');
+    }
+
+    public function resend(RegistrationOtp $otp): RedirectResponse
+    {
+        if (! $otp->pending()) {
+            return redirect()->route('register');
+        }
+        $otp->resend();
+
+        return redirect()->route('register.verify')->with('status', 'Kode baru sudah dikirim.');
+    }
+
+    /** Kode benar: baru di sini akunnya dibuat. */
+    public function verify(Request $request, RegistrationOtp $otp): RedirectResponse
+    {
+        if (! $otp->pending()) {
+            return redirect()->route('register');
+        }
+        $request->validate(['code' => ['required', 'digits:6']], ['code.*' => 'Masukkan 6 angka dari email.']);
+        $data = $otp->verify($request->input('code'));
+
+        // Email atau nomor bisa terpakai akun lain selama menunggu kode
+        if (User::where('email', $data['email'])->exists()) {
+            return redirect()->route('login')->withErrors(['email' => 'Email ini sudah terdaftar. Silakan masuk.']);
+        }
+        if ($data['phone'] && User::where('phone', $data['phone'])->exists()) {
+            $data['phone'] = null;
+        }
+
+        $user = new User(collect($data)->only(['name', 'email', 'phone', 'password'])->all());
+        $user->forceFill(['email_verified_at' => now()])->save();
 
         event(new Registered($user));
 
@@ -60,10 +104,11 @@ class RegisteredUserController extends Controller
         }
 
         Auth::login($user);
+        $request->session()->regenerate();
 
         // Honor ?redirect= (cuma path lokal, anti open-redirect)
-        $redirect = $request->input('redirect');
-        if ($redirect && str_starts_with($redirect, '/') && ! str_starts_with($redirect, '//')) {
+        $redirect = $data['redirect'];
+        if (is_string($redirect) && str_starts_with($redirect, '/') && ! str_starts_with($redirect, '//')) {
             return redirect()->to($redirect);
         }
 

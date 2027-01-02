@@ -3,8 +3,8 @@
 @section('content')
 @include('info._layout', [
     'title' => 'Syarat & Ketentuan Layanan',
-    'lead' => 'Aturan belanja di toko ebook bukudigi.com. Dengan mendaftar, kamu menyetujui semua poin di bawah.',
-    'updated' => '29 Desember 2026',
+    'lead' => 'Aturan antara bukudigi.com dan kamu sebagai pembeli atau pembaca. Dengan mendaftar, kamu menyetujui semua poin di bawah.',
+    'updated' => '2 Januari 2027',
 ])
 
 @if(\App\Support\Marketplace::enabled())

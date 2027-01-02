@@ -18,6 +18,14 @@ Route::middleware('guest')->group(function () {
     Route::post('register', [RegisteredUserController::class, 'store'])
         ->middleware('throttle:10,60,register');
 
+    // Akun dibuat setelah kode OTP dari email benar
+    Route::get('register/verifikasi', [RegisteredUserController::class, 'showVerify'])
+        ->name('register.verify');
+    Route::post('register/verifikasi', [RegisteredUserController::class, 'verify'])
+        ->middleware('throttle:20,10,register-verify')->name('register.verify.confirm');
+    Route::post('register/verifikasi/kirim-ulang', [RegisteredUserController::class, 'resend'])
+        ->middleware('throttle:10,60,register-resend')->name('register.verify.resend');
+
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
 
