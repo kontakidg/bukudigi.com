@@ -1,6 +1,9 @@
 <?php
 
 return [
+
+    // APK versi situs. Tombol unduh di /aplikasi muncul hanya kalau berkas ini ada. Tidak masuk git; diunggah terpisah.
+    'apk' => storage_path('app/aplikasi/bukudigi.apk'),
     /*
      * false = aturan toko yang berlaku sekarang: file hanya bisa diambil selama 30 hari /
      * 10 download. Yang sudah tersimpan offline di aplikasi tetap bisa dibaca.

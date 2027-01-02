@@ -70,6 +70,11 @@ Route::view('/info/komisi', 'info.komisi')->middleware('marketplace')->name('inf
 Route::view('/info/panduan-penulis', 'info.panduan-penulis')->middleware('marketplace')->name('info.panduan-penulis');
 Route::view('/info/faq', 'info.faq')->name('info.faq');
 Route::view('/aplikasi', 'info.aplikasi')->name('aplikasi');
+Route::get('/aplikasi/unduh', function () {
+    abort_unless(is_file($apk = config('reader.apk')), 404);
+
+    return response()->download($apk, 'bukudigi.apk', ['Content-Type' => 'application/vnd.android.package-archive']);
+})->name('aplikasi.apk');
 Route::view('/kontak', 'info.kontak')->name('kontak');
 
 // === Social auth ===

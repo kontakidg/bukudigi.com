@@ -59,6 +59,18 @@ class ReaderAppTest extends TestCase
         $this->get('/')->assertOk()->assertSee(route('aplikasi'), false)->assertDontSee('/app.webmanifest', false);
     }
 
+    public function test_tombol_unduh_apk_hanya_muncul_kalau_berkasnya_ada(): void
+    {
+        config(['reader.apk' => sys_get_temp_dir().'/bd-tidak-ada.apk']);
+        $this->get('/aplikasi')->assertOk()->assertDontSee('Unduh APK');
+        $this->get('/aplikasi/unduh')->assertNotFound();
+
+        config(['reader.apk' => $f = tempnam(sys_get_temp_dir(), 'bdapk')]);
+        $this->get('/aplikasi')->assertOk()->assertSee('Unduh APK');
+        $this->get('/aplikasi/unduh')->assertOk()->assertDownload('bukudigi.apk')->assertHeader('Content-Type', 'application/vnd.android.package-archive');
+        unlink($f);
+    }
+
     public function test_api_menolak_tamu_dan_token_palsu(): void
     {
         $this->getJson('/app/api/library')->assertUnauthorized();

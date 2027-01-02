@@ -5,6 +5,8 @@
     $pageDescription = 'Pasang aplikasi bukudigi di Android atau iPhone, gratis. Baca ebook PDF dan EPUB dengan nyaman, juga tanpa internet.';
     $pageKeywords = 'aplikasi baca ebook, aplikasi ebook indonesia, pembaca epub, pembaca pdf, baca buku offline';
     $pageManifest = '/app.webmanifest'; // supaya tombol "Pasang" memasang aplikasi baca, bukan situs toko
+    $apk = config('reader.apk');
+    $apkMb = is_file($apk) ? number_format(filesize($apk) / 1048576, 1, ',', '.') : null;
     $guides = [
         'android' => ['Android (Chrome)', [
             'Buka halaman ini di <strong>Chrome</strong>, lalu ketuk tombol <strong>Pasang aplikasi</strong> di atas.',
@@ -57,6 +59,22 @@
         @endforeach
     </div>
 
+    @if($apkMb)
+    <div id="apk">
+        <h2 class="mt-10 text-xl font-bold">Unduh APK Android</h2>
+        <div class="card mt-4 p-6">
+            <p class="text-sm text-slate-700">Versi APK punya dua tambahan: membalik halaman dengan tombol volume dan pengingat membaca harian.</p>
+            <a href="{{ route('aplikasi.apk') }}" class="btn-outline mt-4" rel="nofollow">⬇ Unduh APK ({{ $apkMb }} MB)</a>
+            <ol class="mt-4 space-y-2 text-sm text-slate-700" style="list-style: decimal; padding-left: 1.25rem">
+                <li>Ketuk <strong>Unduh APK</strong>, lalu buka berkas <strong>bukudigi.apk</strong> dari notifikasi atau folder Download.</li>
+                <li>Kalau Android meminta izin, aktifkan <strong>Izinkan dari sumber ini</strong> untuk browsermu, lalu kembali.</li>
+                <li>Ketuk <strong>Instal</strong>, lalu <strong>Buka</strong>. Kamu boleh mematikan lagi izin tadi setelah selesai.</li>
+            </ol>
+            <p class="mt-4 text-sm text-slate-500">Unduh hanya dari bukudigi.com. Versi baru dipasang dengan mengunduh ulang dari halaman ini; buku dan catatanmu tetap ada.</p>
+        </div>
+    </div>
+    @endif
+
     <h2 class="mt-10 text-xl font-bold">Yang bisa kamu lakukan</h2>
     <ul class="mt-4 space-y-2 text-sm text-slate-700" style="list-style: disc; padding-left: 1.25rem">
         <li><strong>Baca tanpa internet.</strong> Buku yang sudah dibuka tersimpan di perangkatmu.</li>
@@ -81,6 +99,7 @@
     const os = ios ? 'ios' : /Android/.test(ua) ? 'android' : 'desktop';
     const mine = document.querySelector(`[data-os="${os}"]`);
     mine.open = true;
+    if (ios && $('apk')) $('apk').style.display = 'none';
     $('panduan').prepend(mine);
     // Browser bawaan Instagram, Facebook, TikTok, dsb. tidak bisa memasang aplikasi.
     if (/FBAN|FBAV|Instagram|Barcelona|musical_ly|TikTok|Line\/|; wv\)/.test(ua)) {

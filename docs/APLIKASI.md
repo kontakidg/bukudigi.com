@@ -51,7 +51,19 @@ Karena ID-nya berbeda, keduanya bisa terpasang bersamaan, tetapi tidak saling me
 
 Setiap unggahan ke Play Store harus menaikkan `versionCode` di `mobile/android/app/build.gradle`.
 
+### Merilis APK dari situs
+
+Naikkan `versionCode` dan `versionName`, build `assembleSitusRelease`, lalu unggah `app-situs-release.apk` ke server sebagai
+`storage/app/aplikasi/bukudigi.apk` (pemilik `www`). Tombol unduh di `/aplikasi` muncul otomatis. Tidak perlu deploy ulang.
+
+Google mewajibkan verifikasi pengembang untuk semua APK secara global pada 2027. Daftarkan `com.bukudigi.reader.situs`
+di Android Developer Console (biaya 25 USD, perlu KTP) dengan sidik jari SHA-256 kunci rilis:
+`FF:BD:5D:38:FB:3F:5C:21:8B:0F:A0:67:8F:03:63:3B:61:C1:A6:9D:E0:93:1F:60:85:4F:21:48:D8:F1:7E:76`
+
 ### Keystore rilis
+
+**Sudah dibuat 2027-01-02:** `mobile/bukudigi.jks` dan `mobile/keystore.properties` (berisi kata sandinya). Cadangkan keduanya.
+Bagian di bawah hanya untuk membuat ulang dari nol.
 
 Dibuat sekali, oleh pemilik, lalu dicadangkan di dua tempat. Kalau hilang, aplikasi tidak bisa diperbarui
 tanpa mengurus penggantian kunci ke Google.
