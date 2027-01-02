@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @php
-    $pageTitle = 'Kontak & Lokasi — bukudigi.com';
+    $pageTitle = \App\Support\Seo::title('Kontak & Lokasi Toko Ebook Bandung');
     $pageDescription = 'Hubungi toko buku digital bukudigi.com: ' . \App\Support\Store::addressLine() . '. WhatsApp ' . config('store.whatsapp_display') . '.';
     $jsonLd = [
         '@context' => 'https://schema.org',

@@ -1,14 +1,23 @@
 @extends('layouts.app')
 
 @php
-    $pageTitle = 'Semua Buku — bukudigi.com';
-    $pageDescription = 'Jelajahi ' . $books->total() . ' ebook PDF & EPUB dari penulis Indonesia di bukudigi.com. Baca online atau download — watermark personal di setiap pembelian.';
+    $pageTitle = \App\Support\Seo::title('Katalog Ebook PDF & EPUB Indonesia' . \App\Support\Seo::pageSuffix($books->currentPage()));
+    $pageDescription = 'Katalog ' . $books->total() . ' ebook PDF & EPUB di bukudigi.com: bisnis, novel, self-help, teknologi, resep, dan lainnya. Saring per kategori dan harga, lalu langsung baca.';
+    $pageKeywords = 'katalog ebook, daftar ebook, beli ebook pdf, ebook epub indonesia, buku digital, ebook terbaru, ebook terlaris';
+    // Hasil filter/urutan = isi yang sama dengan katalog utama
+    if ($isFiltered || $sort !== 'newest') {
+        $canonical = route('books.index');
+    }
+    $jsonLd = ['@context' => 'https://schema.org', '@graph' => [
+        \App\Support\Seo::collection('Katalog Ebook', $pageDescription, route('books.index'), $books),
+        \App\Support\Seo::breadcrumb(['Beranda' => route('home'), 'Katalog Ebook' => route('books.index')]),
+    ]];
 @endphp
 
 @section('content')
 <section class="mx-auto max-w-7xl px-4 py-8">
     <div class="flex flex-wrap items-center justify-between gap-4">
-        <h1 class="text-2xl font-bold">Semua Buku</h1>
+        <h1 class="text-2xl font-bold">Katalog Ebook PDF &amp; EPUB</h1>
         <p class="text-sm text-slate-500">{{ $books->total() }} buku{{ $isFiltered ? ' ditemukan' : '' }}</p>
     </div>
 

@@ -9,6 +9,7 @@
     @include('partials.meta', [
         'title' => $pageTitle ?? null,
         'description' => $pageDescription ?? null,
+        'keywords' => $pageKeywords ?? null,
         'image' => $pageImage ?? null,
         'imageWidth' => $pageImageWidth ?? null,
         'imageHeight' => $pageImageHeight ?? null,

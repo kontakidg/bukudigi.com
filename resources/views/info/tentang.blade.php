@@ -1,5 +1,11 @@
 @extends('layouts.app')
 
+@php
+    $pageTitle = \App\Support\Seo::title('Tentang Kami: Toko Buku Digital dari Bandung');
+    $pageDescription = 'Kenali bukudigi.com, toko buku digital dari Bandung yang menjual ebook PDF & EPUB pilihan. Beli sekali, baca online atau download, tanpa langganan.';
+    $pageKeywords = 'tentang bukudigi, toko buku digital bandung, toko ebook bandung';
+@endphp
+
 @section('content')
 @include('info._layout', [
     'title' => 'Tentang Kami',

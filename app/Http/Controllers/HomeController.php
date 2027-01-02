@@ -18,6 +18,11 @@ class HomeController extends Controller
                 'total_authors' => Author::where('status', 'verified')->count(),
                 'total_orders' => Order::where('status', 'ready')->count(),
             ],
+            'minPrice' => Book::active()->where('price', '>', 0)->min('price'),
+            'seoCategories' => Category::where('is_active', true)
+                ->whereHas('books', fn ($q) => $q->active())
+                ->orderBy('sort_order')
+                ->get(),
             'categories' => Category::where('is_active', true)
                 ->whereNull('parent_id')
                 ->orderBy('sort_order')

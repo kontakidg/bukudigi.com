@@ -1,8 +1,9 @@
 @extends('layouts.app')
 
 @php
-    $pageTitle = ($article->meta_title ?: $article->title) . ' | Blog bukudigi.com';
-    $pageDescription = \Illuminate\Support\Str::limit(strip_tags($article->meta_description ?: $article->excerpt ?: $article->content), 155);
+    $pageTitle = \App\Support\Seo::title($article->meta_title ?: $article->title);
+    $pageDescription = \App\Support\Seo::cut(\App\Support\Seo::plain($article->meta_description ?: $article->excerpt ?: $article->content), 158);
+    $pageKeywords = \App\Support\Seo::keywords([$article->title, $article->category, 'blog ebook', 'bukudigi']);
     $pageImage = $article->coverUrl();
     $ogType = 'article';
     $pinImageUrl = app(\App\Services\PinterestPinImage::class)->article($article) ?? $article->coverUrl();
@@ -24,7 +25,12 @@
         'mainEntityOfPage' => $canonical,
         'description' => $pageDescription,
     ];
+    $breadcrumbLd = ['@context' => 'https://schema.org'] + \App\Support\Seo::breadcrumb(['Beranda' => route('home'), 'Blog' => route('blog.index'), $article->title => $canonical]);
 @endphp
+
+@push('head')
+    <script type="application/ld+json">{!! json_encode($breadcrumbLd, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @section('content')
 <article class="mx-auto max-w-3xl px-4 py-10">

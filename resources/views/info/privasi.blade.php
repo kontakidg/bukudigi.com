@@ -1,5 +1,11 @@
 @extends('layouts.app')
 
+@php
+    $pageTitle = \App\Support\Seo::title('Kebijakan Privasi');
+    $pageDescription = 'Kebijakan privasi bukudigi.com: data yang dikumpulkan, cara dipakai dan dilindungi, serta hak kamu sesuai UU Pelindungan Data Pribadi.';
+    $pageKeywords = 'kebijakan privasi bukudigi';
+@endphp
+
 @section('content')
 @include('info._layout', [
     'title' => 'Kebijakan Privasi',

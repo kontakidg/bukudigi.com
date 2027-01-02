@@ -23,6 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'author.terms' => \App\Http\Middleware\AuthorTermsAccepted::class,
         ]);
 
+        // http:// dan www. → https://bukudigi.com (SEO: satu alamat)
+        $middleware->web(prepend: [\App\Http\Middleware\CanonicalHost::class]);
+
         // Soft maintenance mode (toggleable via admin Site Settings)
         $middleware->web(append: [
             \App\Http\Middleware\MaintenanceMode::class,

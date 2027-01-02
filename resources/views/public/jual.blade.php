@@ -1,5 +1,11 @@
 @extends('layouts.app')
 
+@php
+    $pageTitle = \App\Support\Seo::title('Jual Ebook Online: Jadi Penulis di bukudigi');
+    $pageDescription = 'Jual ebook karyamu di bukudigi.com. Royalti penulis 70%, dibayar Rupiah ke rekening bank, tanpa kontrak penerbit dan tanpa minimum sales.';
+    $pageKeywords = 'jual ebook, cara jual ebook, menerbitkan ebook, penulis indie';
+@endphp
+
 @section('content')
 <section class="relative overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-brand-800 py-16 text-white md:py-24">
     <div class="absolute inset-0 opacity-20" aria-hidden="true">

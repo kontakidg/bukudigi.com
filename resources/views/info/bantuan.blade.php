@@ -1,5 +1,11 @@
 @extends('layouts.app')
 
+@php
+    $pageTitle = \App\Support\Seo::title('Pusat Bantuan: Cara Beli & Baca Ebook');
+    $pageDescription = 'Panduan membeli, membayar, mengunduh, dan membaca ebook PDF & EPUB di bukudigi.com, plus cara menghubungi kami kalau ada kendala.';
+    $pageKeywords = 'cara beli ebook, cara baca epub, cara download ebook, bantuan bukudigi';
+@endphp
+
 @section('content')
 @include('info._layout', [
     'title' => 'Pusat Bantuan',

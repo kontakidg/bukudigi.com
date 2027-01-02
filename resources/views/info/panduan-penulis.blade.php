@@ -1,5 +1,11 @@
 @extends('layouts.app')
 
+@php
+    $pageTitle = \App\Support\Seo::title('Panduan Upload & Jual Ebook untuk Penulis');
+    $pageDescription = 'Langkah demi langkah menjual ebook di bukudigi.com: menyiapkan file, mengunggah buku, sampai buku tayang di katalog.';
+    $pageKeywords = 'cara jual ebook, upload ebook, menerbitkan ebook';
+@endphp
+
 @section('content')
 @include('info._layout', [
     'title' => 'Panduan Upload Buku',

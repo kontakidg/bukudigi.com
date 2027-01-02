@@ -7,6 +7,7 @@ use App\Models\Book;
 use App\Models\Category;
 use App\Support\Marketplace;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 class SitemapController extends Controller
@@ -26,13 +27,15 @@ class SitemapController extends Controller
             $urls[] = ['loc' => route('affiliate.landing'), 'priority' => '0.6', 'changefreq' => 'monthly'];
         }
 
-        // Categories
-        foreach (Category::where('is_active', true)->whereNull('parent_id')->get() as $cat) {
+        // Categories (yang kosong dilewati: halamannya noindex)
+        foreach (Category::where('is_active', true)->whereNull('parent_id')
+            ->whereHas('books', fn ($q) => $q->active())
+            ->withMax(['books' => fn ($q) => $q->active()], 'approved_at')->get() as $cat) {
             $urls[] = [
                 'loc' => route('kategori.show', $cat),
                 'priority' => '0.7',
                 'changefreq' => 'weekly',
-                'lastmod' => $cat->updated_at?->toIso8601String(),
+                'lastmod' => $cat->books_max_approved_at ? Carbon::parse($cat->books_max_approved_at)->toIso8601String() : null,
             ];
         }
 

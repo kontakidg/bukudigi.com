@@ -3,7 +3,7 @@
 <a href="{{ route('books.show', $book) }}" class="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-brand-500 hover:shadow-md">
     <div class="relative aspect-[3/4] overflow-hidden bg-slate-100">
         @if($book->cover_path)
-            <x-book-cover :src="\Illuminate\Support\Str::startsWith($book->cover_path, ['http://', 'https://']) ? $book->cover_path : asset('storage/'.$book->cover_path)" :alt="$book->title" />
+            <x-book-cover :src="\Illuminate\Support\Str::startsWith($book->cover_path, ['http://', 'https://']) ? $book->cover_path : asset('storage/'.$book->cover_path)" :alt="'Sampul ebook '.$book->title" />
         @else
             <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-100 to-brand-300 text-brand-700">
                 <svg class="h-16 w-16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">

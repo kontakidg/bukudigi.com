@@ -1,5 +1,11 @@
 @extends('layouts.app')
 
+@php
+    $pageTitle = \App\Support\Seo::title('Komisi & Royalti Penulis Ebook');
+    $pageDescription = 'Skema bagi hasil untuk penulis ebook di bukudigi.com: persentase royalti, pajak, dan jadwal pembayaran.';
+    $pageKeywords = 'royalti penulis ebook, komisi jual ebook';
+@endphp
+
 @section('content')
 @include('info._layout', [
     'title' => 'Komisi & Royalti',

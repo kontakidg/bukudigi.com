@@ -1,5 +1,11 @@
 @extends('layouts.app')
 
+@php
+    $pageTitle = \App\Support\Seo::title('FAQ Beli Ebook: Format, Bayar & Download');
+    $pageDescription = 'Jawaban pertanyaan umum beli ebook di bukudigi.com: format PDF dan EPUB, cara bayar, batas download, watermark, baca offline, dan refund.';
+    $pageKeywords = 'faq ebook, cara bayar ebook, ebook pdf atau epub, baca ebook offline';
+@endphp
+
 @section('content')
 @include('info._layout', [
     'title' => 'Pertanyaan yang Sering Diajukan (FAQ)',

@@ -86,7 +86,8 @@ class BookController extends Controller
                 'user_agent' => substr((string) $request->userAgent(), 0, 512),
                 'viewed_at' => now(),
             ]);
-            $book->increment('views_count');
+            // Dilihat bukan berarti diubah: updated_at dipakai sebagai lastmod di sitemap
+            Book::withoutTimestamps(fn () => $book->increment('views_count'));
         }
 
         $related = Book::active()

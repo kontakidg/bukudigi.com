@@ -13,12 +13,11 @@ Disallow: /profile
 Disallow: /wa/*
 Disallow: /storage/book-previews/*/page-*.png
 
-# Search results — biarkan crawl tapi jangan di-index
-Disallow: /cari
+Disallow: /keranjang
+Disallow: /read/
 
-# Allow specific Googlebot
-User-agent: Googlebot
-Allow: /
+# /cari sengaja tidak diblokir: halamannya memakai meta noindex, dan Google harus
+# bisa membukanya supaya membaca noindex itu.
 
 # Sitemap
 Sitemap: https://bukudigi.com/sitemap.xml

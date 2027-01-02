@@ -1,14 +1,17 @@
 @extends('layouts.app')
 
 @php
-    $pageTitle = 'bukudigi.com — Toko Ebook PDF & EPUB Online';
-    $pageDescription = 'Toko buku digital bukudigi.com: ' . number_format($stats['total_books']) . '+ ebook PDF & EPUB pilihan. Baca online atau download, watermark personal, mulai dari Rp 15.000. Bandung, Jawa Barat.';
+    $pageTitle = 'Toko Ebook Indonesia: Beli Buku Digital PDF & EPUB | bukudigi.com';
+    $pageDescription = 'Beli ebook Indonesia di bukudigi.com: ' . number_format($stats['total_books']) . ' buku digital PDF & EPUB, dari bisnis, novel, sampai resep.'
+        . ($minPrice ? ' Mulai Rp ' . number_format($minPrice, 0, ',', '.') . ', langsung bisa dibaca.' : ' Langsung bisa dibaca.');
+    $pageKeywords = 'toko ebook, beli ebook, toko buku digital, ebook indonesia, ebook pdf, ebook epub, buku digital murah, baca buku online, download ebook, bukudigi';
     $jsonLd = [
         '@context' => 'https://schema.org',
         '@graph' => [
             [
                 '@type' => 'WebSite',
                 'name' => 'bukudigi.com',
+                'alternateName' => ['BukuDigi', 'Buku Digi'],
                 'url' => route('home'),
                 'description' => 'Toko ebook PDF & EPUB online',
                 'inLanguage' => 'id',
@@ -70,7 +73,7 @@
 {{-- 1. Kategori --}}
 <section class="mx-auto max-w-7xl px-4 py-10">
     <div class="mb-4 flex items-center justify-between">
-        <h2 class="text-xl font-bold">Jelajahi per Kategori</h2>
+        <h2 class="text-xl font-bold">Kategori Ebook</h2>
         <a href="{{ route('kategori.index') }}" class="text-sm font-semibold text-brand-600 hover:underline">Lihat semua →</a>
     </div>
     <div class="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-9">
@@ -100,7 +103,7 @@
 {{-- 2. Buku Terbaru --}}
 <section class="mx-auto max-w-7xl px-4 py-6">
     <div class="mb-4 flex items-center justify-between">
-        <h2 class="text-xl font-bold">📖 Buku Terbaru</h2>
+        <h2 class="text-xl font-bold">📖 Ebook Terbaru</h2>
         <a href="{{ route('books.index', ['sort' => 'newest']) }}" class="text-sm font-semibold text-brand-600 hover:underline">Lihat semua →</a>
     </div>
     @if($newestBooks->isEmpty())
@@ -122,7 +125,7 @@
 @if($popularBooks->isNotEmpty())
 <section class="mx-auto max-w-7xl px-4 py-6">
     <div class="mb-4 flex items-center justify-between">
-        <h2 class="text-xl font-bold">🔥 Paling Laris</h2>
+        <h2 class="text-xl font-bold">🔥 Ebook Paling Laris</h2>
         <a href="{{ route('books.index', ['sort' => 'popular']) }}" class="text-sm font-semibold text-brand-600 hover:underline">Lihat semua →</a>
     </div>
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -132,6 +135,27 @@
     </div>
 </section>
 @endif
+
+{{-- Penjelasan singkat toko + tautan kategori (untuk pembaca baru dan mesin pencari) --}}
+<section class="mx-auto max-w-7xl px-4 py-10">
+    <div class="rounded-xl border border-slate-200 bg-white p-6">
+        <h2 class="text-xl font-bold">Beli Ebook PDF &amp; EPUB di bukudigi.com</h2>
+        <p class="mt-2 text-sm text-slate-700">
+            bukudigi.com adalah toko buku digital dari Bandung. Pilih ebook, bayar, lalu langsung baca di HP, tablet, atau laptop.
+            Semua buku tersedia dalam format PDF, dan banyak yang punya versi EPUB untuk dibaca online.
+            Ada pertanyaan? Lihat <a href="{{ route('info.faq') }}" class="font-semibold text-brand-600 hover:underline">FAQ</a>
+            atau <a href="{{ route('kontak') }}" class="font-semibold text-brand-600 hover:underline">hubungi kami</a>.
+        </p>
+        @if($seoCategories->isNotEmpty())
+            <p class="mt-3 text-sm text-slate-700">
+                Topik yang tersedia:
+                @foreach($seoCategories as $cat)
+                    <a href="{{ route('kategori.show', $cat) }}" class="text-brand-600 hover:underline">{{ \App\Support\Seo::categoryHeading($cat) }}</a>{{ $loop->last ? '.' : ',' }}
+                @endforeach
+            </p>
+        @endif
+    </div>
+</section>
 
 {{-- 4. CTA Penulis (hanya saat mode marketplace ON) --}}
 @marketplace

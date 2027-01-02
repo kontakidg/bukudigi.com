@@ -1,9 +1,12 @@
 @extends('layouts.app')
 
 @php
-    $pageTitle = ($category ? $category . ' — ' : '') . 'Blog bukudigi.com';
-    $pageDescription = 'Artikel, tips menulis, dan kabar terbaru dari bukudigi.com — toko ebook PDF & EPUB online.';
-    $canonical = route('blog.index');
+    $pageTitle = \App\Support\Seo::title(($category ? 'Artikel ' . $category : 'Blog Ebook: Tips Menulis, AI & Produktivitas') . \App\Support\Seo::pageSuffix($articles->currentPage()));
+    $pageDescription = 'Artikel seputar ebook di blog bukudigi.com: tips menulis dan menerbitkan buku, memanfaatkan AI, produktivitas, dan rekomendasi bacaan.';
+    $pageKeywords = 'blog ebook, tips menulis buku, cara membuat ebook, tips ai, rekomendasi buku';
+    if ($category) {
+        $canonical = route('blog.index');
+    }
 @endphp
 
 @section('content')

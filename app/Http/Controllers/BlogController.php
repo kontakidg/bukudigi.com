@@ -36,7 +36,7 @@ class BlogController extends Controller
             && (! $article->published_at || $article->published_at->isPast()), 404);
 
         // Increment views (tanpa update timestamps)
-        $article->incrementQuietly('views_count');
+        Article::withoutTimestamps(fn () => $article->incrementQuietly('views_count'));
 
         $related = Article::published()
             ->where('id', '!=', $article->id)

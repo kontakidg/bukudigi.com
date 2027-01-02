@@ -1,8 +1,10 @@
 @extends('layouts.app')
 
 @php
-    $pageTitle = 'Kategori Ebook — bukudigi.com';
-    $pageDescription = 'Jelajahi kategori ebook lokal Indonesia: bisnis, edukasi, fiksi, resep, religi, self-help, dan lainnya.';
+    $pageTitle = \App\Support\Seo::title('Kategori Ebook: Bisnis, Novel, Resep & Lainnya');
+    $pageDescription = 'Temukan ebook PDF & EPUB per kategori di bukudigi.com: bisnis, keuangan, novel, self-help, teknologi, kesehatan, resep, sejarah, dan lainnya.';
+    $pageKeywords = 'kategori ebook, ebook bisnis, ebook novel, ebook self help, ebook resep, ebook kesehatan, ebook teknologi';
+    $jsonLd = ['@context' => 'https://schema.org'] + \App\Support\Seo::breadcrumb(['Beranda' => route('home'), 'Kategori Ebook' => route('kategori.index')]);
 @endphp
 
 @section('content')
@@ -39,7 +41,7 @@
                         @default 📚
                     @endswitch
                 </span>
-                <h3 class="font-semibold text-slate-900">{{ $cat->name }}</h3>
+                <h2 class="font-semibold text-slate-900">{{ $cat->name }}</h2>
                 <p class="text-xs text-slate-500">{{ $cat->books_count }} buku</p>
             </a>
         @endforeach

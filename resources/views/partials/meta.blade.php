@@ -1,10 +1,13 @@
 @php
-    $metaTitle = $title ?? 'bukudigi.com — Toko Ebook PDF & EPUB Online';
+    $metaTitle = $title ?? 'Toko Ebook Indonesia: Beli Buku Digital PDF & EPUB | bukudigi.com';
     $metaDesc  = $description ?? \App\Models\Setting::get('site_tagline_meta', 'Toko buku digital: ebook PDF & EPUB pilihan. Baca online atau download, watermark personal, instan setelah bayar.');
     $metaImg   = $image ?? asset('og-default.png');
     $metaType  = $ogType ?? 'website';
-    $canonical = $canonical ?? url()->current();
-    $robotsContent = ($noindex ?? false) ? 'noindex, nofollow' : 'index, follow';
+    // Halaman 2 dst. punya isi sendiri, jadi canonical-nya menunjuk ke dirinya sendiri
+    $pageNo = is_numeric(request()->query('page')) ? (int) request()->query('page') : 1;
+    $canonical = $canonical ?? url()->current() . ($pageNo > 1 ? '?page=' . $pageNo : '');
+    $metaKeywords = $keywords ?? 'toko ebook, beli ebook, ebook indonesia, buku digital, ebook pdf, ebook epub, baca buku online';
+    $robotsContent = ($noindex ?? false) ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1';
     // Image dimensions — set 1200x630 untuk OG cards (default), false untuk image cover langsung yg portrait
     $imgWidth = $imageWidth ?? 1200;
     $imgHeight = $imageHeight ?? 630;
@@ -12,6 +15,7 @@
 
 <title>{{ $metaTitle }}</title>
 <meta name="description" content="{{ $metaDesc }}">
+<meta name="keywords" content="{{ $metaKeywords }}">
 <link rel="canonical" href="{{ $canonical }}">
 <meta name="robots" content="{{ $robotsContent }}">
 
@@ -41,5 +45,5 @@
 
 {{-- JSON-LD structured data (kalau di-pass dari view) --}}
 @isset($jsonLd)
-    <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($jsonLd, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 @endisset

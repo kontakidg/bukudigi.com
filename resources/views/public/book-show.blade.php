@@ -10,10 +10,11 @@
         ? asset('storage/'.$book->og_card_path)
         : $bookCoverUrl;
 
-    $pageTitle = $book->title . ' — ' . $book->displayAuthor() . ' | bukudigi.com';
-    $pageDescription = \Illuminate\Support\Str::limit(strip_tags($book->description), 155);
+    $pageTitle = \App\Support\Seo::bookTitle($book);
+    $pageDescription = \App\Support\Seo::bookDescription($book, ! $isPromoMode);
+    $pageKeywords = \App\Support\Seo::bookKeywords($book);
     $pageImage = $ogImageUrl;
-    $pageImageAlt = 'Cover ebook ' . $book->title;
+    $pageImageAlt = 'Sampul ebook ' . $book->title . ' karya ' . $book->displayAuthor();
     $ogType = 'book';
     $pinImageUrl = app(\App\Services\PinterestPinImage::class)->book($book) ?? $bookCoverUrl;
     $hasFormattedOgCard = (bool) $book->og_card_path; // kartu 1.91:1 → set dimensi eksplisit
@@ -22,16 +23,19 @@
         $pageImageHeight = \App\Services\OgCardGenerator::H;
     }
 
-    $jsonLd = [
+    $jsonLd = array_filter([
         '@context' => 'https://schema.org',
         '@type' => ['Book', 'Product'],
         'name' => $book->title,
-        'description' => \Illuminate\Support\Str::limit(strip_tags($book->description), 500),
+        'description' => \App\Support\Seo::cut(\App\Support\Seo::plain($book->description), 500),
         'image' => $bookCoverUrl,
         'url' => route('books.show', $book->slug),
-        'bookFormat' => $book->epub_master_path ? 'https://schema.org/EBook' : 'https://schema.org/EBook',
-        'inLanguage' => 'id',
+        'bookFormat' => 'https://schema.org/EBook',
+        'inLanguage' => \App\Support\Seo::bookLanguage($book),
+        'sku' => 'BD-' . $book->id,
         'numberOfPages' => $book->page_count,
+        'datePublished' => $book->approved_at?->toDateString(),
+        'keywords' => $pageKeywords,
         'author' => [
             '@type' => 'Person',
             'name' => $book->displayAuthor(),
@@ -52,7 +56,7 @@
                 'name' => 'bukudigi.com',
             ],
         ],
-    ];
+    ]);
     if ($book->category) {
         $jsonLd['genre'] = $book->category->name;
     }
@@ -80,7 +84,7 @@
 @endphp
 
 @push('head')
-    <script type="application/ld+json">{!! json_encode($breadcrumbLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($breadcrumbLd, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
     {{-- og:image:alt + book-specific OG properties --}}
     <meta property="og:image:alt" content="{{ $pageImageAlt }}">
     {{-- Rich Pin produk --}}
@@ -113,7 +117,7 @@
             <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                 @if($book->cover_path)
                     <img src="{{ \Illuminate\Support\Str::startsWith($book->cover_path, ['http://', 'https://']) ? $book->cover_path : asset('storage/'.$book->cover_path) }}"
-                         alt="{{ $book->title }}"
+                         alt="{{ $pageImageAlt }}"
                          data-pin-media="{{ $pinImageUrl }}"
                          class="h-auto w-full">
                 @else
@@ -464,7 +468,7 @@
                     <button type="button" @click="lightbox = {{ $i }}"
                             class="group relative overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:border-brand-500 hover:shadow-md">
                         <img src="{{ asset('storage/'.$imgRel) }}"
-                             alt="Halaman {{ $i + 1 }}"
+                             alt="Preview halaman {{ $i + 1 }} ebook {{ $book->title }}"
                              loading="lazy"
                              class="aspect-[3/4] w-full object-cover">
                         <span class="absolute left-1 top-1 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 shadow">

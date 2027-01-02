@@ -1,6 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Program Affiliate — bukudigi.com')
+@php
+    $pageTitle = \App\Support\Seo::title('Program Affiliate Ebook: Komisi 10%');
+    $pageDescription = 'Ikut program affiliate bukudigi.com: dapat komisi 10% setiap ada yang membeli ebook lewat link kamu.';
+    $pageKeywords = 'affiliate ebook, program affiliate indonesia';
+@endphp
 
 @section('content')
 <section class="relative overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-brand-700 py-16 text-white md:py-24">

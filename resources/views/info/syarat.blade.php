@@ -1,5 +1,11 @@
 @extends('layouts.app')
 
+@php
+    $pageTitle = \App\Support\Seo::title('Syarat & Ketentuan Layanan');
+    $pageDescription = 'Syarat dan ketentuan membeli dan membaca ebook di bukudigi.com: lisensi pemakaian, pembayaran, download, dan refund.';
+    $pageKeywords = 'syarat ketentuan bukudigi';
+@endphp
+
 @section('content')
 @include('info._layout', [
     'title' => 'Syarat & Ketentuan Layanan',
