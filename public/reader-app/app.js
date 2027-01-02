@@ -13,7 +13,9 @@ const jobs = new Map();
 const TABS = [['', 'shelf', 'Perpustakaan'], ['catatan', 'note', 'Catatan'], ['statistik', 'chart', 'Statistik'], ['setelan', 'gear', 'Setelan']];
 const route = () => location.hash.replace(/^#\/?/, '').split('/');
 const pct = (b) => S.states[b.id]?.percent || 0;
-const visit = (path) => (Browser ? Browser.open({ url: SITE + path }) : location.assign(path));
+// "dari" memberi tahu situs untuk menampilkan tombol Kembali ke aplikasi, dan aplikasi mana yang harus dibuka.
+const from = !native ? 'web' : window.Capacitor?.getPlatform() === 'ios' ? 'ios' : shop ? 'situs' : 'play';
+const visit = (path) => { const url = `${path}?dari=${from}`; return Browser ? Browser.open({ url: SITE + url }) : location.assign(url); };
 const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const buy = () => visit('/buku');
 
@@ -75,6 +77,7 @@ async function googleLogin() {
 }
 async function deepLink(url) {
   const u = new URL(url);
+  if (u.protocol === 'bukudigi:' && u.host === 'kembali') { Browser.close().catch(() => {}); return void refresh().then(redraw); }
   const code = u.searchParams.get('code'), v = localStorage.getItem('bd-pkce');
   if (u.protocol !== 'bukudigi:' || u.host !== 'login' || !code || !v) return;
   localStorage.removeItem('bd-pkce');

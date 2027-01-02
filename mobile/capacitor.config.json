@@ -2,7 +2,7 @@
   "appId": "com.bukudigi.reader",
   "appName": "bukudigi",
   "webDir": "www",
-  "backgroundColor": "#f6f5f2",
+  "backgroundColor": "#15141d",
   "android": { "allowMixedContent": false },
   "ios": { "contentInset": "never" },
   "plugins": {

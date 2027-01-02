@@ -17,7 +17,7 @@ const db = () => (dbp ??= new Promise((ok, no) => {
   r.onerror = () => no(r.error);
 }));
 async function tx(store, mode, fn) {
-  const t = (await db()).transaction(store, mode);
+  const t = (await db()).transaction(store, mode, { durability: store === 'files' ? 'strict' : 'default' }); // berkas buku benar-benar tertulis sebelum dianggap tersimpan
   const req = fn(t.objectStore(store));
   return new Promise((ok, no) => {
     t.oncomplete = () => ok(req?.result);
@@ -35,8 +35,8 @@ export const files = {
 
 // ── Keadaan aplikasi ───────────────────────────────────────────────────
 export const DEFAULTS = {
-  appTheme: 'auto', theme: 'paper', font: 'serif', size: 19, line: 1.6, margin: 22, align: 'auto', flow: 'page',
-  dim: 0, awake: true, onehand: false, volume: true, goal: 15, rate: 1, voice: '', cpm: 1000, remind: '', sort: 'recent',
+  appTheme: 'dark', theme: 'dark', darkFirst: true, font: 'serif', size: 19, line: 1.6, margin: 22, align: 'auto', flow: 'page',
+  dim: 0, awake: true, onehand: false, volume: true, goal: 15, rate: 1, narrator: 'auto', cpm: 1000, remind: '', sort: 'recent',
 };
 export const db0 = { user: null, books: [], states: {}, marks: {}, days: {}, otherDays: {}, settings: { ...DEFAULTS }, offline: {}, dirty: { states: [], marks: [], days: [] }, device: '' };
 export const S = structuredClone(db0);
@@ -48,6 +48,8 @@ export const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth
 export async function load() {
   const vals = await Promise.all(KEYS.map(kvGet));
   KEYS.forEach((k, i) => { if (vals[i] !== undefined) S[k] = vals[i]; });
+  // Gelap jadi bawaan sejak 2027-01-03: yang masih memakai bawaan lama ikut pindah sekali, pilihan lain tidak disentuh.
+  if (!S.settings.darkFirst) { if (S.settings.appTheme === 'auto') delete S.settings.appTheme; if (S.settings.theme === 'paper') delete S.settings.theme; }
   S.settings = { ...DEFAULTS, ...S.settings };
   if (!S.device) { S.device = uuid(); await kvSet('device', S.device); }
   // Cocokkan catatan offline dengan berkas yang benar-benar ada.
@@ -128,7 +130,14 @@ export const hasFile = (b, f) => !!S.offline[`${b.id}:${f}`];
 /** Ambil berkas buku: dari perangkat bila ada, kalau tidak unduh lalu simpan. */
 export async function bookFile(b, format, onProgress) {
   const key = `${b.id}:${format}`;
-  if (S.offline[key]) { const f = await files.get(key); if (f) return f; }
+  if (S.offline[key]) {
+    // Salinan bisa rusak, misalnya HP mati saat menyimpan: buang, lalu unduh lagi.
+    const f = await files.get(key).catch((e) => { console.warn('salinan tidak terbaca', key, e); return null; });
+    if (f) return f;
+    await files.del(key).catch(() => {});
+    delete S.offline[key];
+    await save('offline');
+  }
   if (running.has(key)) return running.get(key);
   const job = (async () => {
     if (!b.can_fetch) throw new ApiError(403, 'Masa unduh buku ini sudah habis dan salinannya tidak ada di perangkat ini. Hubungi kami lewat halaman Kontak.');

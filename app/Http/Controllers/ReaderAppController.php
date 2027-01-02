@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** Aplikasi Reader (PWA Android & iPhone) di /app: cangkang, daftar buku, file, sinkronisasi. */
 class ReaderAppController extends DownloadController
 {
-    private const MODULES = ['store', 'ui', 'epub', 'textview', 'pdf', 'reader', 'app'];
+    private const MODULES = ['store', 'voice', 'ui', 'epub', 'textview', 'pdf', 'reader', 'app'];
 
     /** Cangkang statis tanpa data pembeli, supaya aman disimpan service worker untuk offline. */
     public function shell(): Response

@@ -1,4 +1,5 @@
 // Layar baca: bilah alat, tampilan, pencarian, sorotan, suara, dan catatan waktu baca.
+import { wanted, findVoice, langName, installSteps } from 'bd/voice';
 import { S, save, native, plugin, keys, paint, bookFile, hasFile, setState, putMark, dropMark, marksOf, addSeconds, sync } from 'bd/store';
 import { h, icon, ib, sheet, closeSheet, sheetOpen, toast, seg, toggle, range, minutes, debounce } from 'bd/ui';
 import { EpubBook } from 'bd/epub';
@@ -81,7 +82,7 @@ export class Reader {
     console.error(e);
     if (this.closed) return;
     this.load.hidden = false;
-    this.load.replaceChildren(h('div', { class: 'loadbox' }, h('b', {}, 'Buku belum bisa dibuka'), h('p', {}, e.message || 'Terjadi kesalahan.'), h('button', { class: 'btn', onclick: () => { this.load.replaceWith(this.load = h('div', { class: 'loading' }, h('div', { class: 'loadbox' }, h('b', {}, this.book.title), h('div', { class: 'track' }, h('i')), h('span')))); this.start().catch((x) => this.fail(x)); } }, 'Coba lagi'), h('button', { class: 'btn soft', onclick: () => (location.hash = '#/') }, 'Kembali')));
+    this.load.replaceChildren(h('div', { class: 'loadbox' }, h('b', {}, 'Buku belum bisa dibuka'), h('p', {}, e?.message || 'Terjadi kesalahan.'), h('button', { class: 'btn', onclick: () => { this.load.replaceWith(this.load = h('div', { class: 'loading' }, h('div', { class: 'loadbox' }, h('b', {}, this.book.title), h('div', { class: 'track' }, h('i')), h('span')))); this.start().catch((x) => this.fail(x)); } }, 'Coba lagi'), h('button', { class: 'btn soft', onclick: () => (location.hash = '#/') }, 'Kembali')));
   }
 
   // ── Membuka ──
@@ -272,6 +273,7 @@ export class Reader {
       text && seg('Jarak baris', [[1.4, 'Rapat'], [1.6, 'Sedang'], [1.85, 'Lega']], s.line, (v) => this.look('line', v)),
       text && seg('Tepi halaman', [[14, 'Tipis'], [22, 'Sedang'], [36, 'Lebar']], s.margin, (v) => this.look('margin', v)),
       text && seg('Perataan', [['auto', 'Kiri'], ['justify', 'Kiri-kanan']], s.align, (v) => this.look('align', v)),
+      !this.ttsBtn.hidden && seg('Bahasa narator', [['auto', 'Ikuti buku'], ['id', 'Indonesia'], ['en', 'English']], s.narrator, (v) => { this.look('narrator', v, false); if (this.speaking) this.startTts(this.spot?.a); }),
       toggle('Layar tetap menyala', s.awake, (v) => { this.look('awake', v, false); this.awake(true); }),
       text && toggle('Mode satu tangan', s.onehand, (v) => this.look('onehand', v, false), 'Ketuk sisi mana pun untuk maju'),
       native && Keys && toggle('Tombol volume untuk pindah halaman', s.volume, (v) => this.look('volume', v, false)),
@@ -413,10 +415,13 @@ export class Reader {
     this.drawTts(true);
     const v = this.view;
     let c = from ?? v.at ?? 0, s = v.s;
+    this.voice = undefined;
+    this.spot = { s, a: c };
     try {
       while (this.speaking === run) {
         const text = await v.book.text(s);
-        for (const [a, b] of sentences(text, c)) {
+        if (!(await this.pickVoice(text, run))) return;
+        for (const [a, b] of sentences(text, c, blockStarts(await v.book.element(s)))) {
           if (this.speaking !== run) return;
           v.flash(a, b);
           if (!v.visible(a)) v.jump(a, true);
@@ -432,30 +437,53 @@ export class Reader {
     if (this.speaking === run) this.stopTts();
   }
   say(text) {
-    const lang = /^(id|in)\b/i.test(this.view.book.lang) ? 'id-ID' : this.view.book.lang.includes('-') ? this.view.book.lang : { en: 'en-US' }[this.view.book.lang] || this.view.book.lang;
     if (this.sleepAt && this.sleepAt !== 'bab' && Date.now() > this.sleepAt) { this.stopTts(); return Promise.resolve(); }
-    if (Tts) return Tts.speak({ text, lang, rate: S.settings.rate, category: 'playback' });
+    const v = this.voice; // null = pembaca memilih tetap memakai suara bawaan perangkat
+    const lang = v?.tag || (Tts ? 'en-US' : this.lang); // plugin menolak bahasa yang tidak dipunyai perangkat
+    if (Tts) return Tts.speak({ text, lang, voice: v?.index ?? -1, rate: S.settings.rate, category: 'playback' });
     return new Promise((ok, no) => {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = lang;
       u.rate = S.settings.rate;
-      const voices = speechSynthesis.getVoices();
-      u.voice = voices.find((x) => x.lang.replace('_', '-').toLowerCase() === lang.toLowerCase()) || voices.find((x) => x.lang.slice(0, 2) === lang.slice(0, 2)) || null;
+      if (v) u.voice = v.voice;
       u.onend = ok;
       u.onerror = (e) => (/interrupted|canceled/.test(e.error) ? ok() : no(e.error));
       this.utter = u; // tanpa acuan, sebagian browser membuang ucapan di tengah jalan
       speechSynthesis.speak(u);
     });
   }
+  /** Pilih suara untuk bagian ini. False = tidak ada suara yang cocok, pembaca diberi tahu dan tidak dibacakan. */
+  async pickVoice(text, run) {
+    const lang = await wanted(this.view.book, text);
+    if (this.speaking !== run) return false;
+    if (lang === this.lang && this.voice !== undefined) return true;
+    const v = await findVoice(lang);
+    if (this.speaking !== run) return false;
+    if (!v && this.anyVoice !== lang) { const at = this.spot?.a; this.stopTts(); this.noVoice(lang, at); return false; }
+    this.lang = lang;
+    this.voice = v;
+    this.drawTts(true);
+    return true;
+  }
+  noVoice(lang, at) {
+    sheet(`Suara ${langName(lang)} belum ada`, [
+      h('p', { class: 'lead' }, `Perangkat ini belum punya suara ${langName(lang)}. Kalau dipaksakan, bukunya dibaca dengan logat bahasa lain.`),
+      h('ol', { class: 'steps' }, installSteps().map((t) => h('li', {}, t))),
+      Keys && h('button', { class: 'btn', onclick: () => { closeSheet(); Keys.voiceSettings().catch(() => toast('Buka Setelan HP, lalu cari text-to-speech.')); } }, 'Buka pengaturan suara'),
+      h('button', { class: 'btn soft', onclick: () => { closeSheet(); this.anyVoice = lang; this.startTts(at); } }, 'Tetap bacakan'),
+    ]);
+  }
   drawTts(on) {
     this.ttsBar.hidden = !on;
     this.ttsBtn.classList.toggle('on', on);
     if (!on) return;
     const rate = h('button', { class: 'chip', 'aria-label': 'Kecepatan suara', onclick: () => { const r = [0.8, 1, 1.2, 1.5, 1.8]; S.settings.rate = r[(r.indexOf(S.settings.rate) + 1) % r.length]; save('settings'); rate.textContent = `${String(S.settings.rate).replace('.', ',')}×`; this.startTts(this.spot?.a); } }, `${String(S.settings.rate).replace('.', ',')}×`);
+    const N = ['auto', 'id', 'en'], now = S.settings.narrator;
+    const narrator = h('button', { class: 'chip lang', 'aria-label': 'Bahasa narator', onclick: () => { S.settings.narrator = N[(N.indexOf(now) + 1) % N.length]; save('settings'); this.startTts(this.spot?.a); } }, now === 'auto' ? (this.voice === undefined ? 'Otomatis' : `Otomatis: ${langName(this.lang)}`) : langName(now));
     const opts = [[0, 'Timer'], [15, '15 mnt'], [30, '30 mnt'], [60, '60 mnt'], ['bab', 'Akhir bab']];
     const cur = Math.max(0, opts.findIndex(([k]) => k === this.sleepSet));
     const timer = h('button', { class: 'chip', 'aria-label': 'Berhenti otomatis', onclick: () => { const i = (opts.findIndex(([k]) => k === (this.sleepSet || 0)) + 1) % opts.length; const [k, t] = opts[i]; this.sleepSet = k; this.sleepAt = typeof k === 'number' ? (k ? Date.now() + k * 60000 : 0) : k; timer.textContent = t; } }, opts[cur][1]);
-    this.ttsBar.replaceChildren(ib('stop', 'Berhenti', () => this.stopTts()), h('span', {}, 'Membacakan…'), rate, timer);
+    this.ttsBar.replaceChildren(ib('stop', 'Berhenti', () => this.stopTts()), narrator, rate, timer);
   }
   stopTts() {
     if (!this.speaking) return;
@@ -484,7 +512,25 @@ export class Reader {
   }
 }
 
-export function sentences(text, from = 0) {
+/** Posisi awal tiap judul, paragraf, dan butir daftar di dalam teks bagian. */
+function blockStarts(el) {
+  const cuts = new Set(), block = /^(h[1-6]|p|li|div|blockquote|figcaption|td|th|dt|dd|section|br|pre)$/;
+  let n = 0;
+  const walk = (x) => {
+    if (x.nodeType === 3) { n += x.data.length; return; }
+    const cut = block.test(x.localName);
+    if (cut) cuts.add(n);
+    x.childNodes.forEach(walk);
+    if (cut) cuts.add(n);
+  };
+  walk(el);
+  return cuts;
+}
+export function sentences(text, from = 0, cuts = null) {
+  if (cuts?.size) {
+    const at = [from, ...[...cuts].filter((x) => x > from && x < text.length).sort((a, b) => a - b), text.length];
+    return at.slice(0, -1).flatMap((a, i) => sentences(text.slice(a, at[i + 1])).map(([x, y]) => [a + x, a + y]));
+  }
   const out = [];
   const re = /[^.!?…\n]+(?:[.!?…]+["”’)\]]*|\n|$)/g;
   re.lastIndex = from;

@@ -4,7 +4,7 @@ const V = new URL(location.href).searchParams.get('v') || '0';
 const SHELL = `bd-shell-${V}`;
 const q = `?v=${V}`;
 const FILES = [
-  ...['store', 'ui', 'epub', 'textview', 'pdf', 'reader', 'app'].map((m) => `/reader-app/${m}.js${q}`),
+  ...['store', 'voice', 'ui', 'epub', 'textview', 'pdf', 'reader', 'app'].map((m) => `/reader-app/${m}.js${q}`),
   `/reader-app/style.css${q}`, '/app.webmanifest', '/reader-app/icon-192.png',
   '/reader-app/pdfjs/pdf.min.js', '/reader-app/pdfjs/pdf.worker.min.js',
 ];

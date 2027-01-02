@@ -15,6 +15,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
+@include('partials.kembali-ke-aplikasi')
 
 <div class="grid min-h-screen md:grid-cols-2">
     {{-- Left: brand panel --}}

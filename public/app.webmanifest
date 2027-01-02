@@ -6,8 +6,8 @@
     "start_url": "/app",
     "scope": "/",
     "display": "standalone",
-    "background_color": "#f6f5f2",
-    "theme_color": "#f6f5f2",
+    "background_color": "#15141d",
+    "theme_color": "#15141d",
     "lang": "id",
     "categories": ["books", "education"],
     "icons": [

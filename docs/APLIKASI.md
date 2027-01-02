@@ -87,3 +87,12 @@ Di Mac dengan Xcode: `npm install && node build.mjs && npx cap sync ios && npx c
   yang sudah dibeli di tempat lain diperbolehkan.
 - Alamat kebijakan privasi: `https://bukudigi.com/info/privasi`.
 - Peninjau toko butuh akun contoh yang sudah berisi buku.
+
+## Narator, tema, dan tombol kembali
+
+- **Narator** (`public/reader-app/voice.js`) mengenali bahasa dari isi bab yang dibaca, bukan hanya dari label di berkas. Pembaca bisa
+  memilih Ikuti buku, Indonesia, atau English. Kalau perangkat tidak punya suaranya, aplikasi memberi petunjuk memasangnya.
+- **Tema gelap** adalah bawaan. Pilihan terang, kertas, dan lainnya ada di Setelan dan di tombol Aa.
+- **Kembali ke aplikasi**: aplikasi membuka situs dengan `?dari=situs|play|ios|web`, lalu
+  `resources/views/partials/kembali-ke-aplikasi.blade.php` menampilkan tombolnya selama tab itu terbuka. Di Android tombolnya memanggil
+  `bukudigi://kembali`, jadi hanya bekerja mulai APK 1.1.

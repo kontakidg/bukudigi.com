@@ -11,18 +11,18 @@ await cp('../public/reader-app', 'www/reader-app', { recursive: true });
 await writeFile('www/flavor.js', 'window.BD_SHOP=false;\n');
 await copyFile('node_modules/@capacitor/core/dist/capacitor.js', 'www/capacitor.js');
 
-const mods = ['store', 'ui', 'epub', 'textview', 'pdf', 'reader', 'app'];
+const mods = ['store', 'voice', 'ui', 'epub', 'textview', 'pdf', 'reader', 'app'];
 const map = JSON.stringify({ imports: Object.fromEntries(mods.map((m) => [`bd/${m}`, `/reader-app/${m}.js`])) });
 const boot = `window.BD_SITE=${JSON.stringify(site)};`;
 const sha = (s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`;
 const csp = `default-src 'self'; script-src 'self' ${sha(map)} ${sha(boot)}; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: blob: data: ${site}; font-src 'self' blob: data:; connect-src 'self' ${site}; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'`;
 await writeFile('www/index.html', `<!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-app="dark">
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6f5f2">
+<meta name="theme-color" content="#15141d">
 <title>bukudigi</title>
 <link rel="stylesheet" href="/reader-app/style.css">
 <script>${boot}</script>

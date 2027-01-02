@@ -161,7 +161,7 @@ textarea{width:100%;margin-top:14px;padding:12px;border-radius:12px;border:1px s
 .selbar .dots{justify-content:center;gap:20px}
 .acts{display:flex;justify-content:space-around}.acts button{display:grid;justify-items:center;gap:3px;font-size:.75rem;padding:4px 6px;min-width:52px}
 .ttsbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 40px);width:min(94vw,420px);display:flex;align-items:center;gap:8px;background:var(--pg);border:1px solid var(--line);box-shadow:0 6px 24px #0003;border-radius:16px;padding:5px 10px 5px 5px;z-index:3}
-.ttsbar span{flex:1;font-size:.9rem;color:var(--dim)}.ttsbar .chip{background:transparent}
+.ttsbar .lang{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.steps{margin:0 0 18px;padding-left:1.3rem;display:grid;gap:8px;line-height:1.45}.steps~.btn{margin-top:10px}.ttsbar .chip{background:transparent}
 .show .ttsbar{bottom:calc(var(--sb) + 150px)}
 .lightbox{position:fixed;inset:0;background:#000e;z-index:70;color:#fff}.lightbox div{position:absolute;inset:0;overflow:auto;display:grid}.lightbox img{margin:auto;max-width:100%;max-height:100%;background:#fff}.lightbox img.big{max-width:none;max-height:none;width:220%}.lightbox .ib{position:absolute;top:calc(var(--st) + 8px);right:8px;background:#000a}
 

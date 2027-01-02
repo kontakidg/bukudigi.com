@@ -28,6 +28,8 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="bukudigi" android:host="login" />
+                <!-- Tombol Kembali ke aplikasi di situs -->
+                <data android:scheme="bukudigi" android:host="kembali" />
             </intent-filter>
 
         </activity>
