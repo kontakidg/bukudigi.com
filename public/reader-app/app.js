@@ -14,6 +14,7 @@ const TABS = [['', 'shelf', 'Perpustakaan'], ['catatan', 'note', 'Catatan'], ['s
 const route = () => location.hash.replace(/^#\/?/, '').split('/');
 const pct = (b) => S.states[b.id]?.percent || 0;
 const visit = (path) => (Browser ? Browser.open({ url: SITE + path }) : location.assign(path));
+const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const buy = () => visit('/buku');
 
 function theme() {
@@ -62,7 +63,7 @@ function login() {
       btn.textContent = 'Memeriksa…';
       try { await api.login(email.value.trim(), pass.value); expired = false; await refresh(); location.hash = '#/'; render(); } catch (x) { err.textContent = x.message; } finally { btn.disabled = false; btn.textContent = 'Masuk'; }
     } }, h('label', {}, 'Email', email), h('label', {}, 'Kata sandi', pass), err, btn, google),
-    h('p', { class: 'links' }, h('button', { onclick: () => visit('/forgot-password') }, 'Lupa kata sandi'), shop && h('button', { onclick: () => visit('/register') }, 'Buat akun')));
+    h('p', { class: 'links' }, h('button', { onclick: () => visit('/forgot-password') }, 'Lupa kata sandi'), shop && h('button', { onclick: () => visit('/register') }, 'Buat akun'), !native && !installed() && h('button', { onclick: () => visit('/aplikasi') }, 'Pasang di HP')));
 }
 const b64 = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 async function googleLogin() {
@@ -190,11 +191,10 @@ let installEvent = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; if (!reader && route()[0] === 'setelan') render(); });
 function settings() {
   const used = Object.values(S.offline).reduce((a, b) => a + b, 0);
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const ios = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const time = h('input', { type: 'time', value: S.settings.remind || '20:00', 'aria-label': 'Jam pengingat', hidden: !S.settings.remind, onchange: (e) => remind(e.target.value) });
   return h('section', {}, h('header', { class: 'head' }, h('h1', {}, 'Setelan')),
-    !native && !standalone && (installEvent || ios) && h('div', { class: 'install' }, h('h2', {}, 'Pasang di HP'), h('p', {}, ios ? 'Di Safari, ketuk tombol Bagikan, lalu pilih “Tambah ke Layar Utama”.' : 'Buka langsung dari layar utama, layar penuh, dan tetap jalan saat offline.'), installEvent && h('button', { class: 'btn', onclick: async () => { installEvent.prompt(); await installEvent.userChoice; installEvent = null; render(); } }, 'Pasang aplikasi')),
+    !native && !installed() && (installEvent || ios) && h('div', { class: 'install' }, h('h2', {}, 'Pasang di HP'), h('p', {}, ios ? 'Di Safari, ketuk tombol Bagikan, lalu pilih “Tambah ke Layar Utama”.' : 'Buka langsung dari layar utama, layar penuh, dan tetap jalan saat offline.'), installEvent && h('button', { class: 'btn', onclick: async () => { installEvent.prompt(); await installEvent.userChoice; installEvent = null; render(); } }, 'Pasang aplikasi')),
     seg('Warna aplikasi', [['auto', 'Ikuti HP'], ['light', 'Terang'], ['dark', 'Gelap']], S.settings.appTheme, (v) => { S.settings.appTheme = v; save('settings'); theme(); }),
     native && h('div', {}, toggle('Pengingat membaca harian', !!S.settings.remind, async (v) => { const ok = await remind(v ? time.value : ''); if (!ok) render(); else time.hidden = !v; }), time),
     h('div', { class: 'field line' }, h('span', {}, 'Buku tersimpan di HP ini', h('b', {}, `${(used / 1048576).toFixed(1).replace('.', ',')} MB`))),

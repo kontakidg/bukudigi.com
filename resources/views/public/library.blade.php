@@ -9,6 +9,7 @@
         </div>
         <div class="flex gap-2">
             <a href="{{ route('app') }}" class="btn-primary !py-2 !text-sm">📱 Baca di Aplikasi</a>
+            <a href="{{ route('aplikasi') }}" class="btn-outline !py-2 !text-sm">⬇ Pasang di HP</a>
             <a href="{{ route('books.index') }}" class="btn-outline !py-2 !text-sm">🛍️ Beli Buku Lagi</a>
             @if(auth()->user()->author || \App\Support\Marketplace::enabled())
             <a href="{{ auth()->user()->author ? route('author.dashboard') : route('author.register.show') }}" class="btn-outline !py-2 !text-sm">✍️ Halaman Penulis</a>

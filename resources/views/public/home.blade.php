@@ -121,6 +121,20 @@
     @endif
 </section>
 
+{{-- Aplikasi baca --}}
+<section class="mx-auto max-w-7xl px-4 py-6">
+    <div class="card flex flex-wrap items-center justify-between gap-4 p-6">
+        <div class="flex items-center gap-4">
+            <img src="/reader-app/icon-192.png" alt="" width="56" height="56" loading="lazy" style="width: 56px; height: 56px">
+            <div>
+                <h2 class="text-xl font-bold">Baca lebih nyaman di aplikasi</h2>
+                <p class="mt-1 text-sm text-slate-500">Gratis untuk Android dan iPhone, bisa dibaca tanpa internet.</p>
+            </div>
+        </div>
+        <a href="{{ route('aplikasi') }}" class="btn-primary">Pasang aplikasi</a>
+    </div>
+</section>
+
 {{-- 3. Buku Populer --}}
 @if($popularBooks->isNotEmpty())
 <section class="mx-auto max-w-7xl px-4 py-6">

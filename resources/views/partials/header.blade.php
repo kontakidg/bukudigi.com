@@ -19,6 +19,7 @@
             <a href="{{ route('books.index') }}" class="hover:text-brand-600">Semua Buku</a>
             <a href="{{ route('kategori.index') }}" class="hover:text-brand-600">Kategori</a>
             <a href="{{ route('blog.index') }}" class="hover:text-brand-600">Blog</a>
+            <a href="{{ route('aplikasi') }}" class="hover:text-brand-600">Aplikasi</a>
             <a href="{{ route('kontak') }}" class="hover:text-brand-600">Kontak</a>
             @marketplace
                 <a href="{{ route('jual') }}" class="hover:text-brand-600">Jadi Penulis</a>
@@ -119,6 +120,7 @@
             <a href="{{ route('books.index') }}" class="rounded p-2 hover:bg-slate-100">📖 Semua Buku</a>
             <a href="{{ route('kategori.index') }}" class="rounded p-2 hover:bg-slate-100">🗂️ Kategori</a>
             <a href="{{ route('blog.index') }}" class="rounded p-2 hover:bg-slate-100">📰 Blog</a>
+            <a href="{{ route('aplikasi') }}" class="rounded p-2 hover:bg-slate-100">📱 Aplikasi</a>
             <a href="{{ route('kontak') }}" class="rounded p-2 hover:bg-slate-100">📍 Kontak</a>
             @marketplace
                 <a href="{{ route('jual') }}" class="rounded p-2 hover:bg-slate-100">✍️ Jadi Penulis</a>

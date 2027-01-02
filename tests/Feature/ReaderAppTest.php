@@ -53,6 +53,12 @@ class ReaderAppTest extends TestCase
         $this->assertStringContainsString(base64_encode(hash('sha256', $m[1], true)), $script);
     }
 
+    public function test_halaman_pasang_memakai_manifest_aplikasi(): void
+    {
+        $this->get('/aplikasi')->assertOk()->assertSee('href="/app.webmanifest"', false)->assertSee('Tambah ke Layar Utama');
+        $this->get('/')->assertOk()->assertSee(route('aplikasi'), false)->assertDontSee('/app.webmanifest', false);
+    }
+
     public function test_api_menolak_tamu_dan_token_palsu(): void
     {
         $this->getJson('/app/api/library')->assertUnauthorized();

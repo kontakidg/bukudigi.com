@@ -21,6 +21,7 @@ class SitemapController extends Controller
         $urls[] = ['loc' => route('books.index'),     'priority' => '0.9', 'changefreq' => 'daily'];
         $urls[] = ['loc' => route('kategori.index'),  'priority' => '0.8', 'changefreq' => 'weekly'];
         $urls[] = ['loc' => route('blog.index'),      'priority' => '0.7', 'changefreq' => 'daily'];
+        $urls[] = ['loc' => route('aplikasi'),        'priority' => '0.6', 'changefreq' => 'monthly'];
         $urls[] = ['loc' => route('kontak'),          'priority' => '0.6', 'changefreq' => 'monthly'];
         if (Marketplace::enabled()) {
             $urls[] = ['loc' => route('jual'),            'priority' => '0.7', 'changefreq' => 'monthly'];

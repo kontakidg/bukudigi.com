@@ -69,6 +69,7 @@ Route::view('/info/privasi', 'info.privasi')->name('info.privasi');
 Route::view('/info/komisi', 'info.komisi')->middleware('marketplace')->name('info.komisi');
 Route::view('/info/panduan-penulis', 'info.panduan-penulis')->middleware('marketplace')->name('info.panduan-penulis');
 Route::view('/info/faq', 'info.faq')->name('info.faq');
+Route::view('/aplikasi', 'info.aplikasi')->name('aplikasi');
 Route::view('/kontak', 'info.kontak')->name('kontak');
 
 // === Social auth ===

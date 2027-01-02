@@ -10,6 +10,13 @@
             <p class="mt-3 text-sm text-slate-400">
                 Toko buku digital: ebook PDF &amp; EPUB pilihan. Beli, baca online, atau download — instan setelah bayar.
             </p>
+            <a href="{{ route('aplikasi') }}" class="mt-5 inline-flex items-center gap-3 rounded-lg text-white" style="border: 1px solid #475569; padding: 8px 16px 8px 12px">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg>
+                <span>
+                    <span class="block text-sm font-semibold leading-tight">Pasang Aplikasi</span>
+                    <span class="block text-xs text-slate-400">Android &amp; iPhone</span>
+                </span>
+            </a>
             @php($mayarPay = app(\App\Services\MayarService::class))
             {{-- QRIS dibayar lewat Mayar; di akun Duitku QRIS belum aktif. --}}
             @if($mayarPay->isOffered() && ! $mayarPay->isSandbox())
