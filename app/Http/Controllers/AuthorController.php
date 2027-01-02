@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Mail\AuthorRegisteredMail;
+use App\Mail\AuthorVerifiedMail;
+use App\Mail\NoticeMail;
 use App\Models\Author;
 use App\Models\AuthorPayout;
 use App\Models\Book;
@@ -174,15 +176,40 @@ class AuthorController extends Controller
     {
         $author = $request->user()->author;
         abort_unless($author, 404);
-        $request->validate(['agree' => ['accepted']]);
+        if ($author->hasAcceptedTerms()) {
+            return redirect()->route('author.dashboard');
+        }
 
-        $author->update([
-            'terms_accepted_at' => now(),
-            'terms_version' => \App\Models\Author::TERMS_VERSION,
-            'terms_accepted_ip' => $request->ip(),
+        $data = $request->validate([
+            // Syarat bisa diperbarui saat halaman masih terbuka
+            'version' => ['required', 'in:'.Author::TERMS_VERSION],
+            'agree' => ['accepted'],
+            'responsible' => ['accepted'],
+            'signature' => ['required', 'string', 'min:3', 'max:120', "regex:/^\\pL[\\pL\\pM .,'’-]+$/u"],
+        ], [
+            'version.*' => 'Syarat Penulis baru saja diperbarui. Baca ulang versi terbaru di halaman ini.',
+            'agree.accepted' => 'Centang persetujuan Syarat dan Ketentuan Penulis.',
+            'responsible.accepted' => 'Centang pernyataan tanggung jawab atas karyamu.',
+            'signature.*' => 'Ketik nama lengkapmu (huruf saja, minimal 3 huruf) sebagai tanda tangan.',
         ]);
 
-        return redirect()->route('author.dashboard')->with('status', 'Terima kasih, Syarat Penulis sudah disetujui.');
+        $verified = $author->signTerms($data['signature'], $request->ip(), $request->userAgent());
+
+        if ($verified) {
+            try {
+                Mail::to($author->user->email)->queue(new AuthorVerifiedMail($author));
+            } catch (\Throwable $e) {
+                Log::warning('AuthorVerifiedMail queue failed: '.$e->getMessage());
+            }
+        } else {
+            NoticeMail::notify($author->user->email, 'Syarat Penulis sudah kamu tanda tangani',
+                "Halo {$author->display_name},\n\nSyarat dan Ketentuan Penulis bukudigi.com versi {$author->terms_version} ditandatangani atas nama {$author->terms_signature} pada "
+                .$author->terms_accepted_at->translatedFormat('d F Y, H:i').".\n\nTeks lengkapnya bisa dibaca kapan saja di ".route('author.terms'));
+        }
+
+        return redirect()->route('author.dashboard')->with('status', $verified
+            ? 'Terima kasih! Akun penulismu sudah terverifikasi. Ikuti cara upload buku di bawah.'
+            : 'Terima kasih, Syarat Penulis sudah kamu tanda tangani.');
     }
 
     public function dashboard(Request $request): View|RedirectResponse

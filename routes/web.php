@@ -97,15 +97,18 @@ Route::middleware('auth')->group(function () {
     Route::post('/author/register', [AuthorController::class, 'register'])->middleware('marketplace')->name('author.register');
     Route::get('/author/syarat', [AuthorController::class, 'terms'])->name('author.terms');
     Route::post('/author/syarat', [AuthorController::class, 'acceptTerms'])->name('author.terms.accept');
-    Route::get('/author/dashboard', [AuthorController::class, 'dashboard'])->name('author.dashboard');
-    Route::get('/author/bank', [AuthorController::class, 'showBank'])->name('author.bank.edit');
-    Route::patch('/author/bank', [AuthorController::class, 'updateBank'])->name('author.bank.update');
-    Route::get('/author/payout', [AuthorController::class, 'payoutIndex'])->name('author.payout.index');
-    Route::post('/author/payout/request', [AuthorController::class, 'payoutRequest'])->name('author.payout.request');
-    Route::get('/author/payout/{payout}/slip', [AuthorController::class, 'payoutSlip'])->name('author.payout.slip');
+    // Terkunci sampai Syarat Penulis ditandatangani (juga pen name & buku di bawah)
+    Route::middleware('author.terms')->group(function () {
+        Route::get('/author/dashboard', [AuthorController::class, 'dashboard'])->name('author.dashboard');
+        Route::get('/author/bank', [AuthorController::class, 'showBank'])->name('author.bank.edit');
+        Route::patch('/author/bank', [AuthorController::class, 'updateBank'])->name('author.bank.update');
+        Route::get('/author/payout', [AuthorController::class, 'payoutIndex'])->name('author.payout.index');
+        Route::post('/author/payout/request', [AuthorController::class, 'payoutRequest'])->name('author.payout.request');
+        Route::get('/author/payout/{payout}/slip', [AuthorController::class, 'payoutSlip'])->name('author.payout.slip');
+    });
 
     // Author pen names CRUD
-    Route::prefix('author/pen-names')->name('author.pen-names.')->group(function () {
+    Route::middleware('author.terms')->prefix('author/pen-names')->name('author.pen-names.')->group(function () {
         Route::get('/', [AuthorPenNameController::class, 'index'])->name('index');
         Route::get('/create', [AuthorPenNameController::class, 'create'])->name('create');
         Route::post('/', [AuthorPenNameController::class, 'store'])->name('store');
@@ -123,14 +126,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/affiliate/codes/{code}/default', [AffiliateController::class, 'setDefaultCode'])->name('affiliate.codes.default');
 
     // Author book CRUD
-    Route::prefix('author/books')->name('author.books.')->group(function () {
+    Route::middleware('author.terms')->prefix('author/books')->name('author.books.')->group(function () {
         Route::get('/', [AuthorBookController::class, 'index'])->name('index');
-        Route::post('/bulk', [AuthorBookController::class, 'bulkAction'])->name('bulk')->middleware(\App\Http\Middleware\AuthorTermsAccepted::class);
-        Route::get('/create', [AuthorBookController::class, 'create'])->name('create')->middleware(\App\Http\Middleware\AuthorTermsAccepted::class);
-        Route::post('/', [AuthorBookController::class, 'store'])->name('store')->middleware(\App\Http\Middleware\AuthorTermsAccepted::class);
+        Route::post('/bulk', [AuthorBookController::class, 'bulkAction'])->name('bulk');
+        Route::get('/create', [AuthorBookController::class, 'create'])->name('create');
+        Route::post('/', [AuthorBookController::class, 'store'])->name('store');
         Route::get('/{book:slug}/edit', [AuthorBookController::class, 'edit'])->name('edit');
-        Route::patch('/{book:slug}', [AuthorBookController::class, 'update'])->name('update')->middleware(\App\Http\Middleware\AuthorTermsAccepted::class);
-        Route::post('/{book:slug}/submit', [AuthorBookController::class, 'submit'])->name('submit')->middleware(\App\Http\Middleware\AuthorTermsAccepted::class);
+        Route::patch('/{book:slug}', [AuthorBookController::class, 'update'])->name('update');
+        Route::post('/{book:slug}/submit', [AuthorBookController::class, 'submit'])->name('submit');
         Route::delete('/{book:slug}', [AuthorBookController::class, 'archive'])->name('archive');
     });
 

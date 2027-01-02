@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'marketplace' => \App\Http\Middleware\MarketplaceOnly::class,
+            'author.terms' => \App\Http\Middleware\AuthorTermsAccepted::class,
         ]);
 
         // Soft maintenance mode (toggleable via admin Site Settings)

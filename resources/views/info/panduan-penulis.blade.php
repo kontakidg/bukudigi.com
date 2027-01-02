@@ -117,7 +117,7 @@
 
         <h2>Hal yang dilarang</h2>
         <ul>
-            <li>Upload buku yang bukan karya kamu / tanpa izin pemilik hak (lihat <a href="{{ route('info.syarat') }}#7-konten-dilarang">§Konten Dilarang</a>)</li>
+            <li>Upload buku yang bukan karya kamu / tanpa izin pemilik hak (lihat <a href="{{ auth()->user()?->author ? route('author.terms') : route('info.syarat').'#7-konten-dilarang' }}">§Konten Dilarang</a>)</li>
             <li>Upload buku yang sama berkali-kali dengan judul berbeda untuk manipulasi SEO/kategori</li>
             <li>Memanipulasi sales count atau review (kalau ada di masa depan)</li>
             <li>Mengakali sistem watermark (mis. upload PDF kosong + share PDF asli di luar platform)</li>

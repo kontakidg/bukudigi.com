@@ -3,7 +3,11 @@
 
 Halo **{{ $author->display_name }}**,
 
-Verifikasi pendaftaran penulis kamu **disetujui**. Sekarang kamu bisa upload buku dan mulai jualan!
+@if($author->terms_signature)
+Syarat Penulis ditandatangani atas nama **{{ $author->terms_signature }}** pada {{ $author->terms_accepted_at->translatedFormat('d F Y, H:i') }}.
+@endif
+
+Akun penulis kamu **terverifikasi**. Sekarang kamu bisa upload buku dan mulai jualan!
 
 **Langkah selanjutnya:**
 
@@ -11,7 +15,7 @@ Verifikasi pendaftaran penulis kamu **disetujui**. Sekarang kamu bisa upload buk
 2. Upload buku pertama: PDF + cover + deskripsi
 3. Tunggu moderasi admin (1-2 hari kerja per buku)
 4. Buku live → siap dibeli pembeli
-5. Royalti masuk rekening setiap tanggal 5 (penulis 70%, affiliate 10%, platform 20%)
+5. Royalti masuk rekening setiap tanggal 5 (penulis 80%, atau 70% bila terjual lewat link affiliate)
 
 <x-mail::button :url="url(route('author.books.create'))">
 + Upload Buku Pertama

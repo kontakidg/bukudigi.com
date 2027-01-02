@@ -10,6 +10,11 @@ class EditUser extends EditRecord
 {
     protected static string $resource = UserResource::class;
 
+    protected function afterSave(): void
+    {
+        UserResource::ensureAuthor($this->record, $this->record->wasChanged('role'));
+    }
+
     protected function getHeaderActions(): array
     {
         return [

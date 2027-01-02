@@ -3,9 +3,13 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\UserResource\Pages;
+use App\Mail\AuthorInvitedMail;
+use App\Models\Author;
 use App\Models\User;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Filters\SelectFilter;
@@ -79,6 +83,30 @@ class UserResource extends Resource
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /**
+     * Role "author" saja tidak cukup: menu Penulis dan dashboard penulis membaca tabel authors.
+     * Penulis diundang lewat email, lalu terverifikasi otomatis setelah menandatangani Syarat Penulis.
+     */
+    public static function ensureAuthor(User $user, bool $roleChanged = true): void
+    {
+        $author = $user->author()->first();
+        $pending = $author?->status === 'pending' && ! $author->invited_at;
+        if (! $user->isAuthor() || ($author && ! ($roleChanged && $pending))) {
+            return;
+        }
+
+        $author ??= Author::create(['user_id' => $user->id, 'display_name' => mb_substr($user->name, 0, 120), 'status' => 'pending']);
+        $author->update(['invited_at' => now()]);
+        $sent = AuthorInvitedMail::notify($author);
+
+        Notification::make()->title("{$author->display_name} didaftarkan sebagai penulis")
+            ->body($sent
+                ? "Email syarat dikirim ke {$user->email}. Statusnya menjadi Verified setelah ditandatangani."
+                : 'Email syarat gagal dikirim. Coba lagi lewat tombol "Kirim email syarat" di menu Penulis.')
+            ->actions([Action::make('open')->label('Buka menu Penulis')->url(AuthorResource::getUrl('index'))])
+            ->success()->persistent()->send();
     }
 
     public static function getPages(): array

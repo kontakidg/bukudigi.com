@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\AuthorResource\Pages;
+use App\Mail\AuthorInvitedMail;
 use App\Mail\AuthorVerifiedMail;
 use App\Models\Author;
 use App\Mail\NoticeMail;
@@ -91,7 +92,9 @@ class AuthorResource extends Resource
                 }),
                 Tables\Columns\TextColumn::make('balance_available')->label('Saldo')->money('IDR')->sortable(),
                 Tables\Columns\TextColumn::make('total_earned')->label('Total Earned')->money('IDR')->sortable()->toggleable(),
-                Tables\Columns\TextColumn::make('terms_accepted_at')->label('Setuju Syarat')->dateTime('d M Y H:i')->placeholder('Belum')->toggleable(),
+                Tables\Columns\TextColumn::make('terms_signature')->label('Tanda Tangan Syarat')->placeholder('Belum')->toggleable()
+                    ->state(fn (Author $r): ?string => $r->hasAcceptedTerms() ? $r->terms_signature : null)
+                    ->description(fn (Author $r): ?string => $r->hasAcceptedTerms() ? $r->terms_accepted_at->format('d M Y H:i') : null),
                 Tables\Columns\TextColumn::make('verified_at')->label('Verified')->date()->sortable()->toggleable(),
             ])
             ->defaultSort('created_at', 'desc')
@@ -103,7 +106,8 @@ class AuthorResource extends Resource
             ->actions([
                 Tables\Actions\Action::make('verify')->label('Verify')
                     ->icon('heroicon-o-check-circle')->color('success')->requiresConfirmation()
-                    ->visible(fn (Author $r): bool => $r->status === 'pending')
+                    // Tidak ada penulis terverifikasi tanpa tanda tangan
+                    ->visible(fn (Author $r): bool => $r->status === 'pending' && $r->hasAcceptedTerms())
                     ->action(function (Author $r): void {
                         $r->update(['status' => 'verified', 'verified_at' => now()]);
 
@@ -124,6 +128,15 @@ class AuthorResource extends Resource
                         }
 
                         Notification::make()->title('Author terverifikasi & dinotifikasi')->success()->send();
+                    }),
+                Tables\Actions\Action::make('invite')->label('Kirim email syarat')
+                    ->icon('heroicon-o-envelope')->requiresConfirmation()
+                    ->modalDescription('Penulis diminta menandatangani Syarat Penulis. Akun yang masih Pending otomatis Verified setelah tanda tangan.')
+                    ->visible(fn (Author $r): bool => $r->status !== 'suspended' && ! $r->hasAcceptedTerms())
+                    ->action(function (Author $r): void {
+                        $r->update(['invited_at' => now()]);
+                        $sent = AuthorInvitedMail::notify($r);
+                        Notification::make()->title($sent ? 'Email syarat dikirim' : 'Email gagal dikirim')->{$sent ? 'success' : 'danger'}()->send();
                     }),
                 Tables\Actions\Action::make('suspend')->label('Suspend')
                     ->icon('heroicon-o-no-symbol')->color('danger')
