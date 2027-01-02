@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Book;
 use App\Models\Setting;
 use App\Support\PrivateStorage;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 /**
@@ -28,8 +29,47 @@ class BookCuration
         return (int) Setting::get('curation_min_score', (string) self::DEFAULT_MIN_SCORE);
     }
 
+    /**
+     * Hasil per objek buku: tabel admin memanggil evaluate() beberapa kali per baris.
+     *
+     * @var \WeakMap<Book, array{string, array}>|null
+     */
+    private static ?\WeakMap $memo = null;
+
     /** @return array{score:int, label:string, color:string, issues:string[], warnings:string[], fixes:string[], belowMinimum:bool} */
     public static function evaluate(Book $book): array
+    {
+        static::$memo ??= new \WeakMap;
+
+        // Dihitung ulang kalau atribut buku berubah
+        $signature = md5(serialize($book->getAttributes()));
+        if ((static::$memo[$book][0] ?? null) !== $signature) {
+            static::$memo[$book] = [$signature, static::calculate($book)];
+        }
+
+        return static::$memo[$book][1];
+    }
+
+    /**
+     * Disk private ada di R2, satu kali cek sekitar 0,25 detik. Hanya hasil "ada"
+     * yang disimpan, jadi file yang baru diunggah langsung terbaca.
+     */
+    private static function pdfExists(string $path): bool
+    {
+        $key = 'curation:pdf:'.md5($path);
+        if (Cache::get($key)) {
+            return true;
+        }
+
+        $exists = PrivateStorage::exists($path);
+        if ($exists) {
+            Cache::put($key, true, now()->addDay());
+        }
+
+        return $exists;
+    }
+
+    private static function calculate(Book $book): array
     {
         $score = 0;
         $issues = [];
@@ -45,7 +85,7 @@ class BookCuration
             }
         };
 
-        $hasPdf = filled($book->pdf_master_path) && PrivateStorage::exists($book->pdf_master_path);
+        $hasPdf = filled($book->pdf_master_path) && static::pdfExists($book->pdf_master_path);
         $add($hasPdf ? 25 : 0, 25, 'File PDF tidak ditemukan',
             'Mohon unggah ulang file PDF buku, karena filenya belum dapat kami buka.');
         $add(filled($book->cover_path) ? 20 : 0, 20, 'Sampul belum ada',
